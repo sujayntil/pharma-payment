@@ -23,25 +23,28 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
       - name: Tag every version in CHANGELOG.md that has no tag yet
+        # Each tag is pushed on its own: if GitHub refuses one (it won't let
+        # this automation tag the commit that added this file), the others
+        # still go through and the Release page step below still runs.
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch --tags --quiet
-          new=0
           for v in $(grep -oE '^## v[0-9]+\.[0-9]+\.[0-9]+' CHANGELOG.md | cut -c4-); do
             git rev-parse -q --verify "refs/tags/$v" >/dev/null && continue
-            sha=$(git log -F --grep="$v:" --format='%H %s' | awk -v p="$v:" 'index($0, " " p) { print $1; exit }')
+            sha=$(git log -F --grep="$v:" --format='%H %s' | awk -v p="$v:" '!found && index($0, " " p) { print $1; found = 1 }')
             if [ -z "$sha" ]; then echo "No commit found for $v, skipped"; continue; fi
-            git tag "$v" "$sha" && new=$((new + 1)) && echo "Tagged $v at $sha"
+            git tag "$v" "$sha" || continue
+            if git push origin "refs/tags/$v" 2>&1; then echo "Tagged $v"; else echo "::warning::Could not tag $v (skipped)"; git tag -d "$v" >/dev/null; fi
           done
-          if [ "$new" -gt 0 ]; then git push origin --tags; fi
 
       - name: Release page for the current version
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

@@ -15,6 +15,10 @@ from .customer_health import _hundreds, profile
 from .insights import Book, today_ist
 
 SPARK_MONTHS = 6
+# Customers with only 1-2 order days have no habit to compare with yet (the
+# Insights rule needs 3+). For MR Home they count as stopped ordering after
+# this many days with no order (last order within the past year).
+NEW_QUIET_DAYS = 30
 
 
 def _months_back(today: date, n: int) -> list[date]:
@@ -45,11 +49,16 @@ def losing_customers(db: Session, mr_id: int, today: date | None = None) -> list
     for cid, invs in mine.items():
         cust = book.customers.get(cid)
         p = profile(invs, cust.group if cust else None, today)
+        order_days = {inv.date for inv in invs if inv.date}
+        if (not p["quiet"] and len(order_days) <= 2 and p["days_since"] is not None
+                and NEW_QUIET_DAYS < p["days_since"] <= 365):
+            p["quiet"], p["less"] = True, False
         if not (p["quiet"] or p["less"]):
             continue
         usual = p["usual_month"] or 0
         if p["quiet"]:
-            reason, stake = f"No order for {p['days_since']} days", usual
+            # New customers have no usual month yet: rank by what they bought.
+            reason, stake = f"No order for {p['days_since']} days", usual or sum(inv.total for inv in invs)
         else:
             drop = round((1 - (p["recent_month"] or 0) / usual) * 100) if usual else 0
             reason, stake = f"Buying {drop}% less than usual", usual - (p["recent_month"] or 0)

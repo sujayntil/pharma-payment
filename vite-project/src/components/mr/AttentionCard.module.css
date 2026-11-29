@@ -7,7 +7,7 @@
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--app-soft); }
 .tile { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 11px; border: 1px solid transparent; text-align: left; }
 .tile[data-on] { background: var(--app-surface); border-color: var(--app-line); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06); }
-.tile:not([data-on]) .tileValue { color: var(--app-muted); }
+.tile:not([data-on]) .tileValue:not([data-tone]) { color: var(--app-muted); }
 .tileLabel { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; font-weight: 600; }
 .tileValue { display: flex; align-items: center; gap: 6px; font-size: 22px; font-weight: 700; letter-spacing: -0.3px; color: var(--app-ink); white-space: nowrap; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mantine-color-red-6); }
@@ -40,3 +40,4 @@
 .empty { display: flex; justify-content: center; padding: 20px 0 8px; font-size: 14px; color: var(--app-muted); }
 .more { display: block; width: 100%; padding: 10px 0 2px; text-align: center; font-size: 13px; font-weight: 600; color: var(--mantine-color-green-8); }
 [data-mantine-color-scheme='dark'] .barBefore { fill: var(--mantine-color-dark-3); }
+.tile:disabled { cursor: default; }

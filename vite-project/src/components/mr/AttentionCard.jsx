@@ -10,9 +10,7 @@ import css from './AttentionCard.module.css';
 const SHOW = 5;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
-/** Age of the oldest unpaid bill, from its bill date: amber under 90 days, red from 90. */
-const OLD_DAYS = 90;
-const ageTone = (days) => (days >= OLD_DAYS ? 'red' : 'amber');
+// Overdue days are always red, as on invoice cards: every row here is past its credit period.
 
 const initials = (name) => (name || '?').replace(/^(dr|m\/s)\.?\s+/i, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
@@ -70,8 +68,10 @@ export default function AttentionCard({ onOpenCustomer }) {
   const { overdue, losing } = data;
   const loading = overdue === null;
   const owed = (overdue || []).reduce((s, r) => s + (r.overdue_amount || 0), 0);
-  const bad = (overdue || []).filter((r) => r.days_overdue >= OLD_DAYS).reduce((s, r) => s + (r.overdue_amount || 0), 0);
-  const rows = tab === 'overdue' ? overdue || [] : losing || [];
+  // Nobody losing: the Losing half reads "All clear" and can't be picked.
+  const noLosing = losing !== null && !losing.length;
+  const view = noLosing ? 'overdue' : tab;
+  const rows = view === 'overdue' ? overdue || [] : losing || [];
   const shown = all ? rows : rows.slice(0, SHOW);
   const pick = (next) => { setTab(next); setAll(false); };
   const open = (r) => onOpenCustomer?.({ id: r.customer_id, name: r.customer });
@@ -85,7 +85,7 @@ export default function AttentionCard({ onOpenCustomer }) {
       </div>
 
       <div className={css.seg} role="tablist" aria-label="Show">
-        <UnstyledButton role="tab" aria-selected={tab === 'overdue'} className={css.tile} data-on={tab === 'overdue' || undefined} onClick={() => pick('overdue')}>
+        <UnstyledButton role="tab" aria-selected={view === 'overdue'} className={css.tile} data-on={view === 'overdue' || undefined} onClick={() => pick('overdue')}>
           {!loading && !overdue.length ? (
             <>
               <span className={css.tileLabel} data-tone="green">Overdue</span>
@@ -96,28 +96,36 @@ export default function AttentionCard({ onOpenCustomer }) {
             <>
               <span className={css.tileLabel} data-tone="red">Overdue <i className={css.dot} /></span>
               <span className={css.tileValue}>{loading ? '…' : money(owed)}</span>
-              <span className={css.sev} aria-hidden="true">
-                {owed > 0 && <i style={{ flex: bad }} data-tone="red" />}
-                {owed > bad && <i style={{ flex: owed - bad }} data-tone="amber" />}
-              </span>
+              <span className={css.sev} aria-hidden="true">{owed > 0 && <i style={{ flex: 1 }} data-tone="red" />}</span>
               <span className={css.muted}>{loading ? ' ' : plural(overdue.length, 'customer')}</span>
             </>
           )}
         </UnstyledButton>
-        <UnstyledButton role="tab" aria-selected={tab === 'losing'} className={css.tile} data-on={tab === 'losing' || undefined} onClick={() => pick('losing')}>
-          <span className={css.tileLabel} data-tone="blue">Losing <IconTrendingDown size={15} /></span>
-          <span className={css.tileValue}>{losing === null ? '…' : losing.length}</span>
-          <span className={css.sev} aria-hidden="true" />
-          <span className={css.muted}>{losing === null ? ' ' : !losing.length ? 'All buying as usual' : tab === 'losing' ? 'Listed below' : 'Tap to see who'}</span>
+        <UnstyledButton role="tab" aria-selected={view === 'losing'} className={css.tile} data-on={view === 'losing' || undefined} disabled={noLosing} onClick={() => pick('losing')}>
+          {noLosing ? (
+            <>
+              <span className={css.tileLabel} data-tone="green">Losing</span>
+              <span className={css.tileValue} data-tone="green"><IconCircleCheck size={20} /> All clear</span>
+              <span className={css.sev} aria-hidden="true" />
+              <span className={css.muted}>All buying as usual</span>
+            </>
+          ) : (
+            <>
+              <span className={css.tileLabel} data-tone="blue">Losing <IconTrendingDown size={15} /></span>
+              <span className={css.tileValue}>{losing === null ? '…' : losing.length}</span>
+              <span className={css.sev} aria-hidden="true" />
+              <span className={css.muted}>{losing === null ? ' ' : view === 'losing' ? 'Listed below' : 'Tap to see who'}</span>
+            </>
+          )}
         </UnstyledButton>
       </div>
 
       <div className={css.list} role="tabpanel">
         {loading ? <div className={css.empty}><Loader size="sm" /></div> : !rows.length ? (
-          <Text className={css.empty}>{tab === 'overdue' ? 'No overdue bills. Nice work.' : 'Everyone is buying as usual.'}</Text>
-        ) : shown.map((r) => (tab === 'overdue' ? (
-          <Row key={r.customer_id} name={r.customer} tone={ageTone(r.days_overdue)} onOpen={() => open(r)} contact={contact(r)}
-            sub={<><b data-tone={ageTone(r.days_overdue)}>{plural(r.days_overdue, 'day')}</b> · {plural(r.invoice_count, 'bill')}</>}
+          <Text className={css.empty}>{view === 'overdue' ? 'No overdue bills. Nice work.' : 'Everyone is buying as usual.'}</Text>
+        ) : shown.map((r) => (view === 'overdue' ? (
+          <Row key={r.customer_id} name={r.customer} tone="red" onOpen={() => open(r)} contact={contact(r)}
+            sub={<><b data-tone="red">{plural(r.days_overdue, 'day')}</b> · {plural(r.invoice_count, 'bill')}</>}
             amount={r.overdue_amount} />
         ) : (
           <Row key={r.customer_id} name={r.customer} tone="blue" onOpen={() => open(r)} contact={contact(r)}

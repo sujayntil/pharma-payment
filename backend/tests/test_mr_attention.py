@@ -61,6 +61,22 @@ class MrAttentionTests(unittest.TestCase):
         self.assertEqual(row["phone"], "9800000001")
         self.assertEqual(len(row["months"]), 6)
 
+    def test_new_customers_with_one_or_two_bills(self):
+        one = self._customer("Dr Akanksha", self.mr, None)
+        two = self._customer("Alpha Chemist", self.mr, None)
+        fresh = self._customer("Dr Patil", self.mr, None)
+        self._bill(one, 86, 5235)
+        self._bill(two, 120, 900, paid=True)
+        self._bill(two, 76, 996, paid=True)
+        self._bill(fresh, 20, 1592)          # ordered 20 days ago: not losing yet
+        self.db.commit()
+        with patch("app.mr_watch.today_ist", return_value=self.today):
+            rows = {r["customer"]: r for r in losing_customers(self.db, self.mr.id)}
+        self.assertEqual(rows["Dr Akanksha"]["reason"], "No order for 86 days")
+        self.assertEqual(rows["Alpha Chemist"]["reason"], "No order for 76 days")
+        self.assertNotIn("Dr Patil", rows)
+        self.assertEqual(rows["Dr Akanksha"]["stake"], 5200)
+
     def test_overdue_rows_have_phone_and_days_late(self):
         (row,) = overdue_customer_summaries(self.db, today=self.today, mr_id=self.mr.id)
         self.assertEqual((row["customer"], row["overdue_amount"]), ("Gupta Medicals", 5000))

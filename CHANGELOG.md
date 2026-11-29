@@ -1,0 +1,438 @@
+# Changelog
+
+Every version of the Portal, newest first. The version number shows in the app's avatar menu.
+
+- **Website only**: the website updates by itself after the push. Nothing else to do.
+- **Backend redeploy needed**: also redeploy the backend on Render after the push, or the new parts won't work.
+
+Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
+
+## v2.7.3 — 2026-11-29
+
+No redeploy needed
+
+- README rewritten as an owner's guide; this changelog added
+- Every version tagged on GitHub; each new version gets its own Release page
+- Old unused `frontend/` folder removed (the app lives in `vite-project/`)
+
+## v2.7.2 — 2026-11-29
+
+Backend redeploy needed
+
+- Losing includes customers with 1-2 bills after 30 days
+- Recent customers per login
+- All clear tile
+- Overdue days red
+
+## v2.7.1 — 2026-11-29
+
+Website only
+
+- MR overdue rows show bill age in days
+- Losing tile says Tap to see who
+
+## v2.7.0 — 2026-11-29
+
+Backend redeploy needed
+
+- MR Home 'Needs your attention' (Overdue / Losing)
+- Search opens the customer side panel
+
+## v2.6.5 — 2026-11-27
+
+Website only
+
+- White band no longer covers the column names when pinned
+
+## v2.6.4 — 2026-11-27
+
+Website only
+
+- Header band edge to edge
+- Table columns start under it and never move
+
+## v2.6.3 — 2026-11-27
+
+Website only
+
+- List page headers no longer jump on scroll
+- White header band
+
+## v2.6.2 — 2026-11-27
+
+Backend redeploy needed
+
+- Alert other Admins when an Admin records or reverses
+- Escape typed text in PDFs
+
+## v2.6.1 — 2026-11-27
+
+Website only
+
+- Admin back to the customer side panel
+- Customer page for MR only
+
+## v2.6.0 — 2026-11-27
+
+Backend redeploy needed
+
+- Top-bar search and customer page
+
+## v2.5.0 — 2026-11-27
+
+Website only
+
+- Remembered filters, Undo instead of confirm, consistent title bar
+
+## v2.4.0 — 2026-11-27
+
+Backend redeploy needed
+
+- Clearer Insights, and Excel/PDF exports with filters
+
+## v2.3.1 — 2026-11-26
+
+Website only
+
+- Margin calculator shows the total discount
+
+## v2.3.0 — 2026-11-26
+
+Backend redeploy needed
+
+- Margin calculator for Admins
+
+## v2.2.2 — 2026-11-24
+
+Website only
+
+- Content Security Policy for the website, fonts bundled
+
+## v2.2.1 — 2026-11-23
+
+Backend redeploy needed
+
+- Overdue filter with "more than N days" on Insights, Invoices, MR Invoices and ledgers
+
+## v2.2.0 — 2026-11-23
+
+Backend redeploy needed
+
+- Pick several customer types
+- One set of types everywhere
+
+## v2.1.2 — 2026-11-23
+
+Backend redeploy needed
+
+- Clearer invoice activity, due date, Collect balance, Not received
+
+## v2.1.1 — 2026-11-21
+
+Backend redeploy needed
+
+- Alerts repair themselves and a Send test button
+
+## v2.1.0 — 2026-11-21
+
+Website only
+
+- Calendar in every date filter, with day-by-day arrows
+
+## v2.0.50 — 2026-11-21
+
+Backend redeploy needed
+
+- Admin backup download (Excel to read, Full file to restore)
+
+## v2.0.49 — 2026-11-21
+
+Website only
+
+- Remove "Thoda aur, bas thoda aur." from the daily lines
+
+## v2.0.48 — 2026-11-21
+
+Backend redeploy needed
+
+- Dashboard search, tappable numbers, pinned headers and filters
+
+## v2.0.47 — 2026-11-20
+
+Website only
+
+- Dashboard order and show-more lists, clearer phone collections
+
+## v2.0.46 — 2026-11-20
+
+Backend redeploy needed
+
+- Wider side panels with edge close, panel search/filters, invoice type filter
+
+## v2.0.45 — 2026-11-19
+
+Backend redeploy needed
+
+- Track deletions (Audit log › Deleted), reason when money was collected, restore
+
+## v2.0.44 — 2026-11-19
+
+Backend redeploy needed
+
+- Insights donuts side by side, full-width trend, tidier follow-up list
+
+## v2.0.43 — 2026-11-19
+
+Backend redeploy needed
+
+- Tap a payment type in Insights to see its collections
+
+## v2.0.42 — 2026-11-19
+
+Backend redeploy needed
+
+- Ledger Excel for Admin, calmer back-to-top, header alignment
+
+## v2.0.41 — 2026-11-19
+
+Backend redeploy needed
+
+- Section jumps, back to top, ledger PDF share, Insights invoice search
+
+## v2.0.40 — 2026-11-19
+
+Website only
+
+- Needs attention lists stacked
+- Full bill-age badges
+
+## v2.0.39 — 2026-11-19
+
+Backend redeploy needed
+
+- Payment mode required
+- Admin can correct a collection's mode
+
+## v2.0.38 — 2026-11-19
+
+Website only
+
+- Open row keeps its buttons visible
+
+## v2.0.37 — 2026-11-19
+
+Website only
+
+- Open-row highlight works in dark mode
+
+## v2.0.36 — 2026-11-19
+
+Backend redeploy needed
+
+- Payment modes match between Insights and Collections
+
+## v2.0.35 — 2026-11-19
+
+Backend redeploy needed
+
+- Security fixes
+
+## v2.0.34 — 2026-11-19
+
+Backend redeploy needed
+
+- Clear MR bells
+
+## v2.0.33 — 2026-11-19
+
+Website only
+
+- Needs attention list no longer blinks on auto refresh
+
+## v2.0.32 — 2026-11-19
+
+Website only
+
+- Key under the Overview owed bar
+
+## v2.0.31 — 2026-11-19
+
+Website only
+
+- Collect button on Admin customer ledger cards (phone)
+
+## v2.0.30 — 2026-11-18
+
+Website only
+
+- Last 15 days chip
+- Trend lines only with real history
+
+## v2.0.29 — 2026-11-18
+
+Website only
+
+- Hide Insights trend lines without enough history
+
+## v2.0.28 — 2026-11-18
+
+Website only
+
+- Date picker without the small Done
+
+## v2.0.27 — 2026-11-18
+
+Website only
+
+- Simpler date picker with clear
+- MR months only
+
+## v2.0.26 — 2026-11-18
+
+Backend redeploy needed
+
+- Started and stopped customers on Insights
+
+## v2.0.25 — 2026-11-18
+
+Website only
+
+- Active customers change as a number
+
+## v2.0.24 — 2026-11-18
+
+Website only
+
+- Hover values on Insights charts
+
+## v2.0.23 — 2026-11-18
+
+Backend redeploy needed
+
+- Pick a range of months or quarters
+- All time on Insights
+
+## v2.0.22 — 2026-11-18
+
+Backend redeploy needed
+
+- Money owed by bill age
+
+## v2.0.21 — 2026-11-18
+
+Backend redeploy needed
+
+- Removed invoices in the MR bell
+- Cleaner unread look
+
+## v2.0.20 — 2026-11-18
+
+Backend redeploy needed
+
+- Trophies, MR office updates, edit from ledger and Insights
+
+## v2.0.19 — 2026-11-18
+
+Backend redeploy needed
+
+- Light / Dark / System appearance
+
+## v2.0.18 — 2026-11-18
+
+Backend redeploy needed
+
+- Customers to follow up, based on each customer's own history
+
+## v2.0.17 — 2026-11-18
+
+Backend redeploy needed
+
+- Overdue by credit days, month picker, Movers by rupees
+
+## v2.0.16 — 2026-11-18
+
+Backend redeploy needed
+
+- Show more on Insights lists
+
+## v2.0.15 — 2026-11-18
+
+Website only
+
+- One date control on Insights
+
+## v2.0.14 — 2026-11-18
+
+Backend redeploy needed
+
+- Insights page and sales recovery view
+
+## v2.0.13 — 2026-11-17
+
+Backend redeploy needed
+
+- Add invoice on Invoices page, alerts switch on top of the bell, "MR cleared a month" notification
+
+## v2.0.12 — 2026-11-17
+
+Backend redeploy needed
+
+- Cleaner dashboards, This-month default, "month cleared" celebration
+
+## v2.0.10 — 2026-11-17
+
+Backend redeploy needed
+
+- "Keep me signed in" — 30-day login renewed while used
+- Unticked = 12 hours, this session only
+
+## v2.0.9 — 2026-11-17
+
+Website only
+
+- Send waiting deletes when the app goes to the background
+- Sticky delete errors
+
+## v2.0.8 — 2026-11-17
+
+Backend redeploy needed
+
+- Multi-delete invoices and customers (Admin, up to 20)
+- Invoice-count sorts
+
+## v2.0.6 — 2026-11-17
+
+Backend redeploy needed
+
+- Customer to MR assignment lists unassigned first, then most invoices
+
+## v2.0.5 — 2026-11-17
+
+Website only
+
+- MR filter (with Unassigned) in Customer to MR assignment
+
+## v2.0.4 — 2026-11-17
+
+Website only
+
+- "Assigned MR" is a plain dropdown in the customer and add-invoice forms
+
+## v2.0.3 — 2026-11-17
+
+Backend redeploy needed
+
+- "Unassigned" in the MR filter on Customers and Invoices
+
+## v2.0.2 — 2026-11-17
+
+Website only
+
+- People filters are plain dropdowns (no typing cursor)
+
+## v2.0.1 — 2026-11-17
+
+Website only
+
+- Today's date in the greeting banner
+- Version number in the avatar menu

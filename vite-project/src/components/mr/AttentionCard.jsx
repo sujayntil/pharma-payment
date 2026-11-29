@@ -10,14 +10,9 @@ import css from './AttentionCard.module.css';
 const SHOW = 5;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
-
-/** "12 days late", "8 months late", "1 year late": past the credit period. */
-function lateText(days) {
-  if (days <= 0) return 'Due today';
-  if (days < 30) return `${plural(days, 'day')} late`;
-  if (days < 365) return `${plural(Math.floor(days / 30), 'month')} late`;
-  return `${plural(Math.floor(days / 365), 'year')} late`;
-}
+/** Age of the oldest unpaid bill, from its bill date: amber under 90 days, red from 90. */
+const OLD_DAYS = 90;
+const ageTone = (days) => (days >= OLD_DAYS ? 'red' : 'amber');
 
 const initials = (name) => (name || '?').replace(/^(dr|m\/s)\.?\s+/i, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
@@ -75,7 +70,7 @@ export default function AttentionCard({ onOpenCustomer }) {
   const { overdue, losing } = data;
   const loading = overdue === null;
   const owed = (overdue || []).reduce((s, r) => s + (r.overdue_amount || 0), 0);
-  const bad = (overdue || []).filter((r) => r.days_late >= 30).reduce((s, r) => s + (r.overdue_amount || 0), 0);
+  const bad = (overdue || []).filter((r) => r.days_overdue >= OLD_DAYS).reduce((s, r) => s + (r.overdue_amount || 0), 0);
   const rows = tab === 'overdue' ? overdue || [] : losing || [];
   const shown = all ? rows : rows.slice(0, SHOW);
   const pick = (next) => { setTab(next); setAll(false); };
@@ -113,7 +108,7 @@ export default function AttentionCard({ onOpenCustomer }) {
           <span className={css.tileLabel} data-tone="blue">Losing <IconTrendingDown size={15} /></span>
           <span className={css.tileValue}>{losing === null ? '…' : losing.length}</span>
           <span className={css.sev} aria-hidden="true" />
-          <span className={css.muted}>{losing === null ? ' ' : losing.length ? plural(losing.length, 'customer') : 'All buying as usual'}</span>
+          <span className={css.muted}>{losing === null ? ' ' : !losing.length ? 'All buying as usual' : tab === 'losing' ? 'Listed below' : 'Tap to see who'}</span>
         </UnstyledButton>
       </div>
 
@@ -121,8 +116,8 @@ export default function AttentionCard({ onOpenCustomer }) {
         {loading ? <div className={css.empty}><Loader size="sm" /></div> : !rows.length ? (
           <Text className={css.empty}>{tab === 'overdue' ? 'No overdue bills. Nice work.' : 'Everyone is buying as usual.'}</Text>
         ) : shown.map((r) => (tab === 'overdue' ? (
-          <Row key={r.customer_id} name={r.customer} tone={r.days_late >= 30 ? 'red' : 'amber'} onOpen={() => open(r)} contact={contact(r)}
-            sub={<><b data-tone={r.days_late >= 30 ? 'red' : 'amber'}>{lateText(r.days_late)}</b> · {plural(r.invoice_count, 'bill')}</>}
+          <Row key={r.customer_id} name={r.customer} tone={ageTone(r.days_overdue)} onOpen={() => open(r)} contact={contact(r)}
+            sub={<><b data-tone={ageTone(r.days_overdue)}>{plural(r.days_overdue, 'day')}</b> · {plural(r.invoice_count, 'bill')}</>}
             amount={r.overdue_amount} />
         ) : (
           <Row key={r.customer_id} name={r.customer} tone="blue" onOpen={() => open(r)} contact={contact(r)}

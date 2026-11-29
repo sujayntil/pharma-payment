@@ -14,7 +14,8 @@ const AdminCollections = lazy(() => import('./AdminCollections'));
 const AdminImport = lazy(() => import('./AdminImport'));
 const AdminAuditLog = lazy(() => import('./AdminAuditLog'));
 const AdminMargin = lazy(() => import('./AdminMargin'));
-const CustomerProfile = lazy(() => import('../common/CustomerProfile'));
+// Customer page (pages/common/CustomerProfile.jsx) is parked: a customer opens
+// their side panel in Customers instead (also from a /customers/123 link).
 
 // "Last 7 days" for the Dashboard's deletions note (India dates).
 const lastDays = (n) => {
@@ -48,6 +49,7 @@ export default function AdminLayout() {
   const tabPath = (tab) => (tab === 'dashboard' ? '/admin' : `/admin/${tab}`);
   // Set when the Dashboard opens a customer; the key remounts Customers on it.
   const openCustomer = activeTab === 'customers' ? (location.state?.openCustomer ?? null) : null;
+  const linked = profileId ? { id: profileId, name: '' } : null;
   const choose = (tab) => { if (tab !== activeTab || profileId || openCustomer || location.state?.collectionsFilters || location.state?.auditView || location.state?.search) navigate(tabPath(tab)); };
 
   return (
@@ -58,8 +60,7 @@ export default function AdminLayout() {
         {activeTab === 'insights' && <AdminInsights onOpenCustomer={(customer) => navigate(tabPath('customers'), { state: { openCustomer: customer } })} />}
         {activeTab === 'margin' && <AdminMargin />}
         {activeTab === 'invoices' && <AdminInvoices key={location.state?.search ? `q:${location.state.search}` : 'plain'} />}
-        {profileId && <CustomerProfile key={profileId} customerId={profileId} base="/admin" />}
-        {activeTab === 'customers' && !profileId && <AdminCustomers key={openCustomer?.id ?? (location.state?.search ? `q:${location.state.search}` : 'list')} openCustomer={openCustomer} />}
+        {activeTab === 'customers' && <AdminCustomers key={(openCustomer ?? linked)?.id ?? (location.state?.search ? `q:${location.state.search}` : 'list')} openCustomer={openCustomer ?? linked} />}
         {/* From Insights ("See in Collections"): opens already filtered. */}
         {activeTab === 'collections' && <AdminCollections key={location.state?.collectionsFilters ? JSON.stringify(location.state.collectionsFilters) : 'plain'} preset={location.state?.collectionsFilters ?? null} />}
         {activeTab === 'import' && <AdminImport />}

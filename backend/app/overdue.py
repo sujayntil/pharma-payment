@@ -45,6 +45,10 @@ def overdue_customer_summaries(db: Session, today: date | None = None, mr_id: in
             "customer_id": customer.id,
             "customer": customer.name,
             "mr": mr.name if mr else None,
+            # For the call button on MR Home (additive).
+            "phone": customer.phone,
+            "alternate_phone": customer.alternate_phone,
+            "whatsapp_on": customer.whatsapp_on,
             "credit_days": credit_days(customer.type),
             "oldest_invoice_id": invoice.id,
             "oldest_invoice_number": invoice.invoice_number,
@@ -57,6 +61,8 @@ def overdue_customer_summaries(db: Session, today: date | None = None, mr_id: in
 
     for summary in grouped.values():
         summary["days_overdue"] = (today - summary["oldest_invoice_date"]).days
+        # Days past the credit period of the oldest overdue bill ("8 months late").
+        summary["days_late"] = summary["days_overdue"] - summary["credit_days"]
     return sorted(grouped.values(), key=lambda item: (-item["overdue_amount"], item["customer"].lower()))
 
 

@@ -80,16 +80,16 @@ export default function GlobalSearch({ base }) {
 
   const go = (kind, id, extra) => {
     setValue(''); setPhoneOpen(false); combobox.closeDropdown(); input.current?.blur();
-    // Admin: a customer opens their ledger in Customers, an invoice its details
-    // right here. MR: the customer's page (an invoice opens on it).
-    if (kind === 'c') { if (admin) navigate(`${base}/customers`, { state: { openCustomer: { id: Number(id), name: extra } } }); else navigate(`${base}/customers/${id}`); }
-    else if (kind === 'i') { if (admin) setInvoiceId(Number(id)); else navigate(`${base}/customers/${extra}`, { state: { openInvoice: Number(id) } }); }
+    // Admin and MR alike: a customer opens their side panel in Customers,
+    // an invoice its details right here.
+    if (kind === 'c') navigate(`${base}/customers`, { state: { openCustomer: { id: Number(id), name: extra } } });
+    else if (kind === 'i') setInvoiceId(Number(id));
     else if (kind === 'all-i') navigate(`${base}/invoices`, { state: { search: query } });
     else if (kind === 'all-c') navigate(`${base}/customers`, { state: { search: query } });
   };
   const empty = data && !data.customers.length && !data.invoices.length;
 
-  const details = admin && (
+  const details = (
     <>
       <InvoiceHistory invoiceId={invoiceId} onClose={() => setInvoiceId(null)} onChanged={() => setChanged((v) => v + 1)} onRecord={setRecording} refreshKey={changed} />
       <RecordCollectionModal invoice={recording} onClose={() => setRecording(null)} onSaved={() => setChanged((v) => v + 1)} />

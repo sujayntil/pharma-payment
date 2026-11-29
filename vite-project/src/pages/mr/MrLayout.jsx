@@ -16,7 +16,8 @@ const MrDashboard = lazy(() => import('./MrDashboard'));
 // const MrCollections = lazy(() => import('./MrCollections'));
 const MrInvoiceList = lazy(() => import('./MrInvoiceList'));
 const MrCustomers = lazy(() => import('./MrCustomers'));
-const CustomerProfile = lazy(() => import('../common/CustomerProfile'));
+// Customer page (pages/common/CustomerProfile.jsx) is parked: a customer opens
+// their side panel in Customers instead (also from a /customers/123 link).
 
 const MR_TABS = [
   { id: 'dashboard', label: 'Home', icon: IconHome },
@@ -42,6 +43,7 @@ export default function MrLayout() {
   const tabPath = (tab) => (tab === 'dashboard' ? '/mr' : `/mr/${tab}`);
   // Set when Home opens a customer directly; the key remounts Customers on it.
   const openCustomer = activeTab === 'customers' ? (location.state?.openCustomer ?? null) : null;
+  const linked = profileId ? { id: profileId, name: '' } : null;
   const choose = (tab) => { if (tab !== activeTab || openCustomer || profileId) navigate(tabPath(tab)); };
 
   // Reopen where the MR left off (tab and open customer) if the app comes
@@ -83,8 +85,7 @@ export default function MrLayout() {
         {activeTab === 'invoices' && <MrInvoices />}
         {activeTab === 'collections' && <MrCollections />} */}
         {activeTab === 'invoices' && <MrInvoiceList />}
-        {profileId && <CustomerProfile key={profileId} customerId={profileId} base="/mr" />}
-        {activeTab === 'customers' && !profileId && <MrCustomers key={openCustomer?.id ?? 'list'} openCustomer={openCustomer} />}
+        {activeTab === 'customers' && <MrCustomers key={(openCustomer ?? linked)?.id ?? 'list'} openCustomer={openCustomer ?? linked} />}
         </Suspense>
       </main>
     </AppFrame>

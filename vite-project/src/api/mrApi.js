@@ -20,6 +20,12 @@ export const mrApi = {
   /**
    * This MR's customers with invoices unpaid for 40+ days.
    */
+  /** Own customers who stopped ordering or buy much less (MR Home > Losing). */
+  async getLosingCustomers() {
+    const response = await axiosClient.get('/mr/losing-customers');
+    return response.data;
+  },
+
   async getOverdueAlerts() {
     const response = await axiosClient.get('/mr/overdue-alerts');
     return response.data;

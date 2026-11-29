@@ -11,6 +11,7 @@ from .invoices import apply_due_filter
 from ..collection_info import last_collection_fields, latest_collections, reversed_invoice_ids
 from ..database import get_db
 from ..overdue import overdue_customer_summaries
+from ..mr_watch import losing_customers
 from ..deps import get_current_user, require_mr
 from ..month_clear import claim_unseen, trophy_summary
 from ..push import send_month_cleared_notification
@@ -307,6 +308,15 @@ def overdue_alerts(
     """This MR's customers with at least one invoice unpaid for 40+ days.
     Same rules as the Admin table, filtered to invoices assigned to them."""
     return overdue_customer_summaries(db, mr_id=user.id)
+
+
+@router.get("/losing-customers")
+def losing(
+    db: Session = Depends(get_db), user: models.User = Depends(get_current_user)
+):
+    """This MR's customers who stopped ordering or buy much less than usual,
+    with 6 months of sales each (MR Home > Needs your attention > Losing)."""
+    return losing_customers(db, user.id)
 
 
 @router.get("/trophies")

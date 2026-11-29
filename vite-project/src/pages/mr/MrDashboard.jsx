@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Button, Grid, Group, Loader, Paper, Stack, Table, Text } from '@mantine/core';
 // Disabled: Add Invoice button. Re-enable if needed.
 // import { IconUpload } from '@tabler/icons-react';
-import { IconAlertTriangle, IconArrowRight, IconChartBar, IconReceipt } from '@tabler/icons-react';
+import { IconArrowRight, IconChartBar, IconReceipt } from '@tabler/icons-react';
 import { CollectionBar, ZoneHeading } from '../../components/common/DashboardParts';
 import SectionNav from '../../components/common/SectionNav';
 import partsCss from '../../components/common/DashboardParts.module.css';
@@ -10,13 +10,12 @@ import tableCss from '../admin/AdminDashboard.module.css';
 import { useAppDispatch, useAppSelector } from '../../hooks/useAppStore';
 import { fetchMrDashboard, fetchMrOutstanding } from '../../store/slices/mrSlice';
 import { RecordedBy, StatusCell } from '../../components/collections/CollectionBadges';
-import OverdueCustomersPanel from '../../components/collections/OverdueCustomersPanel';
+import AttentionCard from '../../components/mr/AttentionCard';
 import InvoiceCard from '../../components/collections/InvoiceCard';
 import InvoiceHistory from '../../components/collections/InvoiceHistory';
 import RecordCollectionModal from '../../components/collections/RecordCollectionModal';
 import { CardList } from '../../components/common/RowCard';
 import GreetingBanner from '../../components/common/GreetingBanner';
-import { mrApi } from '../../api/mrApi';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { money, shortDate } from '../../utils/formatters';
 import { useAppRefresh } from '../../hooks/useAppRefresh';
@@ -76,8 +75,8 @@ export default function MrDashboard({ onOpenPending, onOpenCustomer } /* Disable
     <CollectionBar loading={!dashboard || !outstandingLoaded} billed={dashboard?.total_amount} pending={totalOutstanding} paid={dashboard?.paid || 0} partial={dashboard?.partial || 0} unpaid={dashboard?.unpaid || 0} label="of your invoices collected" />
     </Stack>
     <Stack gap={12} id="mr-attention" data-section>
-    <ZoneHeading icon={IconAlertTriangle} tone="red" title="Needs attention" />
-    <OverdueCustomersPanel refined cardClass={partsCss.card} headerClass={tableCss.th} load={mrApi.getOverdueAlerts} emptyText="None of your customers have overdue bills (unpaid past 40 days; 60 for distributors)." onSelect={onOpenCustomer ? (row) => onOpenCustomer({ id: row.customer_id, name: row.customer }) : undefined} />
+    {/* Overdue | Losing switch: who to call today (own customers only). */}
+    <AttentionCard onOpenCustomer={onOpenCustomer} />
     </Stack>
     <Stack gap={12} id="mr-activity" data-section>
     <ZoneHeading icon={IconReceipt} tone="blue" title="Activity" />

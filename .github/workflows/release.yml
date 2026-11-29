@@ -1,32 +1,55 @@
-# When a version tag (v2.7.3, v2.8.0, ...) is pushed, create a GitHub Release
-# page for it, filled with that version's section from CHANGELOG.md.
-# Uses GitHub's built-in token: no keys to set up.
+# Version tags and Release pages, made by GitHub itself (no keys needed).
+#
+# On every push to main:
+#   1. Every version listed in CHANGELOG.md that has no tag yet gets one, on the
+#      commit whose message starts with that version ("v2.7.2: ...").
+#   2. The version in vite-project/package.json gets a Release page (once),
+#      with its notes taken from its CHANGELOG.md section.
 name: Release
 
 on:
   push:
-    tags: ["v*.*.*"]
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Take this version's notes from CHANGELOG.md
+      - name: Tag every version in CHANGELOG.md that has no tag yet
         run: |
-          awk -v tag="${GITHUB_REF_NAME}" '
-            $0 ~ "^## " tag " " { found = 1; next }
-            found && /^## v/ { exit }
-            found { print }
-          ' CHANGELOG.md > notes.md
-          [ -s notes.md ] || echo "See CHANGELOG.md." > notes.md
-          cat notes.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch --tags --quiet
+          new=0
+          for v in $(grep -oE '^## v[0-9]+\.[0-9]+\.[0-9]+' CHANGELOG.md | cut -c4-); do
+            git rev-parse -q --verify "refs/tags/$v" >/dev/null && continue
+            sha=$(git log -F --grep="$v:" --format='%H %s' | awk -v p="$v:" 'index($0, " " p) { print $1; exit }')
+            if [ -z "$sha" ]; then echo "No commit found for $v, skipped"; continue; fi
+            git tag "$v" "$sha" && new=$((new + 1)) && echo "Tagged $v at $sha"
+          done
+          if [ "$new" -gt 0 ]; then git push origin --tags; fi
 
-      - name: Create the release
+      - name: Release page for the current version
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+        run: |
+          v="v$(node -p "require('./vite-project/package.json').version")"
+          if gh release view "$v" >/dev/null 2>&1; then echo "$v already has a Release page"; exit 0; fi
+          if ! git rev-parse -q --verify "refs/tags/$v" >/dev/null; then
+            echo "$v has no tag (no CHANGELOG entry or commit yet), skipped"; exit 0
+          fi
+          awk -v head="## $v " 'index($0, head) == 1 { found = 1; next } found && /^## v/ { exit } found { print }' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "See CHANGELOG.md." > notes.md
+          gh release create "$v" --title "$v" --notes-file notes.md --verify-tag --latest

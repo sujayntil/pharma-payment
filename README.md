@@ -41,7 +41,7 @@ Every change is pushed to the `main` branch on GitHub. Then:
 
 - **Backend:** Render → the backend service → **Events** (or Deploys) → pick the previous deploy → **Rollback**. This takes about a minute.
 - **Website:** ask for a rollback to the last good version (for example "go back to v2.7.1"). The change is undone on GitHub and the website rebuilds by itself.
-- Every version is tagged on GitHub (`v2.7.1`, `v2.7.2`, …), so any exact version can be found or restored.
+- Every version is tagged on GitHub (`v2.7.1`, `v2.7.2`, …) automatically, so any exact version can be found or restored.
 
 ---
 
@@ -119,5 +119,5 @@ cd vite-project && npm run lint && npm run build       # no errors
 
 1. Raise `version` in `vite-project/package.json` (new feature: 2.7 → 2.8; fix: 2.7.2 → 2.7.3).
 2. Add the version at the top of `CHANGELOG.md`: date, "Website only" / "Backend redeploy needed", and a few plain lines.
-3. Commit, push to `main`, then tag it: `git tag v2.7.3 && git push origin v2.7.3`.
-4. The tag creates the Release page on GitHub automatically, using that version's CHANGELOG section.
+3. Commit with a message that starts with the version (`v2.7.4: what changed`) and push to `main`.
+4. GitHub does the rest (`.github/workflows/release.yml`): it tags the version and creates its Release page from that CHANGELOG section. Any past version without a tag gets one too.

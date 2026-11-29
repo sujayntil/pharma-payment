@@ -7,6 +7,12 @@ Every version of the Portal, newest first. The version number shows in the app's
 
 Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
 
+## v2.7.4 — 2026-11-29
+
+No redeploy needed
+
+- GitHub now makes the version tags and the Release page by itself on every push
+
 ## v2.7.3 — 2026-11-29
 
 No redeploy needed

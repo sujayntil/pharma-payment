@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, Button, FileInput, Group, Loader, Modal, Paper, Select, Stack, Table, Text, TextInput, Title } from '@mantine/core';
+import { Alert, Anchor, Box, Button, FileInput, Group, Loader, Modal, Paper, Select, Stack, Table, Text, TextInput, Title } from '@mantine/core';
 import { IconFileSpreadsheet, IconPlus, IconSearch, IconUser } from '@tabler/icons-react';
 import { FilterSelect } from '../../components/filters/FilterBar';
 import { adminApi } from '../../api/adminApi';
@@ -18,6 +18,7 @@ import StickyFilters from '../../components/common/StickyFilters';
 export default function AdminImport() {
   const appRefresh = useAppRefresh(); // top-bar ⟳ / pull-to-refresh reloads this page in place
   const isMobile = useIsMobile();
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const [file, setFile] = useState(null); const [customers, setCustomers] = useState([]); const [customerTotal, setCustomerTotal] = useState(0); const [mrs, setMrs] = useState([]);
   const [search, setSearch] = useState(''); const [mrFilter, setMrFilter] = useState(''); const [page, setPage] = useState(1); const [refresh, setRefresh] = useState(0);
   const [result, setResult] = useState(null); const [message, setMessage] = useState(''); const [error, setError] = useState(''); const [busy, setBusy] = useState(false); const [customerLoading, setCustomerLoading] = useState(true);
@@ -52,14 +53,23 @@ export default function AdminImport() {
   const confirmMap = async () => { const { customer, value } = pendingMap; setPendingMap(null); await map(customer.id, value); };
   const map = async (customerId, value) => { try { await adminApi.mapCustomer(customerId, value ? Number(value) : null); setMessage('Customer assignment saved.'); setRefresh((count) => count + 1); } catch (err) { setError(err.detail || err.message); } };
 
-  // Laptop: the title and the upload box stay pinned; the mapping list scrolls
-  // (its column names pin right under).
-  return <Stack gap="md"><StickyFilters enabled={!isMobile} variant="page"><Stack gap="md"><TitleBar title="Import & mapping"><Button leftSection={<IconPlus size={16} />} onClick={() => setManualOpen(true)}>Add invoice</Button></TitleBar>
-    <Paper withBorder p="md"><Group align="end"><FileInput label="Tally sales book (.xls or .xlsx)" placeholder="Choose workbook" accept="application/vnd.ms-excel,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.xlsx" value={file} onChange={setFile} leftSection={<IconFileSpreadsheet size={16} />} flex={1} /><Button loading={busy} disabled={!file} onClick={upload}>Upload sales book</Button></Group></Paper></Stack></StickyFilters>
+  const issues = result ? (result.conflicts || []).length + (result.row_errors || []).length : 0;
+  // The mapping list's heading and filters: the top strip of its card (pinned on laptop).
+  const mappingHead = <Group justify="space-between"><div><Title order={3}>Customer to MR assignment</Title><Text size="sm" c="dimmed">Changing an MR updates all invoices for that customer.</Text></div><Group gap="xs" wrap="wrap">{/* Same MR filter as Customers (with "Unassigned" = no MR). */}<FilterSelect placeholder="All MRs" icon={<IconUser size={16} />} data={[...mrs.map((mr) => ({ value: String(mr.id), label: mr.name })), { value: '0', label: 'Unassigned' }]} value={mrFilter} onChange={(value) => { setMrFilter(value || ''); setPage(1); }} /><TextInput placeholder="Search customers" leftSection={<IconSearch size={16} />} value={search} onChange={(event) => { setSearch(event.currentTarget.value); setPage(1); }} /></Group></Group>;
+  // Laptop: title, upload box, the mapping heading with its filters and the
+  // column names stay pinned; only the customer rows scroll.
+  return <Stack gap="md"><StickyFilters atTop enabled={!isMobile}><Stack gap="sm"><TitleBar title="Import & mapping"><Button leftSection={<IconPlus size={16} />} onClick={() => setManualOpen(true)}>Add invoice</Button></TitleBar>
     {error && <Alert color="red">{error}</Alert>}{message && <Alert color="green">{message}</Alert>}
-    {/* What the last import did: below the pinned block, so a long list of conflicts scrolls. */}
-    {result && <Paper withBorder p="md">{result && <><Text size="sm">Added: {result.created} · Updated: {result.updated || 0} · Repeated: {result.duplicates} · Conflicts: {(result.conflicts || []).length} · Row issues: {(result.row_errors || []).length}</Text>{(result.conflicts || []).length > 0 && <Alert color="yellow" mt="sm" title="Bill number conflicts"><Stack gap={4}>{result.conflicts.map((item, index) => <Text size="sm" key={`${item.invoice_number}-${index}`}>Row {item.row} · {item.invoice_number}: {item.message}</Text>)}</Stack></Alert>}{(result.row_errors || []).length > 0 && <Alert color="red" mt="sm" title="Rows not imported"><Stack gap={4}>{result.row_errors.map((item, index) => <Text size="sm" key={`${item.row}-${index}`}>Row {item.row}: {item.message}</Text>)}</Stack></Alert>}</>}</Paper>}
-    <Paper withBorder p="md"><Group justify="space-between" mb="md"><div><Title order={3}>Customer to MR assignment</Title><Text size="sm" c="dimmed">Changing an MR updates all invoices for that customer.</Text></div><Group gap="xs" wrap="wrap">{/* Same MR filter as Customers (with "Unassigned" = no MR). */}<FilterSelect placeholder="All MRs" icon={<IconUser size={16} />} data={[...mrs.map((mr) => ({ value: String(mr.id), label: mr.name })), { value: '0', label: 'Unassigned' }]} value={mrFilter} onChange={(value) => { setMrFilter(value || ''); setPage(1); }} /><TextInput placeholder="Search customers" leftSection={<IconSearch size={16} />} value={search} onChange={(event) => { setSearch(event.currentTarget.value); setPage(1); }} /></Group></Group>{customerLoading ? <Group justify="center" p="xl"><Loader /></Group> : !customers.length ? (search.trim() || mrFilter ? <EmptyResults search={search} noun="customers" onClear={() => { setSearch(''); setMrFilter(''); setPage(1); }} /> : <Text ta="center" c="dimmed" py="xl">No customers yet. They are added when you import a sales book or add an invoice.</Text>) : isMobile ? <CardList>{customers.map((customer) => (
+    <Paper withBorder p="md"><Group align="end"><FileInput label="Tally sales book (.xls or .xlsx)" placeholder="Choose workbook" accept="application/vnd.ms-excel,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.xlsx" value={file} onChange={setFile} leftSection={<IconFileSpreadsheet size={16} />} flex={1} /><Button loading={busy} disabled={!file} onClick={upload}>Upload sales book</Button></Group>
+      {/* What the last import did: one line here; conflicts and row issues open in a window. */}
+      {result && <Group gap="sm" mt="sm" wrap="wrap"><Text size="sm">Added: {result.created} · Updated: {result.updated || 0} · Repeated: {result.duplicates} · Conflicts: {(result.conflicts || []).length} · Row issues: {(result.row_errors || []).length}</Text>{issues > 0 && <Anchor component="button" type="button" size="sm" fw={600} c="orange.8" onClick={() => setDetailsOpen(true)}>See details</Anchor>}</Group>}
+    </Paper>
+    {!isMobile && <Paper withBorder p="md">{mappingHead}</Paper>}
+    </Stack></StickyFilters>
+    <Modal opened={detailsOpen && Boolean(result)} onClose={() => setDetailsOpen(false)} title="Import details" size="lg" centered>
+      {result && <Stack gap="sm">{(result.conflicts || []).length > 0 && <Alert color="yellow" title="Bill number conflicts"><Stack gap={4}>{result.conflicts.map((item, index) => <Text size="sm" key={`${item.invoice_number}-${index}`}>Row {item.row} · {item.invoice_number}: {item.message}</Text>)}</Stack></Alert>}{(result.row_errors || []).length > 0 && <Alert color="red" title="Rows not imported"><Stack gap={4}>{result.row_errors.map((item, index) => <Text size="sm" key={`${item.row}-${index}`}>Row {item.row}: {item.message}</Text>)}</Stack></Alert>}</Stack>}
+    </Modal>
+    <Paper withBorder p="md">{isMobile && <Box mb="md">{mappingHead}</Box>}{customerLoading ? <Group justify="center" p="xl"><Loader /></Group> : !customers.length ? (search.trim() || mrFilter ? <EmptyResults search={search} noun="customers" onClear={() => { setSearch(''); setMrFilter(''); setPage(1); }} /> : <Text ta="center" c="dimmed" py="xl">No customers yet. They are added when you import a sales book or add an invoice.</Text>) : isMobile ? <CardList>{customers.map((customer) => (
       <RowCard
         key={customer.id}
         title={customer.name}

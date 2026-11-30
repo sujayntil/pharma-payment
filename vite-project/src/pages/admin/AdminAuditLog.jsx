@@ -153,7 +153,10 @@ function ActivityLog({ head }) {
               <Stack gap={0}>
                 {groups.map((group) => (
                   <Box key={group.day}>
-                    <Text size="xs" fw={700} c="dimmed" tt="uppercase" px={isMobile ? 'sm' : 'md'} pt="md" pb={6}>{dayLabel(group.day)}</Text>
+                    {/* Day label sticks under the pinned filters (under the top bar on
+                        phones) while that day's rows scroll; the next day pushes it up. */}
+                    <Text size="xs" fw={700} c="dimmed" tt="uppercase" px={isMobile ? 'sm' : 'md'} py={7}
+                      style={{ position: 'sticky', top: 'var(--sticky-top, 0px)', zIndex: 2, background: 'var(--app-soft-2)', borderBlock: '1px solid var(--app-line)', marginTop: -1, letterSpacing: 0.4 }}>{dayLabel(group.day)}</Text>
                     {group.items.map((item) => <AuditRow key={item.id} item={item} isMobile={isMobile} onInvoice={openInvoice} onCustomer={openCustomer} />)}
                   </Box>
                 ))}

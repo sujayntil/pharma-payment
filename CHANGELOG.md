@@ -7,6 +7,12 @@ Every version of the Portal, newest first. The version number shows in the app's
 
 Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
 
+## v2.8.3 — 2026-11-30
+
+Website only
+
+- The installed app's window title bar (and the phone status bar) now uses the same green as the app's top bar, so they read as one bar. Close and reopen the app once to see it
+
 ## v2.8.2 — 2026-11-30
 
 Website only

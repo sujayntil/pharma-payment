@@ -7,6 +7,13 @@ Every version of the Portal, newest first. The version number shows in the app's
 
 Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
 
+## v2.10.1 — 2026-11-30
+
+Website only
+
+- Laptop: the list footer ("Showing 1–50 of …", rows per page, page numbers) stays at the bottom of the screen while rows scroll; at the end of the list it sits in its normal place
+- The "selected · Collect" bar sits just above it, so they never overlap
+
 ## v2.10.0 — 2026-11-30
 
 Website only

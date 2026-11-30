@@ -23,7 +23,8 @@ export const DELETE_LIMIT = 20;
  * onDelete (Admin): red bin left of Collect, up to 20 at a time.
  * showTotal false: just "N selected" (customers).
  */
-export function TickedBar({ ticks, invoices, onCollect, onDelete, deleteLabel = 'Delete', showTotal = true, bottom = 8 }) {
+// Default: just above the list footer, which stays at the bottom on laptops (index.css).
+export function TickedBar({ ticks, invoices, onCollect, onDelete, deleteLabel = 'Delete', showTotal = true, bottom = 'var(--ticked-bottom, 8px)' }) {
   if (!ticks.count) return null;
   const all = ticks.allTicked(invoices || []);
   return (

@@ -244,7 +244,7 @@ export default function MrInvoiceList({ initialTab = 'pending' }) {
             </Table></TableScroll>}
       <ListPagination total={data.total_count} page={page} onChange={setPage} searchActive={Boolean(debouncedSearch.trim())} label="invoices" pageSize={pageSize} onPageSizeChange={setPageSize} />
     </Paper>
-    <TickedBar ticks={ticks} invoices={items} onCollect={collectTicked} bottom={isMobile ? 'calc(72px + env(safe-area-inset-bottom, 0px))' : 8} />
+    <TickedBar ticks={ticks} invoices={items} onCollect={collectTicked} bottom={isMobile ? 'calc(72px + env(safe-area-inset-bottom, 0px))' : undefined} />
     <InvoiceHistory invoiceId={openId} onClose={() => setOpenId(null)} onRecord={(invoice) => setRecording(invoice)} refreshKey={historyKey} />
     <RecordCollectionModal invoice={recording} onClose={() => setRecording(null)} onSaved={onSaved} />
     <CustomerCollectModal customer={collectingOne} onClose={() => setCollectingOne(null)} onSaved={onTickedSaved} />

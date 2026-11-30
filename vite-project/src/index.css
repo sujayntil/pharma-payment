@@ -214,3 +214,20 @@ html, body { overscroll-behavior-y: contain; }
 
 /* "Jump to section" lands just below a pinned page header, not under it. */
 [data-section] { scroll-margin-top: calc(var(--sticky-top, 64px) + 8px); }
+
+/* Laptop: the list footer ("Showing 1–50 of 737", rows per page, page
+   numbers) stays at the bottom of the screen while rows scroll, like the
+   header at the top. At the end of the list it sits in its normal place. */
+@media (min-width: 48em) {
+  :root { --ticked-bottom: 66px; }
+  .list-pagination {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    margin-top: 0 !important;
+    padding-block: 10px;
+    background: var(--app-surface);
+    border-top: 1px solid var(--app-line);
+    box-shadow: 0 -6px 10px -8px rgba(15, 23, 42, 0.22);
+  }
+}

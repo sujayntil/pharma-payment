@@ -39,12 +39,17 @@ const TYPES = [
  */
 export default function AdminAuditLog({ initialView = 'all', deletedPreset = null }) {
   const [view, setView] = useState(initialView === 'deleted' ? 'deleted' : 'all');
+  const isMobile = useIsMobile();
+  const head = (
+    <TitleBar title="Audit log">
+      <SegmentedControl value={view} onChange={setView} data={[{ value: 'all', label: 'All activity' }, { value: 'deleted', label: 'Deleted' }]} />
+    </TitleBar>
+  );
+  // Laptop: the title goes inside each view's pinned block (with its filters).
   return (
     <Stack gap="md">
-      <TitleBar title="Audit log">
-        <SegmentedControl value={view} onChange={setView} data={[{ value: 'all', label: 'All activity' }, { value: 'deleted', label: 'Deleted' }]} />
-      </TitleBar>
-      {view === 'deleted' ? <DeletedItems preset={deletedPreset} /> : <ActivityLog />}
+      {isMobile && head}
+      {view === 'deleted' ? <DeletedItems preset={deletedPreset} head={isMobile ? null : head} /> : <ActivityLog head={isMobile ? null : head} />}
     </Stack>
   );
 }
@@ -59,7 +64,7 @@ const BLANK = { userId: '', role: '', type: '', range: EMPTY_RANGE };
  * Edits have "Details" with before → after. Invoice numbers open the
  * invoice; customer names open the customer.
  */
-function ActivityLog() {
+function ActivityLog({ head }) {
   const isMobile = useIsMobile();
   const appRefresh = useAppRefresh();
   const navigate = useNavigate();
@@ -130,15 +135,16 @@ function ActivityLog() {
 
   return (
     <Stack gap="md">
-      {/* Laptop: search and filters stay pinned while the rows scroll. */}
-      <StickyFilters enabled={!isMobile}>
+      {/* Laptop: title, search and filters stay pinned while the rows scroll. */}
+      <StickyFilters atTop enabled={!isMobile}><Stack gap="sm">
+      {head}
       <FilterBar search={search} onSearch={onSearch} searchPlaceholder="Invoice, customer, person" chips={chips} onReset={reset} activeOutline>
         <FilterSelect placeholder="Everyone" icon={<IconUser size={16} />} data={people} value={filters.userId} onChange={(userId) => update({ userId: userId || '' })} />
         <FilterSelect placeholder="All roles" icon={<IconUsers size={16} />} data={ROLES} value={filters.role} onChange={(role) => update({ role: role || '' })} />
         <FilterSelect placeholder="All actions" icon={<IconShieldCheck size={16} />} data={TYPES} value={filters.type} onChange={(type) => update({ type: type || '' })} />
         <DateRangeFilter label="Date" value={filters.range} onChange={(value) => update({ range: value })} />
       </FilterBar>
-      </StickyFilters>
+      </Stack></StickyFilters>
       {error && <Alert color="red" variant="light">{error}</Alert>}
       <Paper {...listPaperProps(isMobile)} {...reloadingStyle(loading && data.items.length > 0)}>
         {loading && !data.items.length ? <Group justify="center" p="xl"><Loader /></Group>

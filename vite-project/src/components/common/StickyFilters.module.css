@@ -22,7 +22,7 @@
 .bar[data-top]:first-child[data-stuck] { box-shadow: none; }
 .bar[data-top]:first-child h1 { font-size: 24px; }
 /* Filters: top of the card (rounded top, no bottom corners). */
-.bar[data-top]:first-child :global(.mantine-Paper-root) {
+.bar[data-top]:first-child > * > :global(.mantine-Paper-root):last-child {
   background: var(--app-surface);
   border: 1px solid var(--app-line-2);
   border-bottom-color: var(--app-line);
@@ -74,3 +74,12 @@
 /* Side panels: column names on the same soft grey strip as the main lists. */
 :global(.mantine-Drawer-body [data-sticky-root] .mantine-Table-thead),
 :global(.mantine-Drawer-body [data-sticky-root] .mantine-Table-thead th) { background: var(--app-soft-2); }
+
+/* A pinned band with no filter strip (Users): title on the grey page, the
+   list card just below with its own top edge; its column names pin under. */
+.bar[data-top][data-bare]:first-child { padding-bottom: 12px; }
+.bar[data-top][data-bare]:first-child + :global(.mantine-Paper-root) {
+  margin-top: calc(-1 * var(--mantine-spacing-md));
+  border-top: 1px solid var(--app-line-2);
+  border-radius: 10px;
+}

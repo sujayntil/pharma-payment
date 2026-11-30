@@ -8,6 +8,7 @@ import RowCard, { CardList } from '../../components/common/RowCard';
 import { useAppRefresh } from '../../hooks/useAppRefresh';
 import TableScroll from '../../components/common/TableScroll';
 import TitleBar from '../../components/common/TitleBar';
+import StickyFilters from '../../components/common/StickyFilters';
 
 const emptyUser = { name: '', employee_code: '', role: 'MR', phone: '', password: '', title: 'KING' };
 const TITLES = [{ value: 'KING', label: '👑 King' }, { value: 'QUEEN', label: '👸 Queen' }];
@@ -35,13 +36,14 @@ export default function AdminUsers() {
     </Menu>
   );
   const remove = async () => { setBusy(true); setError(''); try { await adminApi.deleteUser(deleting.id); setNotice('User deleted.'); setDeleting(null); await load(); } catch (err) { setError(err.detail || err.message); } finally { setBusy(false); } };
-  return <Stack gap="md"><TitleBar title="Users"><Group gap="xs" wrap="nowrap"><Button leftSection={<IconPlus size={16} />} onClick={() => { setForm(emptyUser); setCreateOpen(true); }}>Add user</Button>
+  // Laptop: the title and buttons stay pinned; the column names pin right under.
+  return <Stack gap="md"><StickyFilters atTop bare enabled={!isMobile}><TitleBar title="Users"><Group gap="xs" wrap="nowrap"><Button leftSection={<IconPlus size={16} />} onClick={() => { setForm(emptyUser); setCreateOpen(true); }}>Add user</Button>
     {mrCount > 0 && (
       <Menu position="bottom-end" shadow="md" withinPortal>
         <Menu.Target><ActionIcon variant="default" size="lg" aria-label="More user actions"><IconDots size={16} /></ActionIcon></Menu.Target>
         <Menu.Dropdown><Menu.Item leftSection={<IconBellOff size={15} />} onClick={() => setClearing('all')}>Clear all MRs' bells</Menu.Item></Menu.Dropdown>
       </Menu>
-    )}</Group></TitleBar>{error && <Alert color="red" onClose={() => setError('')} withCloseButton>{error}</Alert>}{notice && <Alert color="green" onClose={() => setNotice('')} withCloseButton>{notice}</Alert>}<Paper withBorder p="md">{loading ? <Group justify="center" p="xl"><Loader /></Group> : isMobile ? <CardList>{users.map((target) => (
+    )}</Group></TitleBar></StickyFilters>{error && <Alert color="red" onClose={() => setError('')} withCloseButton>{error}</Alert>}{notice && <Alert color="green" onClose={() => setNotice('')} withCloseButton>{notice}</Alert>}<Paper withBorder p="md">{loading ? <Group justify="center" p="xl"><Loader /></Group> : isMobile ? <CardList>{users.map((target) => (
       <RowCard
         key={target.id}
         title={target.name}

@@ -19,7 +19,7 @@ import classes from './StickyFilters.module.css';
  * title (customer and Insights panels). With a table below, the soft shadow
  * goes under the column names instead of under this block.
  */
-export default function StickyFilters({ enabled = true, atTop = false, variant, children }) {
+export default function StickyFilters({ enabled = true, atTop = false, bare = false, variant, children }) {
   const ref = useRef(null);
   const [stuck, setStuck] = useState(false);
   useEffect(() => {
@@ -45,5 +45,5 @@ export default function StickyFilters({ enabled = true, atTop = false, variant, 
     return () => { resize.disconnect(); scroller.removeEventListener('scroll', onScroll); root.style.removeProperty('--sticky-top'); root.removeAttribute('data-pinned'); root.removeAttribute('data-sticky-root'); };
   }, [enabled]);
   if (!enabled) return children;
-  return <div ref={ref} className={classes.bar} data-stuck={stuck || undefined} data-top={atTop || undefined} data-variant={variant}>{children}</div>;
+  return <div ref={ref} className={classes.bar} data-stuck={stuck || undefined} data-top={atTop || undefined} data-bare={bare || undefined} data-variant={variant}>{children}</div>;
 }

@@ -7,6 +7,14 @@ Every version of the Portal, newest first. The version number shows in the app's
 
 Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
 
+## v2.9.1 — 2026-11-30
+
+Website only
+
+- Laptop: fixed headers on Import & mapping, Users, Audit log (both views) and MR performance, like the main lists
+  - Import & mapping: title and upload box stay at the top; the import result shows just below, so long conflict lists scroll
+  - Audit log › Deleted: totals and count sit above the filters, which join the list
+
 ## v2.9.0 — 2026-11-30
 
 Website only

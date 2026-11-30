@@ -60,7 +60,7 @@ function Status({ r }) {
  * with the money that left the totals. Invoices and customers can be
  * restored for 30 days.
  */
-export default function DeletedItems({ preset }) {
+export default function DeletedItems({ preset, head = null }) {
   const isMobile = useIsMobile();
   const appRefresh = useAppRefresh();
   const [filters, setFilters] = useState(() => ({ ...BLANK, ...(preset || {}) }));
@@ -120,14 +120,15 @@ export default function DeletedItems({ preset }) {
 
   return (
     <Stack gap="md">
-      {/* Laptop: search and filters stay pinned while the rows scroll. */}
-      <StickyFilters enabled={!isMobile}>
+      {/* Laptop: title, totals, count and filters stay pinned (filters joined
+          to the list card); only the rows scroll. Phones keep the old order. */}
+      {isMobile ? (
+        <>
       <FilterBar search={search} onSearch={onSearch} searchPlaceholder="Invoice, customer, reason, person" chips={chips} onReset={reset} activeOutline>
         <FilterSelect placeholder="Everything" data={KINDS} value={filters.kind} onChange={(kind) => update({ kind: kind || '' })} />
         <FilterSelect placeholder="Anyone" icon={<IconUser size={16} />} data={byOptions} value={filters.byId} onChange={(byId) => update({ byId: byId || '' })} />
         <DateRangeFilter label="Deleted" value={filters.range} onChange={(range) => update({ range })} />
       </FilterBar>
-      </StickyFilters>
 
       {data && (
         <SimpleGrid cols={{ base: 2, sm: 4 }} spacing="sm">
@@ -143,6 +144,30 @@ export default function DeletedItems({ preset }) {
         <Text fw={700}>{data ? `${data.total_count} ${data.total_count === 1 ? 'item' : 'items'}` : ' '}</Text>
         <ExportMenu loading={exporting} disabled={!data?.total_count} onExport={exportExcel} />
       </Group>
+        </>
+      ) : (
+        <StickyFilters atTop><Stack gap="sm">
+          {head}
+      {data && (
+        <SimpleGrid cols={{ base: 2, sm: 4 }} spacing="sm">
+          <StatCard size="slim" label="Invoices deleted" value={data.invoices} />
+          <StatCard size="slim" label="Collections removed" hint={isMobile ? undefined : "Money on deleted invoices"} value={money(data.collections_removed)} color={data.collections_removed > 0 ? 'red' : undefined} />
+          <StatCard size="slim" label="Customers deleted" value={data.customers} />
+          <StatCard size="slim" label="Restored" value={data.restored} color={data.restored ? 'green' : undefined} />
+        </SimpleGrid>
+      )}
+      <Group justify="space-between">
+        <Text fw={700}>{data ? `${data.total_count} ${data.total_count === 1 ? 'item' : 'items'}` : ' '}</Text>
+        <ExportMenu loading={exporting} disabled={!data?.total_count} onExport={exportExcel} />
+      </Group>
+      <FilterBar search={search} onSearch={onSearch} searchPlaceholder="Invoice, customer, reason, person" chips={chips} onReset={reset} activeOutline>
+        <FilterSelect placeholder="Everything" data={KINDS} value={filters.kind} onChange={(kind) => update({ kind: kind || '' })} />
+        <FilterSelect placeholder="Anyone" icon={<IconUser size={16} />} data={byOptions} value={filters.byId} onChange={(byId) => update({ byId: byId || '' })} />
+        <DateRangeFilter label="Deleted" value={filters.range} onChange={(range) => update({ range })} />
+      </FilterBar>
+        </Stack></StickyFilters>
+      )}
+      {!isMobile && error && <Alert color="red" variant="light">{error}</Alert>}
 
       <Paper {...listPaperProps(isMobile)} {...reloadingStyle(loading && rows.length > 0)}>
         {!data ? <Group justify="center" p="xl"><Loader /></Group>

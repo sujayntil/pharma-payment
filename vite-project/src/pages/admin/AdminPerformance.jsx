@@ -12,6 +12,7 @@ import { useAppRefresh } from '../../hooks/useAppRefresh';
 import { useFirstInvoiceDate } from '../../hooks/useFirstInvoiceDate';
 import TableScroll from '../../components/common/TableScroll';
 import TitleBar, { MiniStat } from '../../components/common/TitleBar';
+import StickyFilters from '../../components/common/StickyFilters';
 
 // No sales yet means there is no rate to judge, so show a dash, not a red 0%.
 const rateOf = (row) => (Number(row.sales) > 0 ? Math.round(Number(row.collected) / Number(row.sales) * 100) : null);
@@ -39,10 +40,11 @@ export default function AdminPerformance() {
   }, [range, appRefresh]);
 
   const rangeLabel = describeRange(range);
-  return <Stack gap="md"><TitleBar title="MR performance"><MiniStat label="MRs" value={rows.length} /></TitleBar>
+  // Laptop: title, MR count and the date filter stay pinned; the column names pin right under.
+  return <Stack gap="md"><StickyFilters atTop enabled={!isMobile}><Stack gap="sm"><TitleBar title="MR performance"><MiniStat label="MRs" value={rows.length} /></TitleBar>
     <FilterBar chips={[rangeLabel && { key: 'range', label: `Invoice date: ${rangeLabel}`, onRemove: () => setRange(EMPTY_RANGE) }]} summary={rangeLabel ? null : 'Showing all time'}>
       <DateRangeFilter label="Invoice date" value={range} onChange={setRange} allLabel="All time" months firstDate={firstDate} quick={[]} />
-    </FilterBar>
+    </FilterBar></Stack></StickyFilters>
     {error && <Alert color="red">{error}</Alert>}
     <Paper {...listPaperProps(isMobile)}>{loading && !rows.length ? <Group justify="center" p="xl"><Loader /></Group> : !rows.length ? <Text c="dimmed" ta="center" py="xl">No performance records for this range.</Text> : isMobile ? <CardList>{rows.map((row) => (
       <RowCard

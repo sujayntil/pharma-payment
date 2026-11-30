@@ -7,6 +7,13 @@ Every version of the Portal, newest first. The version number shows in the app's
 
 Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
 
+## v2.10.2 — 2026-11-30
+
+Website only
+
+- Laptop: the app window's thin top strip is plain grey again (dark grey in dark mode), so only the top bar with search and bell is green. Close and reopen the app once to see it
+- Phone: the status bar (time, battery) stays green
+
 ## v2.10.1 — 2026-11-30
 
 Website only

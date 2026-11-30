@@ -10,6 +10,7 @@ import { SWIPE_SHEET_CLASS, useSwipeDownToClose } from '../../hooks/useSwipeDown
 import { dayOf, money, timeOf } from '../../utils/formatters';
 import { BELL_REFRESH_EVENT } from '../../utils/appEvents';
 import PaymentAlerts from './PaymentAlerts';
+import BellRow from './BellRow';
 
 const BELL_SIZE = 10;
 
@@ -136,16 +137,17 @@ export default function MrNotificationBell({ size = 36 }) {
           {loading ? <Loader size={14} /> : data.items.length > 0 && <UnstyledButton onClick={clearAll}><Text size="xs" fw={600} c="dimmed">Clear all</Text></UnstyledButton>}
         </Group>
         {alertsRow}
-        <ScrollArea.Autosize mah={420} type="auto">{list}</ScrollArea.Autosize>
+        {/* Up/down only: a long customer name ends in "…" instead of widening the list. */}
+        <ScrollArea.Autosize mah={420} type="auto" scrollbars="y" styles={{ content: { display: "block", minWidth: 0 } }}>{list}</ScrollArea.Autosize>
       </Popover.Dropdown>
     </Popover>
   );
 }
 
 /**
- *   ● ₹12,400 received · Palak Medical          2:01 pm
- *     INV-1080 · NEFT · by Admin
- *   ● −₹5,000 reversed · Kruti Medical   [Reversed]
+ *   ● Palak Medical                       +₹12,400
+ *     INV-1080 · NEFT · by Admin            2:01 pm
+ *   ● Kruti Medical  [Reversed]            −₹5,000
  *     INV-1042 · Cheque bounced
  */
 function UpdateItem({ item, onOpen }) {
@@ -161,24 +163,15 @@ function UpdateItem({ item, onOpen }) {
       style={{ display: 'block', width: '100%', borderBottom: '1px solid var(--app-soft-2)' }}
       aria-label={`${money(Math.abs(item.amount))} ${reversal ? 'reversed' : 'received'} for ${item.invoice_number}`}
     >
-      <Group gap={10} wrap="nowrap" align="flex-start">
-        <Box w={8} mt={7} style={{ flexShrink: 0 }}>
-          {item.is_new && <Box w={8} h={8} bg="green.6" style={{ borderRadius: '50%' }} aria-label="New" />}
-        </Box>
-        <Box style={{ flex: 1, minWidth: 0 }}>
-          <Group justify="space-between" gap="xs" wrap="nowrap">
-            <Text size="sm" fw={600} truncate c={reversal ? 'orange.8' : 'green.8'}>
-              {reversal ? '−' : ''}{money(Math.abs(item.amount))} {reversal ? 'reversed' : 'received'}
-              <Text span size="sm" fw={400} c="var(--mantine-color-text)"> · {item.customer_name || '—'}</Text>
-            </Text>
-            <Text size="xs" c="dimmed" style={{ whiteSpace: 'nowrap' }}>{when(item.at || item.payment_date)}</Text>
-          </Group>
-          <Group gap={6} wrap="nowrap" mt={2}>
-            <Text size="xs" c="dimmed" truncate>{detail.filter(Boolean).join(' · ')}</Text>
-            {reversal && <Badge size="xs" color="orange" variant="light">Reversed</Badge>}
-          </Group>
-        </Box>
-      </Group>
+      <BellRow
+        dot={item.is_new && 'green.6'}
+        title={item.customer_name || '—'}
+        detail={detail.filter(Boolean).join(' · ')}
+        badge={reversal && <Badge size="xs" color="orange" variant="light">Reversed</Badge>}
+        amount={`${reversal ? '−' : '+'}${money(Math.abs(item.amount))}`}
+        amountColor={reversal ? 'orange.8' : 'green.8'}
+        time={when(item.at || item.payment_date)}
+      />
     </UnstyledButton>
   );
 }

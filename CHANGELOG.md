@@ -7,6 +7,13 @@ Every version of the Portal, newest first. The version number shows in the app's
 
 Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
 
+## v2.8.4 — 2026-11-30
+
+Website only
+
+- Bell popup (Admin and MR): long customer names end in "…" instead of pushing the list sideways; customer on top, amount on the right (green in, orange for reversals), details and time below
+- Dark mode: the app window's title bar is the dark green too, from the moment the app opens
+
 ## v2.8.3 — 2026-11-30
 
 Website only

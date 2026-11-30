@@ -10,6 +10,7 @@ import { SWIPE_SHEET_CLASS, useSwipeDownToClose } from '../../hooks/useSwipeDown
 import { dayOf, money, timeOf } from '../../utils/formatters';
 import { BELL_REFRESH_EVENT } from '../../utils/appEvents';
 import PaymentAlerts from './PaymentAlerts';
+import BellRow from './BellRow';
 
 
 // The bell shows the 5 newest collections; "See all collections" has the rest.
@@ -147,7 +148,8 @@ export default function NotificationBell({ size = 38 }) {
           {loading && <Loader size={14} />}
         </Group>
         {alertsRow}
-        <ScrollArea.Autosize mah={420} type="auto">{list}</ScrollArea.Autosize>
+        {/* Up/down only: a long customer name ends in "…" instead of widening the list. */}
+        <ScrollArea.Autosize mah={420} type="auto" scrollbars="y" styles={{ content: { display: "block", minWidth: 0 } }}>{list}</ScrollArea.Autosize>
         {footer}
       </Popover.Dropdown>
     </Popover>
@@ -155,8 +157,9 @@ export default function NotificationBell({ size = 38 }) {
 }
 
 /**
- *   🎉 Rahul cleared OCT                         2:01 pm
- *      All invoices collected
+ *   🎉 Rahul cleared OCT                         20 Nov
+ *      All invoices of OCT collected
+ * Soft yellow row, so it stands apart from payments.
  */
 function MonthItem({ month, onOpen }) {
   return (
@@ -164,28 +167,24 @@ function MonthItem({ month, onOpen }) {
       onClick={onOpen}
       px="md"
       py={10}
-      style={{ display: 'block', width: '100%', borderBottom: '1px solid var(--app-soft-2)' }}
+      style={{ display: 'block', width: '100%', borderBottom: '1px solid var(--app-soft-2)', background: 'var(--app-highlight)' }}
       aria-label={`${month.mr_name} cleared ${month.label}`}
     >
-      <Group gap={10} wrap="nowrap" align="flex-start">
-        <Box w={8} mt={7} style={{ flexShrink: 0 }}>
-          {month.is_new && <Box w={8} h={8} bg="yellow.6" style={{ borderRadius: '50%' }} aria-label="New" />}
-        </Box>
-        <Box style={{ flex: 1, minWidth: 0 }}>
-          <Group justify="space-between" gap="xs" wrap="nowrap">
-            <Text size="sm" fw={600} truncate>🎉 {month.mr_name} cleared {month.label}</Text>
-            <Text size="xs" c="dimmed" style={{ whiteSpace: 'nowrap' }}>{when(month.cleared_at)}</Text>
-          </Group>
-          <Text size="xs" c="dimmed" mt={2}>All invoices of {month.label} collected</Text>
-        </Box>
-      </Group>
+      <BellRow
+        dot={month.is_new && 'yellow.6'}
+        title={`🎉 ${month.mr_name} cleared ${month.label}`}
+        detail={`All invoices of ${month.label} collected`}
+        time={when(month.cleared_at)}
+      />
     </UnstyledButton>
   );
 }
 
 /**
- *   ● ₹2,000 · City Care Pharmacy              2:01 pm
- *     INV-1080 · Rahul · UPI
+ *   ● THE BOMBAY EAST ROTARY CHARI…        +₹4,080
+ *     A000611 · You · Cheque          28 Nov, 7:20 pm
+ * Customer on top (cut with "…" if long), amount on the right: green in,
+ * orange with a minus for a reversal.
  */
 function BellItem({ item, onOpen }) {
   const reversal = item.is_reversal;
@@ -198,24 +197,15 @@ function BellItem({ item, onOpen }) {
       style={{ display: 'block', width: '100%', borderBottom: '1px solid var(--app-soft-2)' }}
       aria-label={`${reversal ? 'Reversal' : 'Collection'} ${money(Math.abs(item.amount))} for ${item.invoice_number}`}
     >
-      <Group gap={10} wrap="nowrap" align="flex-start">
-        <Box w={8} mt={7} style={{ flexShrink: 0 }}>
-          {item.is_new && <Box w={8} h={8} bg="green.6" style={{ borderRadius: '50%' }} aria-label="New" />}
-        </Box>
-        <Box style={{ flex: 1, minWidth: 0 }}>
-          <Group justify="space-between" gap="xs" wrap="nowrap">
-            <Text size="sm" fw={600} truncate c={reversal ? 'orange.8' : undefined}>
-              {reversal ? '−' : ''}{money(Math.abs(item.amount))}
-              <Text span size="sm" fw={400} c="var(--mantine-color-text)"> · {item.customer_name || '—'}</Text>
-            </Text>
-            <Text size="xs" c="dimmed" style={{ whiteSpace: 'nowrap' }}>{when(item.payment_date)}</Text>
-          </Group>
-          <Group gap={6} wrap="nowrap" mt={2}>
-            <Text size="xs" c="dimmed" truncate>{[item.invoice_number, by, item.mode].filter(Boolean).join(' · ')}</Text>
-            {reversal && <Badge size="xs" color="orange" variant="light">Reversal</Badge>}
-          </Group>
-        </Box>
-      </Group>
+      <BellRow
+        dot={item.is_new && 'green.6'}
+        title={item.customer_name || '—'}
+        detail={[item.invoice_number, by, reversal ? null : item.mode].filter(Boolean).join(' · ')}
+        badge={reversal && <Badge size="xs" color="orange" variant="light">Reversal</Badge>}
+        amount={`${reversal ? '−' : '+'}${money(Math.abs(item.amount))}`}
+        amountColor={reversal ? 'orange.8' : 'green.8'}
+        time={when(item.payment_date)}
+      />
     </UnstyledButton>
   );
 }

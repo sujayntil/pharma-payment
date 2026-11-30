@@ -8,7 +8,7 @@
     document.documentElement.setAttribute('data-mantine-color-scheme', dark ? 'dark' : 'light');
     if (dark) {
       document.documentElement.style.background = '#1f1f1f';
-      document.querySelector('meta[name="theme-color"]').setAttribute('content', '#1f1f1f');
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0f3a20');  // top bar green (dark)
     }
   } catch (e) { /* no storage: light */ }
 })();

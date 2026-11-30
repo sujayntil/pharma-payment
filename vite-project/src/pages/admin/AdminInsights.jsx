@@ -19,6 +19,7 @@ import { formatDateLocal, shortDate } from '../../utils/formatters';
 import { useRememberedState } from '../../hooks/useRememberedState';
 import { offerUndo } from '../../utils/undo';
 import TitleBar from '../../components/common/TitleBar';
+import StickyFilters from '../../components/common/StickyFilters';
 
 const TYPES = TYPE_GROUPS;
 const NOT_SET = '__none__';
@@ -187,7 +188,9 @@ export default function AdminInsights({ onOpenCustomer }) {
 
   return (
     <Stack gap="md">
-      <SectionNav watch={data} sections={INSIGHT_SECTIONS} />
+      {/* Laptop: title, filters and the "Overview ›" line stay pinned while the rest scrolls. */}
+      <StickyFilters enabled={!isMobile} variant="page">
+      <Stack gap="md">
       <TitleBar title="Insights">{periodPicker}</TitleBar>
 
       <Group gap={8} wrap="wrap">
@@ -203,6 +206,9 @@ export default function AdminInsights({ onOpenCustomer }) {
         {chips.length > 0 && <Button size="compact-sm" variant="subtle" color="gray" onClick={clearAll}>Clear all</Button>}
       </Group>
       <Text size="sm" c="dimmed" mt={-8}>Overview › <Text span fw={600} c="var(--app-ink)">{[periodLabel, listLabel(type), mrId !== null && mrName(mrId), area && (area === NOT_SET ? 'No area' : area)].filter(Boolean).join(' › ')}</Text></Text>
+      </Stack>
+      </StickyFilters>
+      <SectionNav watch={data} sections={INSIGHT_SECTIONS} />
 
       {error && <Alert color="red">{error}</Alert>}
 

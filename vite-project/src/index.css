@@ -211,3 +211,6 @@ html, body { overscroll-behavior-y: contain; }
 .app-topbar .mantine-Kbd-root { background: transparent; border-color: var(--app-topbar-line); color: rgba(255, 255, 255, 0.8); }
 .app-topbar .mantine-ThemeIcon-root { background: #2f9e44; }
 .app-topbar .mantine-Avatar-placeholder { background: #fde68a; color: #78350f; }
+
+/* "Jump to section" lands just below a pinned page header, not under it. */
+[data-section] { scroll-margin-top: calc(var(--sticky-top, 64px) + 8px); }

@@ -53,3 +53,24 @@
 .bar[data-top]:first-child + :global(.mantine-Paper-root) :global(.mantine-Table-th:last-child),
 .bar[data-top]:first-child + :global(.mantine-Paper-root) :global(.mantine-Table-td:last-child) { padding-right: var(--mantine-spacing-md); }
 .bar[data-top]:first-child + :global(.mantine-Paper-root) :global(.list-pagination) { padding-inline: var(--mantine-spacing-md); }
+
+/* Page header block (Dashboard: greeting + filters; Insights: title + filters).
+   Sits in its pinned spot from the start (fills the page's top margin), on
+   the grey page, with a soft shadow once content passes beneath. */
+.bar[data-variant='page']:first-child {
+  margin: calc(-1 * var(--mantine-spacing-md)) calc(-1 * var(--mantine-spacing-md)) 0;
+  padding: var(--mantine-spacing-md) var(--mantine-spacing-md) 12px;
+  background: var(--app-page);
+}
+/* Side panel block (name details, amount cards, filters): pinned under the
+   panel title, starting in place (fills the panel's top padding). */
+.bar[data-variant='panel']:first-child {
+  margin: -16px -16px 0;
+  padding: 16px 16px 10px;
+}
+/* A table below: the shadow goes under its column names, not between. */
+:global(.mantine-Drawer-body [data-sticky-root]:has(.mantine-Table-thead)) > .bar[data-stuck] { box-shadow: none; }
+:global(.mantine-Drawer-body [data-sticky-root][data-pinned] .mantine-Table-thead) { box-shadow: 0 6px 10px -8px rgba(15, 23, 42, 0.3); }
+/* Side panels: column names on the same soft grey strip as the main lists. */
+:global(.mantine-Drawer-body [data-sticky-root] .mantine-Table-thead),
+:global(.mantine-Drawer-body [data-sticky-root] .mantine-Table-thead th) { background: var(--app-soft-2); }

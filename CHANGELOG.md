@@ -7,6 +7,17 @@ Every version of the Portal, newest first. The version number shows in the app's
 
 Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
 
+## v2.9.0 — 2026-11-30
+
+Website only
+
+- Laptop: fixed headers on more screens, like the main lists
+  - Dashboard: greeting banner and filters stay at the top while the rest scrolls
+  - Insights: title, period, filters and the "Overview ›" line stay at the top
+  - Insights side panel: title, totals, filters and column names stay; only the rows scroll (customer view: the name row stays)
+  - Customer side panel: name, phone, Invoiced / Collected / Pending, search, filters and column names stay; only the invoices scroll
+- Jumping to a section lands just below the fixed header
+
 ## v2.8.4 — 2026-11-30
 
 Website only

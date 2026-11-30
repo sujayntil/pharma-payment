@@ -276,6 +276,10 @@ export default function AdminCustomers({ openCustomer = null }) {
       <div style={{ marginLeft: 'auto' }}>{selected && <LedgerShareButton customerId={selected.id} customerName={ledger?.customer?.name || selected.name} params={ledgerPdfParams} disabled={!ledger || !ledger.invoice_count} excel />}</div>
     </Group>}>
       <Stack gap="md">
+        {/* Laptop: phone row, amount cards, search and filters stay pinned
+            under the name; only the invoice rows scroll. */}
+        <StickyFilters enabled={!isMobile} variant="panel">
+        <Stack gap="md">
         {/* Numbers with call / WhatsApp, Edit, or "+ Add phone" (same as the MR screen). */}
         {selected && (() => {
           const contact = {
@@ -319,13 +323,12 @@ export default function AdminCustomers({ openCustomer = null }) {
             </Paper>
           )
           : <SimpleGrid cols={3} spacing="xs"><StatCard size="md" label="Invoiced" value={money(ledger.total_invoiced)} /><StatCard size="md" label="Collected" color="green" value={money(ledger.total_paid)} /><StatCard size="md" label="Pending" color="red" value={money(ledger.outstanding)} /></SimpleGrid>)}
-        {/* Laptop: search and filters stay pinned while the rows scroll. */}
-        <StickyFilters enabled={!isMobile}>
         <FilterBar compact search={ledgerSearch} onSearch={onLedgerSearch} searchPlaceholder="Search this customer's invoices" chips={ledgerChips} onReset={resetLedger}>
           <StatusTabs value={ledgerFilters.status} onChange={(status) => updateLedger({ status, ...(status === 'PAID' && { due: '', overdueDays: '' }) })} />
           {ledgerFilters.status !== 'PAID' && <OverdueFilter due={ledgerFilters.due} days={ledgerFilters.overdueDays} onChange={({ due, days }) => updateLedger({ due, overdueDays: days })} />}
           <DateRangeFilter label="Invoice date" value={ledgerFilters.range} onChange={(range) => updateLedger({ range })} months firstDate={firstDate} quick={[]} />
         </FilterBar>
+        </Stack>
         </StickyFilters>
         {!ledger ? <Group justify="center" p="xl"><Loader /></Group> : <div {...reloadingStyle(ledgerLoading)}>{!ledger.invoices.length ? (ledgerChips.some(Boolean) ? <EmptyResults search={ledgerSearch} noun="invoices" onClear={resetLedger} /> : <Text ta="center" c="dimmed" py="xl">No invoices for this customer yet.</Text>) : <>{isMobile ? <CardList>{ledger.invoices.map((invoice) => (
           <InvoiceCard key={invoice.invoice_id} invoice={invoice} customerType={ledger.customer?.type ?? selected?.type} showCustomer={false} onOpen={() => setHistoryId(invoice.invoice_id)} onCollect={setRecording} onSelect={ticks.toggle} selected={ticks.isTicked(invoice)} selecting={ticks.count > 0} />

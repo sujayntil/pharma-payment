@@ -5,6 +5,7 @@ import { useDebouncedValue } from '@mantine/hooks';
 import { IconArrowRight, IconDots, IconEdit, IconFileInvoice } from '@tabler/icons-react';
 import { adminApi } from '../../api/adminApi';
 import { SearchInput } from '../filters/FilterBar';
+import StickyFilters from '../common/StickyFilters';
 import ChangeModeModal from '../collections/ChangeModeModal';
 import { downloadErrorText, errorText, money, saveDownload, shortDate } from '../../utils/formatters';
 import { lakh, MODE_COLORS } from './insightsFormat';
@@ -127,13 +128,14 @@ export default function ModePayments({ item, filters, periodLabel, isMobile, onC
 
   return (
     <Stack gap="sm">
+      {/* Laptop: title, totals, MR split, search and count stay pinned; rows scroll. */}
+      <StickyFilters enabled={!isMobile} variant="panel">
+      <Stack gap="sm">
       <div>
         <Group gap={8} wrap="nowrap"><i style={{ width: 12, height: 12, borderRadius: 3, background: color, flexShrink: 0 }} /><Text fw={700} fz={18}>{mode === 'Reversal' ? 'Reversals' : `${mode} collections`}</Text></Group>
         <Text size="sm" c="dimmed">{[periodLabel, ...(item.scope || [])].filter(Boolean).join(' · ')}</Text>
       </div>
-      {error && <Alert color="red">{error}</Alert>}
-      {exportError && <Alert color="red" withCloseButton onClose={() => setExportError('')}>{exportError}</Alert>}
-      {!data ? <Group justify="center" p="lg"><Loader size="sm" /></Group> : (
+      {data && (
         <>
           <div className={css.stats} style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', marginBottom: 0 }}>
             <div className={css.st}><div className={css.l}>Total</div><div className={css.v} style={data.total_amount < 0 ? { color: '#d9480f' } : undefined}>{lakh(data.total_amount)}</div></div>
@@ -164,6 +166,14 @@ export default function ModePayments({ item, filters, periodLabel, isMobile, onC
             <ExportMenu loading={exporting} disabled={!data.total_count} onExport={exportExcel} />
           </Group>
 
+        </>
+      )}
+      </Stack>
+      </StickyFilters>
+      {error && <Alert color="red">{error}</Alert>}
+      {exportError && <Alert color="red" withCloseButton onClose={() => setExportError('')}>{exportError}</Alert>}
+      {!data ? <Group justify="center" p="lg"><Loader size="sm" /></Group> : (
+        <>
           <div style={{ opacity: loading ? 0.55 : 1, transition: 'opacity 150ms' }}>
             {!rows.length && <Text c="dimmed" size="sm" py="sm">{query ? `Nothing matches “${query}”.` : 'No collections here.'}</Text>}
             {isMobile ? (

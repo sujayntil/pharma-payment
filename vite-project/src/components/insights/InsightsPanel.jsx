@@ -12,6 +12,7 @@ import ContactActions from '../customers/ContactActions';
 import EditCustomerModal from '../customers/EditCustomerModal';
 import { PanelTop } from '../common/BackToTop';
 import SidePanel from '../common/SidePanel';
+import StickyFilters from '../common/StickyFilters';
 import { errorText, formatDateLocal, money, shortDate } from '../../utils/formatters';
 import OverdueFilter from '../filters/OverdueFilter';
 import { dueLabel, matchesDue } from '../filters/dueFilter';
@@ -160,6 +161,9 @@ function CustomerChange({ item, filters, periodLabel, isMobile, onCustomer }) {
   const habit = (r) => (r.gap_low === null ? null : r.gap_low === r.gap_high ? `usually every ${r.gap_low} days` : `usually every ${r.gap_low}–${r.gap_high} days`);
   return (
     <Stack gap="sm">
+      {/* Laptop: title, tabs and filters stay pinned; the list scrolls. */}
+      <StickyFilters enabled={!isMobile} variant="panel">
+      <Stack gap="sm">
       <div>
         <Text fw={700} fz={18}>Active customers</Text>
         <Text size="sm" c="dimmed">{sub}</Text>
@@ -173,6 +177,8 @@ function CustomerChange({ item, filters, periodLabel, isMobile, onCustomer }) {
           ]}
           right={rows.length !== all.length ? <Text size="xs" c="dimmed" style={{ whiteSpace: 'nowrap' }}>{rows.length} of {all.length}</Text> : null} />
       )}
+      </Stack>
+      </StickyFilters>
       {error && <Alert color="red">{error}</Alert>}
       {loading && !data ? <Group justify="center" p="lg"><Loader size="sm" /></Group> : (
         <Stack gap={0}>
@@ -296,13 +302,14 @@ function Records({ item, filters, periodLabel, scope = [], isMobile, onCustomer,
 
   return (
     <Stack gap="sm">
+      {/* Laptop: title, filters (and the overdue / order row) stay pinned; rows scroll. */}
+      <StickyFilters enabled={!isMobile} variant="panel">
+      <Stack gap="sm">
       <div>
         <Text fw={700} fz={18}>{title}</Text>
         <Text size="sm" c="dimmed">{age ? `As of today, ${ORDER_LABEL[order].toLowerCase()}` : periodLabel}{data ? ` · ${narrowed || preNarrowed ? items.length : data.count} ${collected ? 'payments' : 'invoices'} · ${money(narrowed || preNarrowed ? shownTotal : data.total)}` : ''}{narrowed && data ? <Text span c="dimmed"> (of {allItems.length})</Text> : null}</Text>
       </div>
-      {error && <Alert color="red">{error}</Alert>}
-      {exportError && <Alert color="red" withCloseButton onClose={() => setExportError('')}>{exportError}</Alert>}
-      {loading && !data ? <Group justify="center" p="lg"><Loader size="sm" /></Group> : data && (
+      {data && (
         <>
           <PanelFilters isMobile={isMobile} search={q} onSearch={setQ} placeholder={collected ? 'Customer, invoice, MR, mode' : 'Customer, invoice, MR'}
             selects={[
@@ -319,6 +326,14 @@ function Records({ item, filters, periodLabel, scope = [], isMobile, onCustomer,
                 allowDeselect={false} leftSection={<IconArrowsSort size={14} />} comboboxProps={{ withinPortal: true, zIndex: 400 }} aria-label="Order" />
             </Group>
           )}
+        </>
+      )}
+      </Stack>
+      </StickyFilters>
+      {error && <Alert color="red">{error}</Alert>}
+      {exportError && <Alert color="red" withCloseButton onClose={() => setExportError('')}>{exportError}</Alert>}
+      {loading && !data ? <Group justify="center" p="lg"><Loader size="sm" /></Group> : data && (
+        <>
           {!items.length && <Text c="dimmed" size="sm">{narrowed ? 'Nothing matches.' : 'Nothing here.'}</Text>}
           {isMobile ? (
             <Stack gap={0}>
@@ -387,7 +402,9 @@ function CustomerInsights({ id, isMobile, onInvoice, onCollect, onLedger, onEdit
 
   return (
     <Stack gap={0}>
-      <Group gap={12} wrap="nowrap" mb="md" align="flex-start">
+      {/* Laptop: the name row (call, ⋯) stays pinned while the details scroll. */}
+      <StickyFilters enabled={!isMobile} variant="panel">
+      <Group gap={12} wrap="nowrap" align="flex-start">
         <span className={css.ini} style={{ width: 44, height: 44, fontSize: 14, background: `${color}22`, color }}>{ini}</span>
         <div style={{ minWidth: 0, flex: 1 }}>
           <Text fw={700} fz={18} lh={1.25}>{c.name}</Text>
@@ -405,6 +422,8 @@ function CustomerInsights({ id, isMobile, onInvoice, onCollect, onLedger, onEdit
           )}
         </Group>
       </Group>
+      </StickyFilters>
+      <div style={{ height: 'var(--mantine-spacing-md)' }} />
       {lines.length > 0 && <div className={css.insight}>💡 <span>{lines.map((line, i) => <span key={i}>{i === 0 ? '' : '; '}{line}</span>)}.</span></div>}
       <div className={css.stats}>
         {stat('Last 12 months', lakh(c.last_12_months))}

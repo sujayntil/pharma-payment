@@ -9,6 +9,7 @@ import { PAGE_SIZE } from '../../components/common/ListPagination';
 import { useShowMore } from '../../components/insights/useShowMore';
 import { useNavigate } from 'react-router-dom';
 import FilterBar, { FilterChecks } from '../../components/filters/FilterBar';
+import StickyFilters from '../../components/common/StickyFilters';
 import { TYPE_GROUPS, listLabel } from '../../utils/customerTypes';
 import DateRangeFilter from '../../components/filters/DateRangeFilter';
 import { datePresets, describeRange } from '../../components/filters/dateRanges';
@@ -267,7 +268,9 @@ export default function AdminDashboard({ onOpenCustomer, onOpenDeleted }) {
 
   return (
     <Stack gap={28}>
-      <SectionNav watch={`${Boolean(dashboard)}-${alertCount}`} sections={DASH_SECTIONS} />
+      {/* Laptop: greeting and filters stay pinned at the top while the rest scrolls. */}
+      <StickyFilters enabled={!isMobile} variant="page">
+      <Stack gap={isMobile ? 28 : 'md'}>
       <GreetingBanner />
       {/* Search moved to the top bar (every page). Old box, re-enable if needed:
       <DashboardSearch onCustomer={(c) => onOpenCustomer?.(c)} onInvoice={setOpenId} /> */}
@@ -277,6 +280,9 @@ export default function AdminDashboard({ onOpenCustomer, onOpenDeleted }) {
         <DateRangeFilter label="Dates" value={range} onChange={setRange} allLabel="All time" months firstDate={dashboard?.first_invoice_date} />
         <FilterChecks placeholder="All customer types" icon={<IconCategory size={16} />} data={TYPE_GROUPS} value={appliedCustomerType} onChange={setAppliedCustomerType} />
       </FilterBar>
+      </Stack>
+      </StickyFilters>
+      <SectionNav watch={`${Boolean(dashboard)}-${alertCount}`} sections={DASH_SECTIONS} />
 
       {error && <Alert color="red">{error}</Alert>}
 

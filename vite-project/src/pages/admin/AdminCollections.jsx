@@ -146,6 +146,9 @@ export default function AdminCollections({ preset = null }) {
     </Group>
   );
   // Small grey note under a part-paid invoice: what is still to collect.
+  // Reversed payments and their reversals stay listed, greyed: not counted in Collected.
+  const notCounted = (row) => row.is_reversal || row.fully_reversed;
+  const notCountedNote = <Text size="xs" fw={600} c="orange.8" style={{ whiteSpace: 'nowrap' }}>Not counted</Text>;
   const leftNote = (row) => (!row.is_reversal && Number(row.pending_amount) > 0
     ? <Text size="xs" c="dimmed" style={{ whiteSpace: 'nowrap' }}>{money(row.pending_amount)} left</Text>
     : null);
@@ -182,7 +185,7 @@ export default function AdminCollections({ preset = null }) {
         <Title order={1}>Collections</Title>
         {filterBar}
         <SimpleGrid cols={{ base: 1, xs: 2 }} spacing="sm">
-          <StatCard size="slim" label={`Net collected${rangeLabel ? ` · ${rangeLabel}` : ''}`} hint="Collections minus reversals" value={money(total)} bg="var(--mantine-color-green-light)" />
+          <StatCard size="slim" label={`Collected${rangeLabel ? ` · ${rangeLabel}` : ''}`} hint="Reversed payments not counted" value={money(total)} bg="var(--mantine-color-green-light)" />
           <StatCard size="slim" label="Ledger entries" value={count} />
         </SimpleGrid>
         <Group justify="space-between" gap="xs"><Text fw={700}>{count} {count === 1 ? 'entry' : 'entries'}</Text>{exportButton}</Group>
@@ -192,7 +195,7 @@ export default function AdminCollections({ preset = null }) {
       <StickyFilters atTop>
         <Stack gap="sm">
           <TitleBar title="Collections">
-            <MiniStat tone="green" label={`Net collected${rangeLabel ? ` · ${rangeLabel}` : ''}`} value={money(total)} />
+            <MiniStat tone="green" label={`Collected${rangeLabel ? ` · ${rangeLabel}` : ''}`} value={money(total)} />
             <MiniStat label="Entries" value={count} />
             {exportButton}
           </TitleBar>
@@ -210,14 +213,14 @@ export default function AdminCollections({ preset = null }) {
         amount={`${row.is_reversal ? '−' : ''}${money(Math.abs(row.amount))}`}
         amountColor={row.is_reversal ? 'orange.8' : undefined}
         highlight={row.is_reversal ? 'orange.0' : undefined}
-        badges={<><Badge variant="light" color={row.is_reversal ? 'orange' : 'gray'}>{row.mode || '—'}</Badge><StatusBadge status={row.invoice_status} />{leftNote(row)}<div style={{ marginLeft: 'auto' }}>{rowActions(row)}</div></>}
+        badges={<><Badge variant="light" color={row.is_reversal ? 'orange' : 'gray'}>{row.mode || '—'}</Badge><StatusBadge status={row.invoice_status} />{notCounted(row) ? notCountedNote : leftNote(row)}<div style={{ marginLeft: 'auto' }}>{rowActions(row)}</div></>}
       />
-    ))}</CardList> : <TableScroll minWidth={historyId ? 720 : 940}><Table className="pin-last" striped highlightOnHover verticalSpacing="sm"><Table.Thead><Table.Tr><Table.Th>Date</Table.Th><Table.Th>Invoice</Table.Th><Table.Th>Customer</Table.Th><Table.Th>Assigned MR</Table.Th><Table.Th ta="right">Amount</Table.Th><Table.Th>Mode</Table.Th><Table.Th>Recorded by</Table.Th><Table.Th>Invoice status</Table.Th><Table.Th /></Table.Tr></Table.Thead><Table.Tbody>{rows.map((row) => <Table.Tr key={row.payment_id} onClick={() => setHistoryId(row.invoice_id)} style={{ cursor: 'pointer' }}  data-selected={historyId === row.invoice_id || undefined}>
+    ))}</CardList> : <TableScroll minWidth={historyId ? 720 : 940}><Table className="pin-last" striped highlightOnHover verticalSpacing="sm"><Table.Thead><Table.Tr><Table.Th>Date</Table.Th><Table.Th>Invoice</Table.Th><Table.Th>Customer</Table.Th><Table.Th>Assigned MR</Table.Th><Table.Th ta="right">Amount</Table.Th><Table.Th>Mode</Table.Th><Table.Th>Recorded by</Table.Th><Table.Th>Invoice status</Table.Th><Table.Th /></Table.Tr></Table.Thead><Table.Tbody>{rows.map((row) => <Table.Tr key={row.payment_id} style={notCounted(row) ? { opacity: 0.6 } : undefined} onClick={() => setHistoryId(row.invoice_id)} style={{ cursor: 'pointer' }}  data-selected={historyId === row.invoice_id || undefined}>
       <Table.Td style={{ whiteSpace: 'nowrap' }}>{dayOf(row.payment_date)}<Text size="xs" c="dimmed">{timeOf(row.payment_date)}</Text></Table.Td>
       <Table.Td fw={600}>{row.invoice_number}</Table.Td>
       <Table.Td>{row.customer_name || '—'}</Table.Td>
       <Table.Td>{row.mr_name || <Text span c="dimmed" size="sm">Unassigned</Text>}</Table.Td>
-      <Table.Td ta="right" fw={700} c={row.is_reversal ? 'orange.8' : undefined} style={{ whiteSpace: 'nowrap' }}>{row.is_reversal ? '−' : ''}{money(Math.abs(row.amount))}</Table.Td>
+      <Table.Td ta="right" fw={700} c={row.is_reversal ? 'orange.8' : undefined} style={{ whiteSpace: 'nowrap' }}>{notCounted(row) ? <s>{row.is_reversal ? '−' : ''}{money(Math.abs(row.amount))}</s> : <>{row.is_reversal ? '−' : ''}{money(Math.abs(row.amount))}</>}{notCounted(row) && notCountedNote}</Table.Td>
       <Table.Td><Badge variant="light" color={row.is_reversal ? 'orange' : 'gray'}>{row.mode || '—'}</Badge>{row.transaction_reference && <Text size="xs" c="dimmed" lineClamp={1} maw={180} title={row.transaction_reference}>{row.transaction_reference}</Text>}</Table.Td>
       <Table.Td><RecordedBy row={row} /></Table.Td>
       <Table.Td><StatusBadge status={row.invoice_status} />{leftNote(row)}</Table.Td>

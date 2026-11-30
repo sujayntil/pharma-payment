@@ -115,7 +115,14 @@ export default function ModePayments({ item, filters, periodLabel, isMobile, onC
       {r.customer_name || '—'}
     </Text>
   );
-  const amountText = (r) => <Text fw={700} size="sm" className={css.num} c={r.amount < 0 ? 'orange.8' : undefined} style={{ whiteSpace: 'nowrap' }}>{money(r.amount)}</Text>;
+  // Reversed payments and their reversals: listed, greyed, not counted in the total.
+  const notCounted = (r) => r.is_reversal || r.fully_reversed;
+  const amountText = (r) => (
+    <div style={{ textAlign: 'right' }}>
+      <Text fw={700} size="sm" className={css.num} c={r.amount < 0 ? 'orange.8' : undefined} style={{ whiteSpace: 'nowrap' }}>{notCounted(r) ? <s>{money(r.amount)}</s> : money(r.amount)}</Text>
+      {notCounted(r) && <Text size="xs" fw={600} c="orange.8" style={{ whiteSpace: 'nowrap' }}>Not counted</Text>}
+    </div>
+  );
   const note = (r) => (r.is_reversal ? (r.reason || 'Reversed') : r.transaction_reference);
 
   return (
@@ -162,7 +169,7 @@ export default function ModePayments({ item, filters, periodLabel, isMobile, onC
             {isMobile ? (
               <Stack gap={0}>
                 {rows.map((r) => (
-                  <Group key={r.payment_id} justify="space-between" wrap="nowrap" gap="xs" py="xs" style={{ borderTop: '1px solid var(--app-line)', cursor: 'pointer' }} onClick={() => onInvoice(r.invoice_id)}>
+                  <Group key={r.payment_id} justify="space-between" wrap="nowrap" gap="xs" py="xs" style={{ borderTop: '1px solid var(--app-line)', cursor: 'pointer', opacity: notCounted(r) ? 0.6 : 1 }} onClick={() => onInvoice(r.invoice_id)}>
                     <div style={{ minWidth: 0, flex: 1 }}>
                       {customerLink(r)}
                       <Text size="xs" c="dimmed" truncate>{r.invoice_number} · {shortDate(r.payment_date)} · {who(r)}</Text>
@@ -178,7 +185,7 @@ export default function ModePayments({ item, filters, periodLabel, isMobile, onC
                 <Table.Thead><Table.Tr><Table.Th>Paid on</Table.Th><Table.Th>Customer</Table.Th><Table.Th>MR</Table.Th><Table.Th ta="right">Amount</Table.Th><Table.Th w={36} /></Table.Tr></Table.Thead>
                 <Table.Tbody>
                   {rows.map((r) => (
-                    <Table.Tr key={r.payment_id} style={{ cursor: 'pointer' }} onClick={() => onInvoice(r.invoice_id)}>
+                    <Table.Tr key={r.payment_id} style={{ cursor: 'pointer', opacity: notCounted(r) ? 0.6 : 1 }} onClick={() => onInvoice(r.invoice_id)}>
                       <Table.Td style={{ whiteSpace: 'nowrap' }}>{shortDate(r.payment_date)}<Text size="xs" c="dimmed">{r.invoice_number}</Text></Table.Td>
                       <Table.Td style={{ maxWidth: 200 }}>{customerLink(r)}{note(r) && <Text size="xs" c={r.is_reversal ? 'orange.8' : 'dimmed'} truncate title={note(r)}>{r.is_reversal ? note(r) : `Ref ${note(r)}`}</Text>}</Table.Td>
                       <Table.Td><Text size="sm">{r.mr_name || 'No MR'}</Text>{r.recorded_by_admin && <Text size="xs" c="dimmed">by Office</Text>}</Table.Td>

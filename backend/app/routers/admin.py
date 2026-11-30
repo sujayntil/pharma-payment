@@ -30,6 +30,7 @@ from ..ledger_pdf import money
 from ..deps import require_admin
 from ..push import send_office_payment_notification
 from ..credit import is_overdue
+from ..collected import kept_sum
 from ..insights import NOT_SET
 from ..customer_groups import customer_group_condition, parse_types
 from ..overdue import overdue_customer_summaries
@@ -124,8 +125,9 @@ def dashboard(
         q = q.filter(and_(*conditions))
 
     total_sales = q.with_entities(func.coalesce(func.sum(models.Invoice.total_amount), 0)).scalar()
+    # Collected: a reversed payment never counts (app/collected.py).
     collected = apply_type_filter(
-        db.query(func.coalesce(func.sum(models.Payment.amount), 0))
+        db.query(kept_sum())
         .join(models.Invoice, models.Payment.invoice_id == models.Invoice.id)
         .outerjoin(models.Customer, models.Invoice.customer_id == models.Customer.id)
     )
@@ -142,7 +144,7 @@ def dashboard(
     collected_current = None
     if date_from:
         current = apply_type_filter(
-            db.query(func.coalesce(func.sum(models.Payment.amount), 0))
+            db.query(kept_sum())
             .join(models.Invoice, models.Payment.invoice_id == models.Invoice.id)
             .outerjoin(models.Customer, models.Invoice.customer_id == models.Customer.id)
         )
@@ -331,12 +333,13 @@ def collections(
     query, search = _collections_query(db, date_from, date_to, mr_id, mode, recorded_by, entry_type, search, customer_type, area)
 
     total_count = query.with_entities(func.count(models.Payment.id)).scalar()
-    total_amount = query.with_entities(func.coalesce(func.sum(models.Payment.amount), 0)).scalar()
+    # Collected under the one rule: reversed payments and their reversals count 0.
+    total_amount = query.with_entities(kept_sum()).scalar()
     extra = {}
     if summary:
         extra["customer_count"] = query.with_entities(func.count(func.distinct(models.Invoice.customer_id))).scalar() or 0
         split = (
-            query.with_entities(models.Invoice.mr_id, func.coalesce(func.sum(models.Payment.amount), 0), func.count(models.Payment.id))
+            query.with_entities(models.Invoice.mr_id, kept_sum(), func.count(models.Payment.id))
             .group_by(models.Invoice.mr_id).all()
         )
         names = dict(db.query(models.User.id, models.User.name).filter(models.User.id.in_([m for m, _a, _c in split if m])).all())
@@ -406,6 +409,15 @@ def export_collections(
             413, f"{total} entries match. Narrow the filters to {EXPORT_MAX_ROWS} or fewer to export."
         )
     rows = query.order_by(models.Payment.payment_date.desc(), models.Payment.id.desc()).all()
+    reversed_totals = linked_reversal_totals(db, [row[0].id for row in rows])
+
+    def counted(payment):
+        """What the entry adds to Collected (app/collected.py): reversed
+        payments and linked reversals 0, old unlinked reversals their amount."""
+        amount = float(payment.amount or 0)
+        if payment.reversal_of_id is not None:
+            return 0.0
+        return round(amount - reversed_totals.get(payment.id, 0.0), 2) if amount > 0 else amount
 
     def sheet_rows():
         for payment, invoice, customer, collector, assigned_mr in rows:
@@ -425,6 +437,7 @@ def export_collections(
                 payment.reason,
                 recorder,
                 _STATUS_WORDS.get(invoice.status, invoice.status),
+                counted(payment),
             ]
 
     # Audit log: who downloaded which data (the filters they used).
@@ -437,17 +450,20 @@ def export_collections(
                              entry_words.get((entry_type or "").strip().lower(), ""),
                              f"Recorded by: {recorded_by}" if recorded_by else ""])
     data = list(sheet_rows())
-    collected = sum(r[5] for r in data if r[5] > 0)
-    reversed_ = sum(r[5] for r in data if r[5] < 0)
-    note = f"Collected {money(collected)} · Reversed {money(abs(reversed_))} · Net {money(collected + reversed_)}"
+    collected = sum(r[11] for r in data)
+    reversed_entries = sum(1 for r in data if r[11] == 0 and r[5] != 0)
+    note = f"Collected {money(collected)}" + (
+        f" · {reversed_entries} reversed {'entry' if reversed_entries == 1 else 'entries'} not counted" if reversed_entries else "")
     if fmt == "pdf":
-        columns = [Col("Date", "datetime", 19), Col("Invoice", width=11), Col("Customer", width=26), Col("MR", width=11), Col("Entry", width=9),
-                   Col("Amount", "money", 12, True), Col("Mode", width=9), Col("Reference / reason", width=20), Col("Recorded by", width=14)]
-        data = [[r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7] or r[8], r[9]] for r in data]
+        columns = [Col("Date", "datetime", 19), Col("Invoice", width=11), Col("Customer", width=24), Col("MR", width=10), Col("Entry", width=9),
+                   Col("Amount", "money", 11), Col("Counted", "money", 11, True), Col("Mode", width=8), Col("Reference / reason", width=18),
+                   Col("Recorded by", width=13)]
+        data = [[r[0], r[1], r[2], r[3], r[4], r[5], r[11], r[6], r[7] or r[8], r[9]] for r in data]
     else:
         columns = [Col("Date (IST)", "datetime", 20), Col("Invoice", width=16), Col("Customer", width=32), Col("Assigned MR", width=20),
-                   Col("Entry", width=12), Col("Amount", "money", 15, True), Col("Mode", width=14), Col("Reference", width=26),
-                   Col("Reversal reason", width=30), Col("Recorded by", width=24), Col("Invoice status", width=14)]
+                   Col("Entry", width=12), Col("Amount", "money", 15), Col("Mode", width=14), Col("Reference", width=26),
+                   Col("Reversal reason", width=30), Col("Recorded by", width=24), Col("Invoice status", width=14),
+                   Col("Counted in Collected", "money", 18, True)]
     report = Report("Collections", filters, user.name, [Sheet("Collections", columns, data, note=note)])
     return report_response(report, file_name("Collections", *filters[:3], ext=fmt), fmt)
 

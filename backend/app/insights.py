@@ -28,6 +28,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from . import models
+from .collected import kept_amounts, kept_sum
 from .collection_info import mode_label
 from .credit import credit_days, days_past_credit, is_overdue
 from .customer_health import _hundreds, follow_ups, profile
@@ -129,6 +130,7 @@ class Inv:
     customer_id: int | None
     mr_id: int | None
     payments: list = field(default_factory=list)   # (ist date, amount, mode, is_reversal)
+    raw_amounts: list = field(default_factory=list)  # each payment's own amount, same order (drill only)
 
     @property
     def cleared_on(self) -> date | None:
@@ -164,13 +166,18 @@ class Book:
             self.invoices[row.id] = Inv(row.id, row.invoice_number, row.invoice_date, float(row.total_amount or 0),
                                         float(row.paid_amount or 0), float(row.pending_amount or 0), row.status,
                                         row.customer_id, row.mr_id)
-        for p in db.query(models.Payment.invoice_id, models.Payment.payment_date, models.Payment.amount,
-                          models.Payment.mode, models.Payment.reversal_of_id).all():
+        payments = db.query(models.Payment.id, models.Payment.invoice_id, models.Payment.payment_date, models.Payment.amount,
+                            models.Payment.mode, models.Payment.reversal_of_id).all()
+        # Collected rule (app/collected.py): each payment counts what stayed
+        # after reversals, on its own date; reversal entries count 0 but stay
+        # flagged (bounced-payment checks still see them).
+        kept = kept_amounts((p.id, p.amount, p.reversal_of_id) for p in payments)
+        for p in payments:
             inv = self.invoices.get(p.invoice_id)
             if inv is not None:
-                # Reversals keep their own "Reversal" line (shown only when there is one).
-                inv.payments.append((ist_date(p.payment_date), float(p.amount or 0), mode_label(p.mode),
+                inv.payments.append((ist_date(p.payment_date), kept[p.id], mode_label(p.mode),
                                      p.reversal_of_id is not None))
+                inv.raw_amounts.append(float(p.amount or 0))
         self.mr_names = {u.id: u.name for u in db.query(models.User.id, models.User.name)
                          .filter(models.User.role == models.RoleEnum.MR.value).all()}
 
@@ -567,9 +574,13 @@ def invoice_list(db: Session, kind: str, start: date, end: date, filters: Filter
     if kind == "collected":
         items = []
         for i in invs:
-            for d, amount, mode, reversal in i.payments:
+            for n, (d, amount, mode, reversal) in enumerate(i.payments):
                 if within(d, start, end):
-                    items.append(row(i, payment_date=d.isoformat(), amount=round(amount, 2), mode=mode, reversal=reversal))
+                    # A reversed payment and its reversal stay listed, greyed
+                    # ("not counted"), with amount 0 so totals match Collected.
+                    raw = i.raw_amounts[n] if n < len(i.raw_amounts) else amount
+                    items.append(row(i, payment_date=d.isoformat(), amount=round(amount, 2), mode=mode, reversal=reversal,
+                                     original=round(raw, 2), not_counted=abs(amount) <= OPEN and abs(raw) > OPEN))
         items.sort(key=lambda x: x["payment_date"], reverse=True)
         total = sum(x["amount"] for x in items)
     elif kind == "age":
@@ -590,7 +601,9 @@ def invoice_list(db: Session, kind: str, start: date, end: date, filters: Filter
         items = [row(i) for i in invs if within(i.date, start, end)]
         items.sort(key=lambda x: x["invoice_date"] or "", reverse=True)
         total = sum(x["total"] for x in items)
-    return {"kind": kind, "count": len(items), "total": round(total, 2), "items": items[:limit], "truncated": len(items) > limit}
+    # Collected: greyed "not counted" rows are listed but not counted as payments.
+    count = sum(1 for x in items if not x.get("not_counted")) if kind == "collected" else len(items)
+    return {"kind": kind, "count": count, "total": round(total, 2), "items": items[:limit], "truncated": len(items) > limit}
 
 
 def _contact(db: Session, customer_id: int) -> dict:
@@ -703,6 +716,6 @@ def last_week_totals(db: Session) -> tuple[date, date, float, float]:
         models.Invoice.invoice_date >= start, models.Invoice.invoice_date <= end).scalar()
     lo = datetime.combine(start, datetime.min.time(), tzinfo=IST).astimezone(timezone.utc).replace(tzinfo=None)
     hi = datetime.combine(end + timedelta(days=1), datetime.min.time(), tzinfo=IST).astimezone(timezone.utc).replace(tzinfo=None)
-    collected = db.query(func.coalesce(func.sum(models.Payment.amount), 0)).filter(
+    collected = db.query(kept_sum()).filter(
         models.Payment.payment_date >= lo, models.Payment.payment_date < hi).scalar()
     return start, end, float(sales or 0), float(collected or 0)

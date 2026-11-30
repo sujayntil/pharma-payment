@@ -212,6 +212,17 @@ function Records({ item, filters, periodLabel, scope = [], isMobile, onCustomer,
   const params = { ...filters, kind: item.records, ...(item.bucket && { bucket: item.bucket }), ...(item.customerType && { customer_type: item.customerType }) };
   const { loading, data, error } = useLoad(() => insightsApi.records(params), JSON.stringify(params));
   const collected = item.records === 'collected';
+  // Collected: a reversed payment and its reversal stay listed but greyed,
+  // "not counted" (amount 0 in every total).
+  const isRev = (r) => r.reversal || r.amount < 0;
+  const modeOf = (r) => (isRev(r) ? 'Reversal' : r.mode);
+  const amountCell = (r) => (collected && r.not_counted
+    ? <span title="Not counted in Collected"><s style={{ opacity: 0.7 }}>{money(Math.abs(r.original))}</s></span>
+    : money(collected ? r.amount : (item.records === 'outstanding' || age ? r.pending : r.total)));
+  const modeCell = (r) => (r.not_counted
+    ? <Text size="xs" fw={600} c="orange.8">{isRev(r) ? 'Reversal' : 'Reversed'} · not counted</Text>
+    : modeOf(r));
+  const greyed = (r) => (collected && r.not_counted ? { opacity: 0.55 } : undefined);
   const age = item.records === 'age' || item.records === 'outstanding';
   const title = item.title || RECORD_TITLES[item.records];
   // Several customer types at once (older Dashboard links).
@@ -229,7 +240,7 @@ function Records({ item, filters, periodLabel, scope = [], isMobile, onCustomer,
   const typeChoices = item.types || null;
   const term = q.trim().toLowerCase();
   const items = allItems.filter((r) => (!term || [r.customer, r.invoice_number, r.mr, r.mode].some((v) => String(v || '').toLowerCase().includes(term)))
-    && (!pick || (collected ? (pick === 'Reversal' ? r.amount < 0 : r.mode === pick && r.amount >= 0) : r.status === pick))
+    && (!pick || (collected ? (pick === 'Reversal' ? isRev(r) : r.mode === pick && !isRev(r)) : r.status === pick))
     && (!typePick || typePick.split(',').includes(r.type))
     && (!age || matchesDue(r.days_late, due.due, due.days))
     // From "Money owed by due date": one overdue band, e.g. 31–60 days.
@@ -242,7 +253,7 @@ function Records({ item, filters, periodLabel, scope = [], isMobile, onCustomer,
   const narrowed = items.length !== allItems.length;
   const preNarrowed = Boolean(item.types);
   const shownTotal = items.reduce((sum, r) => sum + (collected ? r.amount : (age ? r.pending : r.total)), 0);
-  const modeOptions = [...new Set(allItems.map((r) => (r.amount < 0 ? 'Reversal' : r.mode)).filter(Boolean))].sort();
+  const modeOptions = [...new Set(allItems.map(modeOf).filter(Boolean))].sort();
   const typeOptions = [...new Set(allItems.map((r) => r.type).filter(Boolean))].sort();
 
   // Due date = today minus the days it is past due (days_late).
@@ -264,7 +275,7 @@ function Records({ item, filters, periodLabel, scope = [], isMobile, onCustomer,
           money('Total'), money('Paid'), money('Pending'), { header: 'Status', width: 10 }, { header: 'Due date', kind: 'date', width: 12 }, { header: 'Days overdue', kind: 'int', width: 10 }]
         : [{ header: 'Invoice', width: 13 }, { header: 'Invoice date', kind: 'date', width: 12 }, { header: 'Customer', width: 30 }, { header: 'MR', width: 14 }, money('Total'), money('Paid'), money('Pending'), { header: 'Status', width: 10 }];
     const rows = items.map((r) => (collected
-      ? [r.payment_date, r.invoice_number, r.customer, r.mr || '', r.amount < 0 ? 'Reversal' : r.mode, r.amount]
+      ? [r.payment_date, r.invoice_number, r.customer, r.mr || '', r.not_counted ? `${modeOf(r)} (not counted)` : modeOf(r), r.amount]
       : age ? [r.invoice_number, r.invoice_date, r.customer, r.type || '', r.mr || '', r.total, r.paid, r.pending, STATUS_LABEL[r.status] || r.status, dueOn(r), r.days_late >= 0 ? r.days_late : null]
         : [r.invoice_number, r.invoice_date, r.customer, r.mr || '', r.total, r.paid, r.pending, STATUS_LABEL[r.status] || r.status]));
     const used = [
@@ -312,14 +323,15 @@ function Records({ item, filters, periodLabel, scope = [], isMobile, onCustomer,
           {isMobile ? (
             <Stack gap={0}>
               {items.map((r, index) => (
-                <Group key={`${r.invoice_id}-${index}`} justify="space-between" wrap="nowrap" py="xs" style={{ borderTop: '1px solid var(--app-line)', cursor: 'pointer' }} onClick={() => onInvoice(r.invoice_id)}>
+                <Group key={`${r.invoice_id}-${index}`} justify="space-between" wrap="nowrap" py="xs" style={{ borderTop: '1px solid var(--app-line)', cursor: 'pointer', ...greyed(r) }} onClick={() => onInvoice(r.invoice_id)}>
                   <div style={{ minWidth: 0 }}>
                     <Text size="sm" fw={600} truncate onClick={(e) => { e.stopPropagation(); onCustomer({ id: r.customer_id, name: r.customer }); }} c="green.8">{r.customer}</Text>
-                    <Text size="xs" c="dimmed">{r.invoice_number} · {shortDate(collected ? r.payment_date : r.invoice_date)}{collected ? ` · ${r.mode}` : ''}</Text>
+                    <Text size="xs" c="dimmed">{r.invoice_number} · {shortDate(collected ? r.payment_date : r.invoice_date)}{collected && !r.not_counted ? ` · ${modeOf(r)}` : ''}</Text>
+                    {collected && r.not_counted && modeCell(r)}
                     {age && <Text size="xs" fw={600} c={r.days_late >= 0 ? 'red.7' : 'dimmed'}>{dueText(r.days_late)}</Text>}
                   </div>
                   <div style={{ textAlign: 'right' }}>
-                    <Text fw={700} className={css.num} c={collected && r.amount < 0 ? 'orange.8' : undefined}>{money(collected ? r.amount : (item.records === 'outstanding' || age ? r.pending : r.total))}</Text>
+                    <Text fw={700} className={css.num} c={collected && r.amount < 0 ? 'orange.8' : undefined}>{amountCell(r)}</Text>
                     {!collected && <StatusBadge status={r.status} />}
                   </div>
                 </Group>
@@ -333,13 +345,13 @@ function Records({ item, filters, periodLabel, scope = [], isMobile, onCustomer,
               </Table.Tr></Table.Thead>
               <Table.Tbody>
                 {items.map((r, index) => (
-                  <Table.Tr key={`${r.invoice_id}-${index}`} style={{ cursor: 'pointer' }} onClick={() => onInvoice(r.invoice_id)}>
+                  <Table.Tr key={`${r.invoice_id}-${index}`} style={{ cursor: 'pointer', ...greyed(r) }} onClick={() => onInvoice(r.invoice_id)}>
                     <Table.Td fw={600}>{collected ? shortDate(r.payment_date) : r.invoice_number}</Table.Td>
                     <Table.Td c="dimmed">{collected ? r.invoice_number : shortDate(r.invoice_date)}{age && <Text size="xs" fw={600} c={r.days_late >= 0 ? 'red.7' : 'dimmed'}>{dueText(r.days_late)}</Text>}</Table.Td>
                     <Table.Td><Text size="sm" c="green.8" style={{ cursor: 'pointer' }} onClick={(e) => { e.stopPropagation(); onCustomer({ id: r.customer_id, name: r.customer }); }}>{r.customer}</Text></Table.Td>
                     <Table.Td c="dimmed">{r.mr || '—'}</Table.Td>
-                    <Table.Td ta="right" fw={700} className={css.num} c={collected && r.amount < 0 ? 'orange.8' : undefined}>{money(collected ? r.amount : (item.records === 'outstanding' || age ? r.pending : r.total))}</Table.Td>
-                    <Table.Td>{collected ? r.mode : <StatusBadge status={r.status} />}</Table.Td>
+                    <Table.Td ta="right" fw={700} className={css.num} c={collected && r.amount < 0 ? 'orange.8' : undefined}>{amountCell(r)}</Table.Td>
+                    <Table.Td>{collected ? modeCell(r) : <StatusBadge status={r.status} />}</Table.Td>
                   </Table.Tr>
                 ))}
               </Table.Tbody>

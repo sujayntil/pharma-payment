@@ -36,6 +36,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch --tags --quiet
           for v in $(grep -oE '^## v[0-9]+\.[0-9]+\.[0-9]+' CHANGELOG.md | cut -c4-); do
+            # v2.7.3 added this file; GitHub won't let this automation tag it.
+            [ "$v" = "v2.7.3" ] && continue
             git rev-parse -q --verify "refs/tags/$v" >/dev/null && continue
             sha=$(git log -F --grep="$v:" --format='%H %s' | awk -v p="$v:" '!found && index($0, " " p) { print $1; found = 1 }')
             if [ -z "$sha" ]; then echo "No commit found for $v, skipped"; continue; fi

@@ -1,7 +1,7 @@
 import { Group, Text, Title } from '@mantine/core';
 import classes from './TitleBar.module.css';
 
-/** Small summary card for a page's title row ("Net collected ₹93,77,350"). */
+/** Small summary card for a page's title row ("Collected ₹93,77,350"). */
 export function MiniStat({ label, value, tone }) {
   return (
     <div className={classes.mini} data-tone={tone || undefined}>

@@ -7,6 +7,14 @@ Every version of the Portal, newest first. The version number shows in the app's
 
 Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
 
+## v2.8.0 — 2026-11-30
+
+Backend redeploy needed
+
+- Collected now means money that stayed: a reversed (bounced) payment is never counted, in any week, and its reversal isn't subtracted either
+- Same rule on Dashboard, Insights, Collections, the Collections export and the Monday summary, so the numbers match everywhere
+- Reversed payments and their reversals stay listed, greyed and marked "Not counted"
+
 ## v2.7.5 — 2026-11-29
 
 No redeploy needed

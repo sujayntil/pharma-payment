@@ -93,7 +93,7 @@ class ReportExportTests(unittest.TestCase):
 
         ws = self._xlsx(self.client.get("/admin/collections/export"))
         self.assertEqual(ws["A1"].value, "Collections")
-        self.assertIn("Net ₹2,500", ws["A4"].value)
+        self.assertIn("Collected ₹2,500", ws["A4"].value)
         self._pdf(self.client.get("/admin/collections/export", params={"format": "pdf"}))
 
         ws = self._xlsx(self.client.get("/admin/deletions/export"))

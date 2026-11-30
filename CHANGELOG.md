@@ -7,6 +7,13 @@ Every version of the Portal, newest first. The version number shows in the app's
 
 Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
 
+## v2.8.2 — 2026-11-30
+
+Website only
+
+- Invoices, Customers and Collections (laptop): no white band. The title sits on the grey page, and search and filters are the top of the list's white card
+- Title, filters and column names stay fixed while the rows scroll, with a soft shadow under them
+
 ## v2.8.1 — 2026-11-30
 
 Website only

@@ -9,50 +9,47 @@
 }
 .bar[data-stuck] { box-shadow: 0 8px 12px -10px rgba(15, 23, 42, 0.25); }
 
-/* First thing on the page (Customers, Invoices, Collections on laptop):
-   - starts right under the top bar (fills the page's 16px top margin), so it
-     never moves when scrolling starts;
-   - white band runs edge to edge (menu to scrollbar) even when the content is
-     narrower than the screen: painted with wide shadows, clipped to its own
-     height, so it adds no sideways scrolling. Content stays where it is. */
+/* First thing on the page (Customers, Invoices, Collections on laptop).
+   One fixed block on the grey page: the title row, then the search and
+   filters as the top strip of the list's white card. The list's column names
+   pin right under it, inside the same card, so only the rows scroll.
+   Starts right under the top bar, so it never moves when scrolling starts. */
 .bar[data-top]:first-child {
-  --band: var(--app-surface);
   margin: calc(-1 * var(--mantine-spacing-md)) calc(-1 * var(--mantine-spacing-md)) 0;
-  padding: var(--mantine-spacing-md) var(--mantine-spacing-md) 12px;
-  background: var(--band);
-  box-shadow: 0 0 0 100vmax var(--band), 0 1px 0 100vmax var(--app-line);
-  clip-path: inset(0 -100vmax -1px);
+  padding: 14px var(--mantine-spacing-md) 0;
+  background: var(--app-page);
 }
-/* Pinned: no drop shadow here. The white band is a wide shadow, so letting
-   anything show below the band also showed white over the column names (it
-   covered the top of the select-all tick box). The band's line is enough. */
-.bar[data-top]:first-child[data-stuck] {
-  box-shadow: 0 0 0 100vmax var(--band), 0 1px 0 100vmax var(--app-line);
-  clip-path: inset(0 -100vmax -1px);
+.bar[data-top]:first-child[data-stuck] { box-shadow: none; }
+.bar[data-top]:first-child h1 { font-size: 24px; }
+/* Filters: top of the card (rounded top, no bottom corners). */
+.bar[data-top]:first-child :global(.mantine-Paper-root) {
+  background: var(--app-surface);
+  border: 1px solid var(--app-line-2);
+  border-bottom-color: var(--app-line);
+  border-radius: 10px 10px 0 0;
+  box-shadow: none;
+  padding: 10px var(--mantine-spacing-md);
 }
-/* The list right below starts flush under the band, so its column names sit
-   in their pinned spot from the start and never slide up either. */
+/* The list card continues straight on from the filters. */
 .bar[data-top]:first-child + :global(.mantine-Paper-root) {
   margin-top: calc(-1 * var(--mantine-spacing-md));
   padding-top: 0 !important;  /* the card sets its padding inline */
+  padding-inline: 0 !important;
+  border-color: var(--app-line-2);
   border-top: 0;
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
+  border-radius: 0 0 10px 10px;
 }
-
-/* ERP-style band: the filter box inside it loses its own card look and sits
-   as a row under a thin line, edge to edge with the band. */
-.bar[data-top]:first-child :global(.mantine-Paper-root) {
-  background: transparent;
-  border: 0;
-  border-top: 1px solid var(--app-line);
-  border-radius: 0;
-  box-shadow: none;
-  padding-inline: 0;
-  padding-bottom: 0;
-}
-/* The list's column names get a soft grey strip. */
+/* Column names: soft grey strip across the card; a soft shadow under it only
+   while rows pass beneath. */
 .bar[data-top]:first-child + :global(.mantine-Paper-root) :global(.mantine-Table-thead),
 .bar[data-top]:first-child + :global(.mantine-Paper-root) :global(.mantine-Table-thead) th {
   background: var(--app-soft-2);
 }
+.bar[data-top]:first-child[data-stuck] + :global(.mantine-Paper-root) :global(.mantine-Table-thead) {
+  box-shadow: 0 6px 10px -8px rgba(15, 23, 42, 0.3);
+}
+.bar[data-top]:first-child + :global(.mantine-Paper-root) :global(.mantine-Table-th:first-child),
+.bar[data-top]:first-child + :global(.mantine-Paper-root) :global(.mantine-Table-td:first-child) { padding-left: var(--mantine-spacing-md); }
+.bar[data-top]:first-child + :global(.mantine-Paper-root) :global(.mantine-Table-th:last-child),
+.bar[data-top]:first-child + :global(.mantine-Paper-root) :global(.mantine-Table-td:last-child) { padding-right: var(--mantine-spacing-md); }
+.bar[data-top]:first-child + :global(.mantine-Paper-root) :global(.list-pagination) { padding-inline: var(--mantine-spacing-md); }

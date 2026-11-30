@@ -7,6 +7,13 @@ Every version of the Portal, newest first. The version number shows in the app's
 
 Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
 
+## v2.8.1 — 2026-11-30
+
+Website only
+
+- Top bar is now a dark green brand bar (modern ERP style), on laptop and phone, light and dark
+- Invoices, Customers and Collections: filters sit as a clean row inside the white title band, and the column names get a soft grey strip
+
 ## v2.8.0 — 2026-11-30
 
 Backend redeploy needed

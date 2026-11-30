@@ -39,3 +39,20 @@
   border-top-left-radius: 0;
   border-top-right-radius: 0;
 }
+
+/* ERP-style band: the filter box inside it loses its own card look and sits
+   as a row under a thin line, edge to edge with the band. */
+.bar[data-top]:first-child :global(.mantine-Paper-root) {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--app-line);
+  border-radius: 0;
+  box-shadow: none;
+  padding-inline: 0;
+  padding-bottom: 0;
+}
+/* The list's column names get a soft grey strip. */
+.bar[data-top]:first-child + :global(.mantine-Paper-root) :global(.mantine-Table-thead),
+.bar[data-top]:first-child + :global(.mantine-Paper-root) :global(.mantine-Table-thead) th {
+  background: var(--app-soft-2);
+}

@@ -181,3 +181,33 @@ html, body { overscroll-behavior-y: contain; }
   left: 0; right: 0; bottom: -1px;
   border-bottom: 1px solid var(--app-line, var(--mantine-color-gray-3));
 }
+
+/* Top bar: dark green brand band (modern ERP style), same on every page,
+   laptop and phone. Text and buttons in it turn white. */
+:root { --app-topbar: #14532d; --app-topbar-line: rgba(255, 255, 255, 0.22); --app-topbar-fill: rgba(255, 255, 255, 0.12); }
+[data-mantine-color-scheme='dark'] { --app-topbar: #0f3a20; }
+.app-topbar {
+  background: var(--app-topbar);
+  border-bottom: 0;
+  color: #fff;
+}
+.app-topbar .mantine-Text-root { color: #fff; }
+.app-topbar .mantine-Text-root[style*='dimmed'] { color: rgba(255, 255, 255, 0.7) !important; }
+.app-topbar .mantine-Burger-root { --burger-color: #fff; }
+.app-topbar .mantine-ActionIcon-root[data-variant='default'] {
+  background: var(--app-topbar-fill);
+  border-color: var(--app-topbar-line);
+  color: #fff;
+}
+.app-topbar .mantine-ActionIcon-root[data-variant='default']:hover { background: rgba(255, 255, 255, 0.2); }
+.app-topbar .mantine-Input-input {
+  background: var(--app-topbar-fill) !important;
+  border-color: var(--app-topbar-line) !important;
+  color: #fff;
+}
+.app-topbar .mantine-Input-input::placeholder { color: rgba(255, 255, 255, 0.7); }
+.app-topbar .mantine-Input-input:focus { border-color: rgba(255, 255, 255, 0.6); }
+.app-topbar .mantine-Input-section { color: rgba(255, 255, 255, 0.75); }
+.app-topbar .mantine-Kbd-root { background: transparent; border-color: var(--app-topbar-line); color: rgba(255, 255, 255, 0.8); }
+.app-topbar .mantine-ThemeIcon-root { background: #2f9e44; }
+.app-topbar .mantine-Avatar-placeholder { background: #fde68a; color: #78350f; }

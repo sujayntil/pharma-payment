@@ -180,7 +180,7 @@ export default function AppFrame({ items, active, onChange, children, bottomNav 
       footer={useBottomNav ? { height: 'calc(64px + env(safe-area-inset-bottom, 0px))' } : undefined}
       padding="md"
     >
-      <AppShell.Header px="md">
+      <AppShell.Header px="md" className="app-topbar">
         <Group h="100%" justify="space-between">
           <Group gap="sm">
             {!useBottomNav && <Burger opened={opened} onClick={() => setOpened((value) => !value)} hiddenFrom="sm" size="sm" aria-label="Toggle navigation" />}

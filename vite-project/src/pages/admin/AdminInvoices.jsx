@@ -5,7 +5,8 @@ import { /* IconArrowBackUp, IconDots, IconHistory, */ IconArrowsSort, IconCash,
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { invoicesApi } from '../../api/invoicesApi';
 import { adminApi } from '../../api/adminApi';
-import ListPagination, { PAGE_SIZE } from '../../components/common/ListPagination';
+import ListPagination from '../../components/common/ListPagination';
+import { usePageSize } from '../../hooks/usePageSize';
 import { CardList } from '../../components/common/RowCard';
 import { listPaperProps, reloadingStyle } from '../../components/common/listPaper';
 import { useIsMobile } from '../../hooks/useIsMobile';
@@ -83,6 +84,7 @@ export default function AdminInvoices() {
   const [filters, setFilters] = useRememberedState('invoices:filters', BLANK, { skip: Boolean(fromSearch) }); const [page, setPage] = useState(1); const [refresh, setRefresh] = useState(0);
   const [editing, setEditing] = useState(null); const [form, setForm] = useState(null); const [deleting, setDeleting] = useState(null); const [loading, setLoading] = useState(true); const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [notice, setNotice] = useState('');
   const isMobile = useIsMobile();
+  const [pageSize, setPageSize] = usePageSize('invoices');
   const [recording, setRecording] = useState(null); /* Disabled: Mark unpaid (use Reverse payment per collection). Re-enable if needed: const [reversing, setReversing] = useState(null); */ const [historyId, setHistoryId] = useState(null); const [historyKey, setHistoryKey] = useState(0);
   const panelSpace = useSidePanelSpace(Boolean(historyId));
   // "?invoice=<id>" (from the bell or a tapped phone alert) opens that
@@ -121,7 +123,7 @@ export default function AdminInvoices() {
       setLoading(true); setError('');
       try {
         const result = await invoicesApi.getInvoices({
-          limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE,
+          limit: pageSize, offset: (page - 1) * pageSize,
           ...tabParams(tab, filters.only),
           sort_order: sort,
           ...(debouncedSearch.trim() && { search: debouncedSearch.trim() }),
@@ -136,7 +138,7 @@ export default function AdminInvoices() {
       finally { if (active) setLoading(false); }
     }, 0);
     return () => { active = false; clearTimeout(timer); };
-  }, [tab, filters, sort, page, refresh, debouncedSearch, appRefresh]);
+  }, [tab, filters, sort, page, pageSize, refresh, debouncedSearch, appRefresh]);
 
   // Tab counts (unfiltered), refreshed after every change.
   useEffect(() => {
@@ -357,7 +359,7 @@ export default function AdminInvoices() {
       {!panelOpen && <Table.Td maw={170}><RecordedBy row={invoice} /></Table.Td>}
       <Table.Td><Group justify="flex-end" gap={6} wrap="nowrap">{recordButton(invoice)}{rowMenu(invoice)}</Group></Table.Td>
     </Table.Tr>)}</Table.Tbody></Table></TableScroll>}
-      <ListPagination total={total} page={page} onChange={setPage} searchActive={Boolean(debouncedSearch.trim())} label="invoices" />
+      <ListPagination total={total} page={page} onChange={setPage} searchActive={Boolean(debouncedSearch.trim())} label="invoices" pageSize={pageSize} onPageSizeChange={setPageSize} />
     </Paper>
     <TickedBar ticks={ticks} invoices={invoices} onCollect={ticks.invoices().some((invoice) => Number(invoice.pending_amount) > 0) ? collectTicked : undefined} onDelete={() => setBulkDeleting(ticks.invoices())} deleteLabel="Delete invoices" />
     <RecordCollectionModal invoice={recording} onClose={() => setRecording(null)} onSaved={reload} />

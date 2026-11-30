@@ -4,7 +4,8 @@ import { ActionIcon, Alert, Button, Group, Loader, Paper, SegmentedControl, Stac
 import { useDebouncedValue } from '@mantine/hooks';
 import { IconArrowsSort, IconCash, IconCategory, IconCircleCheck, IconHistory } from '@tabler/icons-react';
 import { mrApi } from '../../api/mrApi';
-import ListPagination, { PAGE_SIZE } from '../../components/common/ListPagination';
+import ListPagination from '../../components/common/ListPagination';
+import { usePageSize } from '../../hooks/usePageSize';
 import EmptyResults from '../../components/common/EmptyResults';
 import { CardList } from '../../components/common/RowCard';
 import { listPaperProps, reloadingStyle } from '../../components/common/listPaper';
@@ -68,6 +69,7 @@ export default function MrInvoiceList({ initialTab = 'pending' }) {
   const firstDate = useFirstInvoiceDate(); // month picker fades months before it
   const appRefresh = useAppRefresh(); // top-bar ⟳ / pull-to-refresh reloads this page in place
   const isMobile = useIsMobile();
+  const [pageSize, setPageSize] = usePageSize('mr-invoice-list');
   // Remembered while moving around the app (until Reset or sign-out).
   const [tab, setTab] = useRememberedState('mr-invoices:tab', initialTab);
   const [only, setOnly] = useRememberedState('mr-invoices:only', '');
@@ -123,8 +125,8 @@ export default function MrInvoiceList({ initialTab = 'pending' }) {
           ...(customerType && { customer_type: customerType }),
           ...(tab !== 'paid' && dueParams(due.due, due.days)),
           sort_order: sort,
-          limit: PAGE_SIZE,
-          offset: (page - 1) * PAGE_SIZE,
+          limit: pageSize,
+          offset: (page - 1) * pageSize,
           ...(debouncedSearch.trim() && { search: debouncedSearch.trim() }),
           ...(range.from && { date_from: range.from }),
           ...(range.to && { date_to: range.to }),
@@ -134,7 +136,7 @@ export default function MrInvoiceList({ initialTab = 'pending' }) {
       finally { if (active) setLoading(false); }
     }, 0);
     return () => { active = false; clearTimeout(timer); };
-  }, [tab, only, due, customerType, range, sort, page, debouncedSearch, reload, appRefresh]);
+  }, [tab, only, due, customerType, range, sort, page, pageSize, debouncedSearch, reload, appRefresh]);
 
   // Tab counts (unfiltered), refreshed after every collection.
   useEffect(() => {
@@ -240,7 +242,7 @@ export default function MrInvoiceList({ initialTab = 'pending' }) {
                 </Group></Table.Td>
               </Table.Tr>)}</Table.Tbody>
             </Table></TableScroll>}
-      <ListPagination total={data.total_count} page={page} onChange={setPage} searchActive={Boolean(debouncedSearch.trim())} label="invoices" />
+      <ListPagination total={data.total_count} page={page} onChange={setPage} searchActive={Boolean(debouncedSearch.trim())} label="invoices" pageSize={pageSize} onPageSizeChange={setPageSize} />
     </Paper>
     <TickedBar ticks={ticks} invoices={items} onCollect={collectTicked} bottom={isMobile ? 'calc(72px + env(safe-area-inset-bottom, 0px))' : 8} />
     <InvoiceHistory invoiceId={openId} onClose={() => setOpenId(null)} onRecord={(invoice) => setRecording(invoice)} refreshKey={historyKey} />

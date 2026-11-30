@@ -4,7 +4,8 @@ import { ActionIcon, Alert, Group, Loader, Paper, Stack, Table, Text, Title, Too
 import { useDebouncedValue } from '@mantine/hooks';
 import { IconHistory } from '@tabler/icons-react';
 import { invoicesApi } from '../../api/invoicesApi';
-import ListPagination, { PAGE_SIZE } from '../../components/common/ListPagination';
+import ListPagination from '../../components/common/ListPagination';
+import { usePageSize } from '../../hooks/usePageSize';
 import RowCard, { CardList } from '../../components/common/RowCard';
 import { listPaperProps } from '../../components/common/listPaper';
 import { useIsMobile } from '../../hooks/useIsMobile';
@@ -31,6 +32,7 @@ export default function MrInvoices() {
   // Disabled (MR edit/delete invoice): const [refresh, setRefresh] = useState(0);
   const [loading, setLoading] = useState(true); const [error, setError] = useState('');
   const isMobile = useIsMobile();
+  const [pageSize, setPageSize] = usePageSize('mr-invoices');
   // Disabled (MR edit/delete invoice): const [editing, setEditing] = useState(null); const [form, setForm] = useState(blank); const [deleting, setDeleting] = useState(null); const [busy, setBusy] = useState(false);
   const [historyId, setHistoryId] = useState(null);
 
@@ -40,8 +42,8 @@ export default function MrInvoices() {
       setLoading(true); setError('');
       try {
         const result = await invoicesApi.getMyInvoices({
-          limit: PAGE_SIZE,
-          offset: (page - 1) * PAGE_SIZE,
+          limit: pageSize,
+          offset: (page - 1) * pageSize,
           ...(debouncedSearch.trim() && { search: debouncedSearch.trim() }),
           ...(range.from && { date_from: range.from }),
           ...(range.to && { date_to: range.to }),
@@ -52,7 +54,7 @@ export default function MrInvoices() {
       finally { if (active) setLoading(false); }
     }, 0);
     return () => { active = false; clearTimeout(timer); };
-  }, [range, status, page, debouncedSearch, appRefresh]);
+  }, [range, status, page, pageSize, debouncedSearch, appRefresh]);
 
   const onSearch = (value) => { setSearch(value); setPage(1); };
   const reset = () => { setRange(EMPTY_RANGE); setStatus(''); setSearch(''); setPage(1); };
@@ -114,7 +116,7 @@ export default function MrInvoices() {
       <Table.Td maw={200}><RecordedBy row={invoice} /></Table.Td>
       <Table.Td>{historyIcon(invoice)}</Table.Td>
     </Table.Tr>)}</Table.Tbody></Table></TableScroll>}
-      <ListPagination total={total} page={page} onChange={setPage} searchActive={Boolean(debouncedSearch.trim())} label="invoices" />
+      <ListPagination total={total} page={page} onChange={setPage} searchActive={Boolean(debouncedSearch.trim())} label="invoices" pageSize={pageSize} onPageSizeChange={setPageSize} />
     </Paper>
     <InvoiceHistory invoiceId={historyId} onClose={() => setHistoryId(null)} />
     {/* Disabled (MR edit/delete invoice). Re-enable if needed:

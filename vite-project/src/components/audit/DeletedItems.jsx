@@ -6,7 +6,8 @@ import { IconArrowBackUp, IconFileInvoice, IconUser, IconUsers, IconCashOff } fr
 import { adminApi } from '../../api/adminApi';
 import EmptyResults from '../common/EmptyResults';
 import SidePanel from '../common/SidePanel';
-import ListPagination, { PAGE_SIZE } from '../common/ListPagination';
+import ListPagination from '../common/ListPagination';
+import { usePageSize } from '../../hooks/usePageSize';
 import { listPaperProps, reloadingStyle } from '../common/listPaper';
 import StatCard from '../common/StatCard';
 import DateRangeFilter from '../filters/DateRangeFilter';
@@ -67,6 +68,7 @@ export default function DeletedItems({ preset, head = null }) {
   const [search, setSearch] = useState('');
   const [debounced] = useDebouncedValue(search, 300);
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = usePageSize('deleted');
   const [refresh, setRefresh] = useState(0);
   const [state, setState] = useState({ key: null, data: null, error: '' });
   const [openId, setOpenId] = useState(null);
@@ -79,11 +81,11 @@ export default function DeletedItems({ preset, head = null }) {
     ...(filters.range.to && { date_to: filters.range.to }),
     ...(debounced.trim() && { search: debounced.trim() }),
   }), [filters, debounced]);
-  const key = JSON.stringify({ params, page, refresh, appRefresh });
+  const key = JSON.stringify({ params, page, refresh, appRefresh, pageSize });
   useEffect(() => {
     let live = true;
-    const { params: p, page: n } = JSON.parse(key);
-    adminApi.getDeletions({ ...p, limit: PAGE_SIZE, offset: (n - 1) * PAGE_SIZE })
+    const { params: p, page: n, pageSize: size } = JSON.parse(key);
+    adminApi.getDeletions({ ...p, limit: size, offset: (n - 1) * size })
       .then((data) => live && setState({ key, data, error: '' }))
       .catch((err) => live && setState((prev) => ({ key, data: prev.data, error: errorText(err) })));
     return () => { live = false; };
@@ -211,7 +213,7 @@ export default function DeletedItems({ preset, head = null }) {
                 </Table.Tbody>
               </Table>
             )}
-        <ListPagination total={data?.total_count || 0} page={page} onChange={setPage} searchActive={Boolean(debounced.trim())} label="items" />
+        <ListPagination total={data?.total_count || 0} page={page} onChange={setPage} searchActive={Boolean(debounced.trim())} label="items" pageSize={pageSize} onPageSizeChange={setPageSize} />
       </Paper>
       <DeletedDetail id={openId} onClose={() => setOpenId(null)} onRestored={() => { setOpenId(null); setRefresh((v) => v + 1); }} />
     </Stack>

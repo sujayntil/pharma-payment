@@ -4,7 +4,8 @@ import { useDebouncedValue } from '@mantine/hooks';
 import { IconArrowsSort, IconCash, IconCircleCheck, IconHistory } from '@tabler/icons-react';
 import { useAppDispatch, useAppSelector } from '../../hooks/useAppStore';
 import { fetchMrOutstanding, setSearchQuery } from '../../store/slices/mrSlice';
-import ListPagination, { PAGE_SIZE } from '../../components/common/ListPagination';
+import ListPagination from '../../components/common/ListPagination';
+import { usePageSize } from '../../hooks/usePageSize';
 import RowCard, { CardList } from '../../components/common/RowCard';
 import { listPaperProps } from '../../components/common/listPaper';
 import { useIsMobile } from '../../hooks/useIsMobile';
@@ -24,10 +25,10 @@ const STATUSES = [{ value: 'UNPAID', label: 'Pending' }, { value: 'PARTIAL', lab
 
 // My Collections lists ALL invoices of the MR's customers (include_settled);
 // every filter, the sort, paging and the summary are applied by the server.
-const outstandingParams = (page, search, range, sort, status) => ({
+const outstandingParams = (page, pageSize, search, range, sort, status) => ({
   include_settled: true,
-  limit: PAGE_SIZE,
-  offset: (page - 1) * PAGE_SIZE,
+  limit: pageSize,
+  offset: (page - 1) * pageSize,
   sort_order: sort,
   ...(search.trim() && { search: search.trim() }),
   ...(range.from && { date_from: range.from }),
@@ -54,15 +55,16 @@ function ToCollect() {
   const [page, setPage] = useState(1); const [range, setRange] = useState(EMPTY_RANGE); const [sort, setSort] = useState('newest'); const [status, setStatus] = useState('');
   const [active, setActive] = useState(null); const [historyId, setHistoryId] = useState(null);
   const isMobile = useIsMobile();
+  const [pageSize, setPageSize] = usePageSize('mr-collections');
 
   useEffect(() => {
-    dispatch(fetchMrOutstanding(outstandingParams(page, debouncedSearch, range, sort, status)));
-  }, [debouncedSearch, dispatch, page, range, sort, status, appRefresh]);
+    dispatch(fetchMrOutstanding(outstandingParams(page, pageSize, debouncedSearch, range, sort, status)));
+  }, [debouncedSearch, dispatch, page, pageSize, range, sort, status, appRefresh]);
 
   const onSearch = (value) => { dispatch(setSearchQuery(value)); setPage(1); };
   const reset = () => { setRange(EMPTY_RANGE); setSort('newest'); setStatus(''); onSearch(''); };
   // Settled invoices stay in the list now, so a plain reload keeps the page.
-  const onSaved = () => dispatch(fetchMrOutstanding(outstandingParams(page, debouncedSearch, range, sort, status)));
+  const onSaved = () => dispatch(fetchMrOutstanding(outstandingParams(page, pageSize, debouncedSearch, range, sort, status)));
   const rangeLabel = describeRange(range);
   const chips = [
     status && { key: 'status', label: `Status: ${STATUSES.find((s) => s.value === status)?.label}`, onRemove: () => { setStatus(''); setPage(1); } },
@@ -103,7 +105,7 @@ function ToCollect() {
         <Table.Td maw={200}><RecordedBy row={item} /></Table.Td>
         <Table.Td><Group gap={6} wrap="nowrap" justify="flex-end">{canRecord(item) && <Button size="xs" onClick={() => setActive(item)}>Collect</Button>}{historyIcon(item)}</Group></Table.Td>
       </Table.Tr>)}</Table.Tbody></Table></TableScroll>}
-      <ListPagination total={outstandingCount} page={page} onChange={setPage} searchActive={Boolean(debouncedSearch.trim())} label="invoices" />
+      <ListPagination total={outstandingCount} page={page} onChange={setPage} searchActive={Boolean(debouncedSearch.trim())} label="invoices" pageSize={pageSize} onPageSizeChange={setPageSize} />
     </Paper>
     <RecordCollectionModal invoice={active} onClose={() => setActive(null)} onSaved={onSaved} />
     <InvoiceHistory invoiceId={historyId} onClose={() => setHistoryId(null)} />

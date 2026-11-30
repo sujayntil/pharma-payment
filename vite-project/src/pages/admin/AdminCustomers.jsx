@@ -5,7 +5,8 @@ import { IconArrowsSort, IconBook, IconBrandWhatsapp, IconCash, IconCategory, Ic
 import { customersApi } from '../../api/customersApi';
 import { adminApi } from '../../api/adminApi';
 import StatCard from '../../components/common/StatCard';
-import ListPagination, { PAGE_SIZE } from '../../components/common/ListPagination';
+import ListPagination from '../../components/common/ListPagination';
+import { usePageSize } from '../../hooks/usePageSize';
 import { CardList } from '../../components/common/RowCard';
 import SelectableRowCard from '../../components/common/SelectableRowCard';
 import { listPaperProps, reloadingStyle } from '../../components/common/listPaper';
@@ -67,6 +68,8 @@ export default function AdminCustomers({ openCustomer = null }) {
   const [filters, setFilters] = useRememberedState('customers:filters', { mrId: '', type: '', sort: '' }, { skip: Boolean(linkSearch) }); const [page, setPage] = useState(1); const [refresh, setRefresh] = useState(0);
   const [selected, setSelected] = useState(openCustomer); const [collectingCustomer, setCollectingCustomer] = useState(null); const [ledger, setLedger] = useState(null); const [ledgerSearch, setLedgerSearch] = useState(''); const [debouncedLedgerSearch] = useDebouncedValue(ledgerSearch, 300); const [ledgerFilters, setLedgerFilters] = useState(BLANK_LEDGER); const [ledgerPage, setLedgerPage] = useState(1); const [ledgerRefresh, setLedgerRefresh] = useState(0);
   const isMobile = useIsMobile();
+  const [ledgerSize, setLedgerSize] = usePageSize('customer-ledger');
+  const [pageSize, setPageSize] = usePageSize('customers');
   // Back closes the open ledger instead of leaving the screen.
   useBackClose(!!selected, () => setSelected(null));
   const [recording, setRecording] = useState(null); /* Disabled: Mark unpaid (use Reverse payment per collection). Re-enable if needed: const [reversing, setReversing] = useState(null); */ const [historyId, setHistoryId] = useState(null);
@@ -90,13 +93,13 @@ export default function AdminCustomers({ openCustomer = null }) {
     const timer = setTimeout(async () => {
       setLoading(true); setError('');
       try {
-        const result = await customersApi.getCustomers({ limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE, ...(debouncedSearch.trim() && { search: debouncedSearch.trim() }), ...(filters.mrId && { mr_id: filters.mrId }), sort: filters.sort || 'pending', ...(filters.type && { customer_type: filters.type }) });
+        const result = await customersApi.getCustomers({ limit: pageSize, offset: (page - 1) * pageSize, ...(debouncedSearch.trim() && { search: debouncedSearch.trim() }), ...(filters.mrId && { mr_id: filters.mrId }), sort: filters.sort || 'pending', ...(filters.type && { customer_type: filters.type }) });
         if (active) { setCustomers(result.items); setTotal(result.total); }
       } catch (err) { if (active) setError(errorText(err)); }
       finally { if (active) setLoading(false); }
     }, 0);
     return () => { active = false; clearTimeout(timer); };
-  }, [filters, page, refresh, debouncedSearch, appRefresh]);
+  }, [filters, page, pageSize, refresh, debouncedSearch, appRefresh]);
 
   useEffect(() => {
     if (!selected) return undefined;
@@ -104,13 +107,13 @@ export default function AdminCustomers({ openCustomer = null }) {
     const timer = setTimeout(async () => {
       setLedgerLoading(true); setError('');
       try {
-        const result = await customersApi.getCustomerLedger(selected.id, { limit: PAGE_SIZE, offset: (ledgerPage - 1) * PAGE_SIZE, ...(debouncedLedgerSearch.trim() && { search: debouncedLedgerSearch.trim() }), ...(ledgerFilters.range.from && { date_from: ledgerFilters.range.from }), ...(ledgerFilters.range.to && { date_to: ledgerFilters.range.to }), ...(ledgerFilters.status && { status: ledgerFilters.status }), ...dueParams(ledgerFilters.due, ledgerFilters.overdueDays) });
+        const result = await customersApi.getCustomerLedger(selected.id, { limit: ledgerSize, offset: (ledgerPage - 1) * ledgerSize, ...(debouncedLedgerSearch.trim() && { search: debouncedLedgerSearch.trim() }), ...(ledgerFilters.range.from && { date_from: ledgerFilters.range.from }), ...(ledgerFilters.range.to && { date_to: ledgerFilters.range.to }), ...(ledgerFilters.status && { status: ledgerFilters.status }), ...dueParams(ledgerFilters.due, ledgerFilters.overdueDays) });
         if (active) setLedger(result);
       } catch (err) { if (active) setError(errorText(err)); }
       finally { if (active) setLedgerLoading(false); }
     }, 0);
     return () => { active = false; clearTimeout(timer); };
-  }, [ledgerFilters, ledgerPage, ledgerRefresh, debouncedLedgerSearch, selected, appRefresh]);
+  }, [ledgerFilters, ledgerPage, ledgerSize, ledgerRefresh, debouncedLedgerSearch, selected, appRefresh]);
 
   const mrOptions = useMemo(() => mrs.map((mr) => ({ value: String(mr.id), label: mr.name })), [mrs]);
   // The MR filter also offers "Unassigned" (sent as mr_id 0: no MR).
@@ -263,7 +266,7 @@ export default function AdminCustomers({ openCustomer = null }) {
         )}
       />
     ))}</CardList> : <TableScroll minWidth={900}><Table miw={900} highlightOnHover verticalSpacing="sm"><Table.Thead><Table.Tr><Table.Th w={36}><TickAllCell ticks={customerTicks} invoices={shownCustomers} /></Table.Th><Table.Th>Customer</Table.Th><Table.Th>Type</Table.Th><Table.Th>Phone</Table.Th><Table.Th>MR</Table.Th><Table.Th>Invoices</Table.Th><Table.Th ta="right">Pending</Table.Th><Table.Th>Last invoice</Table.Th><Table.Th /></Table.Tr></Table.Thead><Table.Tbody>{shownCustomers.map((customer) => <Table.Tr key={customer.id} onClick={() => openLedger(customer)} style={{ cursor: 'pointer' }}><Table.Td onClick={(event) => event.stopPropagation()}><TickCell ticks={customerTicks} invoice={customer} label={customer.name} /></Table.Td><Table.Td fw={600}>{customer.name}</Table.Td><Table.Td>{customer.type || '—'}</Table.Td><Table.Td style={{ whiteSpace: 'nowrap' }}>{displayPhone(customer.phone) || '—'}{customer.whatsapp_on === 'main' && <IconBrandWhatsapp size={14} color="#25D366" style={{ marginLeft: 4, verticalAlign: -2 }} aria-label="WhatsApp" />}{customer.alternate_phone && <Text size="xs" c="dimmed">Alt {displayPhone(customer.alternate_phone)}{customer.whatsapp_on === 'alternate' && <IconBrandWhatsapp size={13} color="#25D366" style={{ marginLeft: 4, verticalAlign: -2 }} aria-label="WhatsApp" />}</Text>}</Table.Td><Table.Td>{customer.mr_name || <Badge color="gray" variant="light">Unassigned</Badge>}</Table.Td><Table.Td>{customer.invoice_count}</Table.Td><Table.Td ta="right" fw={700} c={Number(customer.pending_amount) > 0 ? 'red' : 'dimmed'} style={{ whiteSpace: 'nowrap' }}>{money(customer.pending_amount)}</Table.Td><Table.Td style={{ whiteSpace: 'nowrap' }}>{customer.latest_invoice_date ? shortDate(customer.latest_invoice_date) : '—'}</Table.Td><Table.Td>{customerActions(customer)}</Table.Td></Table.Tr>)}</Table.Tbody></Table></TableScroll>}
-      <ListPagination total={total} page={page} onChange={setPage} searchActive={Boolean(debouncedSearch.trim())} label="customers" />
+      <ListPagination total={total} page={page} onChange={setPage} searchActive={Boolean(debouncedSearch.trim())} label="customers" pageSize={pageSize} onPageSizeChange={setPageSize} />
     </Paper>
     <TickedBar ticks={customerTicks} invoices={shownCustomers} showTotal={false} onDelete={deleteManyCustomers} deleteLabel="Delete customers" />
     <SidePanel opened={!!selected} onClose={() => setSelected(null)} width={840} mobileProps={{ position: 'right', size: '100%', radius: 0 }} styles={{ title: { flex: 1, minWidth: 0, marginRight: 8 } }} title={<Group gap="xs" wrap="nowrap" align="center" style={{ flex: 1 }}>
@@ -338,7 +341,7 @@ export default function AdminCustomers({ openCustomer = null }) {
           <Table.Td><StatusCell row={invoice} /></Table.Td>
           <Table.Td maw={180}><RecordedBy row={invoice} /></Table.Td>
           <Table.Td>{ledgerActions(invoice)}</Table.Td>
-        </Table.Tr>)}</Table.Tbody></Table></TableScroll>}<ListPagination total={ledger.invoice_count} page={ledgerPage} onChange={setLedgerPage} searchActive={Boolean(debouncedLedgerSearch.trim())} label="invoices" /></>}</div>}
+        </Table.Tr>)}</Table.Tbody></Table></TableScroll>}<ListPagination total={ledger.invoice_count} page={ledgerPage} onChange={setLedgerPage} searchActive={Boolean(debouncedLedgerSearch.trim())} label="invoices" pageSize={ledgerSize} onPageSizeChange={setLedgerSize} /></>}</div>}
         <TickedBar ticks={ticks} invoices={ledger?.invoices} onCollect={() => setCollectingCustomer({ id: selected.id, name: selected.name, invoiceIds: ticks.ids() })} />
       </Stack>
       {/* Long ledger: ↑ back to the totals and filters. */}

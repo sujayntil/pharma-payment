@@ -7,6 +7,14 @@ Every version of the Portal, newest first. The version number shows in the app's
 
 Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
 
+## v2.10.0 — 2026-11-30
+
+Website only
+
+- Rows per page on every list (bottom, next to the page numbers): pick 25 / 50 / 100, or type any number from 5 to 100 and press Enter
+- Remembered per list, like the filters; changing it goes back to page 1
+- Invoices, Customers (and the customer panel), Collections, Import & mapping, Audit log, and the MR's Invoices, Customers and Collections
+
 ## v2.9.2 — 2026-11-30
 
 Website only

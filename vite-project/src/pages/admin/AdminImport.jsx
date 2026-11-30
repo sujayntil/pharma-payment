@@ -6,7 +6,8 @@ import { adminApi } from '../../api/adminApi';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import RowCard, { CardList } from '../../components/common/RowCard';
 import { customersApi } from '../../api/customersApi';
-import ListPagination, { PAGE_SIZE } from '../../components/common/ListPagination';
+import ListPagination from '../../components/common/ListPagination';
+import { usePageSize } from '../../hooks/usePageSize';
 import ManualInvoiceModal from './ManualInvoiceModal';
 import { useAppRefresh } from '../../hooks/useAppRefresh';
 import EmptyResults from '../../components/common/EmptyResults';
@@ -18,6 +19,7 @@ import StickyFilters from '../../components/common/StickyFilters';
 export default function AdminImport() {
   const appRefresh = useAppRefresh(); // top-bar ⟳ / pull-to-refresh reloads this page in place
   const isMobile = useIsMobile();
+  const [pageSize, setPageSize] = usePageSize('import-mapping');
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [file, setFile] = useState(null); const [customers, setCustomers] = useState([]); const [customerTotal, setCustomerTotal] = useState(0); const [mrs, setMrs] = useState([]);
   const [search, setSearch] = useState(''); const [mrFilter, setMrFilter] = useState(''); const [page, setPage] = useState(1); const [refresh, setRefresh] = useState(0);
@@ -35,13 +37,13 @@ export default function AdminImport() {
     const timer = setTimeout(async () => {
       setCustomerLoading(true);
       try {
-        const data = await customersApi.getCustomers({ limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE, ...(search.trim() && { search: search.trim() }), ...(mrFilter && { mr_id: mrFilter }), sort: 'assignment' });
+        const data = await customersApi.getCustomers({ limit: pageSize, offset: (page - 1) * pageSize, ...(search.trim() && { search: search.trim() }), ...(mrFilter && { mr_id: mrFilter }), sort: 'assignment' });
         if (active) { setCustomers(data.items); setCustomerTotal(data.total); }
       } catch (err) { if (active) setError(err.detail || err.message); }
       finally { if (active) setCustomerLoading(false); }
     }, search ? 250 : 0);
     return () => { active = false; clearTimeout(timer); };
-  }, [page, refresh, search, mrFilter, appRefresh]);
+  }, [page, pageSize, refresh, search, mrFilter, appRefresh]);
 
 
   const upload = async () => { if (!file) return; setBusy(true); setMessage(''); setError(''); try { const data = await adminApi.importInvoices(file); setResult(data); setMessage(`Import complete: ${data.created} added, ${data.updated || 0} updated.`); setFile(null); setRefresh((value) => value + 1); } catch (err) { setError(err.detail || err.message); } finally { setBusy(false); } };
@@ -77,7 +79,7 @@ export default function AdminImport() {
         details={[{ label: 'Assigned MR', full: true, value: <Select size="sm" clearable placeholder="Unassigned" aria-label={`Assign MR for ${customer.name}`} data={mrs.map((mr) => ({ value: String(mr.id), label: mr.name }))} value={customer.mr_id ? String(customer.mr_id) : null} onChange={(value) => askMap(customer, value)} /> }]}
       />
     ))}</CardList> : <TableScroll minWidth={680}><Table striped highlightOnHover><Table.Thead><Table.Tr><Table.Th>Customer</Table.Th><Table.Th>Type</Table.Th><Table.Th>Invoices</Table.Th><Table.Th>Assigned MR</Table.Th></Table.Tr></Table.Thead><Table.Tbody>{customers.map((customer) => <Table.Tr key={customer.id}><Table.Td fw={600}>{customer.name}</Table.Td><Table.Td>{customer.type || '—'}</Table.Td><Table.Td>{customer.invoice_count || 0}</Table.Td><Table.Td><Select size="xs" clearable placeholder="Unassigned" data={mrs.map((mr) => ({ value: String(mr.id), label: mr.name }))} value={customer.mr_id ? String(customer.mr_id) : null} onChange={(value) => askMap(customer, value)} /></Table.Td></Table.Tr>)}</Table.Tbody></Table></TableScroll>}
-      <ListPagination total={customerTotal} page={page} onChange={setPage} searchActive={Boolean(search.trim())} label="customers" />
+      <ListPagination total={customerTotal} page={page} onChange={setPage} searchActive={Boolean(search.trim())} label="customers" pageSize={pageSize} onPageSizeChange={setPageSize} />
     </Paper>
     <ManualInvoiceModal opened={manualOpen} onClose={() => setManualOpen(false)} mrOptions={mrs.map((mr) => ({ value: String(mr.id), label: mr.name }))} onSaved={(text) => { setMessage(text); setRefresh((value) => value + 1); }} />
     <Modal opened={!!pendingMap} onClose={() => setPendingMap(null)} title="Change assigned MR" centered>

@@ -10,7 +10,8 @@ import {
 import { adminApi } from '../../api/adminApi';
 import { auditApi } from '../../api/auditApi';
 import EmptyResults from '../../components/common/EmptyResults';
-import ListPagination, { PAGE_SIZE } from '../../components/common/ListPagination';
+import ListPagination from '../../components/common/ListPagination';
+import { usePageSize } from '../../hooks/usePageSize';
 import { listPaperProps, reloadingStyle } from '../../components/common/listPaper';
 import DateRangeFilter from '../../components/filters/DateRangeFilter';
 import { describeRange, EMPTY_RANGE } from '../../components/filters/dateRanges';
@@ -72,6 +73,7 @@ function ActivityLog({ head }) {
   const [search, setSearch] = useRememberedState('audit:search', '');
   const [debouncedSearch] = useDebouncedValue(search, 300);
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = usePageSize('audit');
   const [data, setData] = useState({ items: [], total: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -87,8 +89,8 @@ function ActivityLog({ head }) {
       setLoading(true); setError('');
       try {
         const result = await auditApi.list({
-          limit: PAGE_SIZE,
-          offset: (page - 1) * PAGE_SIZE,
+          limit: pageSize,
+          offset: (page - 1) * pageSize,
           ...(filters.userId && { user_id: filters.userId }),
           ...(filters.role && { role: filters.role }),
           ...(filters.type && { type: filters.type }),
@@ -104,7 +106,7 @@ function ActivityLog({ head }) {
       }
     }, 0);
     return () => { active = false; clearTimeout(timer); };
-  }, [filters, page, debouncedSearch, appRefresh]);
+  }, [filters, page, pageSize, debouncedSearch, appRefresh]);
 
   const update = (patch) => { setFilters((current) => ({ ...current, ...patch })); setPage(1); };
   const onSearch = (value) => { setSearch(value); setPage(1); };
@@ -162,7 +164,7 @@ function ActivityLog({ head }) {
                 ))}
               </Stack>
             )}
-        <ListPagination total={data.total} page={page} onChange={setPage} label="entries" />
+        <ListPagination total={data.total} page={page} onChange={setPage} label="entries" pageSize={pageSize} onPageSizeChange={setPageSize} />
       </Paper>
     </Stack>
   );

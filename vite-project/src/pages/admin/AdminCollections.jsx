@@ -4,7 +4,8 @@ import { useDebouncedValue } from '@mantine/hooks';
 import { IconArrowBackUp, IconCash, IconCategory, IconDots, IconEdit, IconFileInvoice, /* IconHistory, */ IconUser, IconUserShield, IconWallet } from '@tabler/icons-react';
 import { adminApi } from '../../api/adminApi';
 import StatCard from '../../components/common/StatCard';
-import ListPagination, { PAGE_SIZE } from '../../components/common/ListPagination';
+import ListPagination from '../../components/common/ListPagination';
+import { usePageSize } from '../../hooks/usePageSize';
 import RowCard, { CardList } from '../../components/common/RowCard';
 import { listPaperProps, reloadingStyle } from '../../components/common/listPaper';
 import { useIsMobile } from '../../hooks/useIsMobile';
@@ -63,6 +64,7 @@ export default function AdminCollections({ preset = null }) {
   const [filters, setFilters] = useRememberedState('collections:filters', () => ({ ...BLANK, ...(preset || {}), range: preset?.range || EMPTY_RANGE }), { skip: Boolean(preset) }); const [page, setPage] = useState(1); const [refresh, setRefresh] = useState(0);
   const [loading, setLoading] = useState(true); const [error, setError] = useState('');
   const isMobile = useIsMobile();
+  const [pageSize, setPageSize] = usePageSize('collections');
   const [changingMode, setChangingMode] = useState(null); const [recording, setRecording] = useState(null); /* Disabled: Mark unpaid (use Reverse payment per collection). Re-enable if needed: const [reversing, setReversing] = useState(null); */ const [reversingPayment, setReversingPayment] = useState(null); const [historyId, setHistoryId] = useState(null);
 
   useEffect(() => {
@@ -77,8 +79,8 @@ export default function AdminCollections({ preset = null }) {
       setLoading(true); setError('');
       try {
         const result = await adminApi.getCollections({
-          limit: PAGE_SIZE,
-          offset: (page - 1) * PAGE_SIZE,
+          limit: pageSize,
+          offset: (page - 1) * pageSize,
           ...(debouncedSearch.trim() && { search: debouncedSearch.trim() }),
           ...(filters.range.from && { date_from: filters.range.from }),
           ...(filters.range.to && { date_to: filters.range.to }),
@@ -94,7 +96,7 @@ export default function AdminCollections({ preset = null }) {
       finally { if (active) setLoading(false); }
     }, 0);
     return () => { active = false; clearTimeout(timer); };
-  }, [debouncedSearch, filters, page, refresh, appRefresh]);
+  }, [debouncedSearch, filters, page, pageSize, refresh, appRefresh]);
 
   // Export: every ledger entry matching the current filters and search (not just this page).
   const [exporting, setExporting] = useState(false);
@@ -226,7 +228,7 @@ export default function AdminCollections({ preset = null }) {
       <Table.Td><StatusBadge status={row.invoice_status} />{leftNote(row)}</Table.Td>
       <Table.Td>{rowActions(row)}</Table.Td>
     </Table.Tr>)}</Table.Tbody></Table></TableScroll>}
-      <ListPagination total={count} page={page} onChange={setPage} searchActive={Boolean(debouncedSearch.trim())} label="entries" />
+      <ListPagination total={count} page={page} onChange={setPage} searchActive={Boolean(debouncedSearch.trim())} label="entries" pageSize={pageSize} onPageSizeChange={setPageSize} />
     </Paper>
     <RecordCollectionModal invoice={recording} onClose={() => setRecording(null)} onSaved={reload} />
     {/* Disabled: Mark unpaid (use Reverse payment per collection). Re-enable if needed:

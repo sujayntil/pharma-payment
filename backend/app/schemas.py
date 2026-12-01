@@ -270,6 +270,18 @@ class PaymentModeUpdate(BaseModel):
     _mode = field_validator("mode", mode="before")(_required_mode)
 
 
+class PaymentDateUpdate(BaseModel):
+    """Admin moves a collection to the day it really happened (amount, mode
+    and who collected stay). The reason is kept in the history and audit log."""
+    payment_date: date
+    reason: str = Field(min_length=3, max_length=200)
+
+    @field_validator("reason", mode="before")
+    @classmethod
+    def _strip_reason(cls, value):
+        return value.strip() if isinstance(value, str) else value
+
+
 class PaymentBatchesCreate(BaseModel):
     """Several customers at once: one PaymentBatchCreate per customer."""
     groups: list[PaymentBatchCreate] = Field(min_length=1, max_length=50)

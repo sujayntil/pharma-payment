@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ActionIcon, Alert, Button, Group, Loader, Menu, SegmentedControl, Stack, Table, Text } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
-import { IconArrowRight, IconDots, IconEdit, IconFileInvoice } from '@tabler/icons-react';
+import { IconArrowRight, IconCalendarEvent, IconDots, IconEdit, IconFileInvoice } from '@tabler/icons-react';
 import { adminApi } from '../../api/adminApi';
 import { SearchInput } from '../filters/FilterBar';
 import StickyFilters from '../common/StickyFilters';
 import ChangeModeModal from '../collections/ChangeModeModal';
+import ChangeDateModal from '../collections/ChangeDateModal';
 import { downloadErrorText, errorText, money, saveDownload, shortDate } from '../../utils/formatters';
 import { lakh, MODE_COLORS } from './insightsFormat';
 import css from '../../pages/admin/AdminInsights.module.css';
@@ -44,6 +45,7 @@ export default function ModePayments({ item, filters, periodLabel, isMobile, onC
   const [reload, setReload] = useState(0);
   const [state, setState] = useState({ key: null, data: null, error: '' });
   const [changing, setChanging] = useState(null);
+  const [changingDate, setChangingDate] = useState(null);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState('');
 
@@ -107,6 +109,7 @@ export default function ModePayments({ item, filters, periodLabel, isMobile, onC
       <Menu.Dropdown onClick={(e) => e.stopPropagation()}>
         <Menu.Item leftSection={<IconFileInvoice size={15} />} onClick={() => onInvoice(r.invoice_id)}>Open invoice</Menu.Item>
         {canChange(r) && <Menu.Item leftSection={<IconEdit size={15} />} onClick={() => setChanging({ ...r, collected_by: r.recorded_by })}>Change payment mode</Menu.Item>}
+        {canChange(r) && !(Number(r.reversed_amount) > 0) && <Menu.Item leftSection={<IconCalendarEvent size={15} />} onClick={() => setChangingDate({ ...r, collected_by: r.recorded_by })}>Change date</Menu.Item>}
       </Menu.Dropdown>
     </Menu>
   );
@@ -215,6 +218,7 @@ export default function ModePayments({ item, filters, periodLabel, isMobile, onC
         </>
       )}
       <ChangeModeModal payment={changing} onClose={() => setChanging(null)} onSaved={() => { setChanging(null); setReload((v) => v + 1); onChanged?.(); }} />
+      <ChangeDateModal payment={changingDate} onClose={() => setChangingDate(null)} onSaved={() => { setChangingDate(null); setReload((v) => v + 1); onChanged?.(); }} />
     </Stack>
   );
 }

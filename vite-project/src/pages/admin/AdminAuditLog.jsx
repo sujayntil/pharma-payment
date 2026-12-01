@@ -18,7 +18,7 @@ import { describeRange, EMPTY_RANGE } from '../../components/filters/dateRanges'
 import FilterBar, { FilterSelect } from '../../components/filters/FilterBar';
 import { useAppRefresh } from '../../hooks/useAppRefresh';
 import { useIsMobile } from '../../hooks/useIsMobile';
-import { dayOf, displayPhone, errorText, money, timeOf } from '../../utils/formatters';
+import { dayOf, displayPhone, errorText, money, shortDate, timeOf } from '../../utils/formatters';
 import StickyFilters from '../../components/common/StickyFilters';
 import { useRememberedState } from '../../hooks/useRememberedState';
 import { offerUndo } from '../../utils/undo';
@@ -241,6 +241,8 @@ function Sentence({ item, invoiceLink, customerLink }) {
     case 'invoice_created': return <>added invoice {invoiceLink}{customerLink && <>{sep}{customerLink}</>}{amount && `${sep}${amount}`}</>;
     case 'invoice_updated': return <>edited invoice {invoiceLink}</>;
     case 'invoice_deleted': return <>deleted invoice {invoiceLink}{customerLink && <>{sep}{customerLink}</>}{amount && `${sep}${amount}`}</>;
+    case 'payment_mode_changed': return <>changed the payment mode{amount && <> of <b>{amount}</b></>}{invoiceLink && <>{sep}{invoiceLink}</>}{item.info.old_mode && <>{sep}{item.info.old_mode} → <b>{item.info.new_mode}</b></>}</>;
+    case 'payment_date_changed': return <>changed the collection date{amount && <> of <b>{amount}</b></>}{invoiceLink && <>{sep}{invoiceLink}</>}{customerLink && <>{sep}{customerLink}</>}{item.info.old_date && <>{sep}{shortDate(item.info.old_date)} → <b>{shortDate(item.info.new_date)}</b></>}</>;
     case 'customer_created': return <>added customer {customerLink}</>;
     case 'customer_updated': return <>edited customer {customerLink}</>;
     case 'customer_deleted': return <>deleted customer {customerLink}</>;
@@ -306,6 +308,8 @@ const LOOK = {
   collected: { icon: IconCash, color: 'green' },
   reversed: { icon: IconArrowBackUp, color: 'orange' },
   payment_undone: { icon: IconArrowBackUp, color: 'orange' },
+  payment_mode_changed: { icon: IconCash, color: 'blue' },
+  payment_date_changed: { icon: IconCash, color: 'blue' },
   invoice_created: { icon: IconPencil, color: 'blue' },
   invoice_updated: { icon: IconPencil, color: 'blue' },
   invoice_deleted: { icon: IconPencil, color: 'red' },

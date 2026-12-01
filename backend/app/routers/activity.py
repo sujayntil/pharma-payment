@@ -25,6 +25,7 @@ _IST = timezone(timedelta(hours=5, minutes=30))
 
 # Filter "Type" -> audit_log actions it covers.
 AUDIT_TYPES = {
+    "collections": ["payment_mode_changed", "payment_date_changed"],
     "reversals": ["payment_undone"],
     "invoices": ["invoice_created", "invoice_updated", "invoice_deleted", "invoice_restored"],
     "customers": ["customer_created", "customer_updated", "customer_deleted", "customer_restored", "customer_mr_changed", "customer_contact_updated"],
@@ -167,12 +168,23 @@ def _audit_item(row: models.AuditLog, actor, names: dict) -> dict:
         if parts:
             item["invoice"] = {"id": parts[0].get("invoice_id"), "number": numbers[0] if len(numbers) == 1 else f"{numbers[0]} +{len(numbers) - 1}"}
         item["mode"] = parts[0].get("mode") if parts else None
+    elif row.action in ("payment_mode_changed", "payment_date_changed"):
+        item["invoice"] = {"id": new.get("invoice_id"), "number": new.get("invoice_number")} if new.get("invoice_id") else None
+        item["customer"] = {"id": new.get("customer_id"), "name": new.get("customer_name")} if new.get("customer_name") else None
+        item["amount"] = new.get("amount")
+        item["mode"] = new.get("mode")
+        item["reference"] = new.get("reference") if row.action == "payment_mode_changed" else None
+        item["reason"] = new.get("reason")
+        if row.action == "payment_mode_changed":
+            item["info"] = {"old_mode": old.get("mode"), "new_mode": new.get("mode")}
+        else:
+            item["info"] = {"old_date": old.get("payment_date"), "new_date": new.get("payment_date")}
     elif row.action in ("signed_in", "sign_in_failed", "signed_out"):
         item["info"] = {key: new.get(key) for key in ("employee_code", "address") if new.get(key)}
     elif row.action in ("invoices_imported", "invoices_exported", "collections_exported", "customers_exported", "ledger_exported", "deletions_exported", "backup_downloaded"):
         item["info"] = {key: value for key, value in new.items() if value not in (None, "", {}, [])}
 
-    if old and new and row.action.endswith(("_updated", "_changed")):
+    if old and new and row.action.endswith(("_updated", "_changed")) and not row.action.startswith("payment_"):
         for key in sorted(set(old) | set(new)):
             if key in _HIDDEN_FIELDS or old.get(key) == new.get(key):
                 continue

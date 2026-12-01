@@ -11,6 +11,7 @@ from ..collection_info import (
     RECORDER_ID,
     REVERSAL_MODE,
     apply_ledger_delta,
+    as_utc,
     credited_mr_id,
     log_event,
     linked_reversal_totals,
@@ -672,6 +673,78 @@ def change_payment_mode(
     })
     db.commit()
     return {"payment_id": payment.id, "mode": payment.mode, "transaction_reference": payment.transaction_reference}
+
+
+@router.patch("/payments/{payment_id}/date")
+def change_payment_date(
+    payment_id: int,
+    payload: schemas.PaymentDateUpdate,
+    db: Session = Depends(get_db),
+    admin_user: models.User = Depends(require_admin),
+):
+    """Admin only: move a collection to the day it really happened (e.g. a
+    cheque received yesterday, entered today). Any day from the bill date up
+    to today; a reason is required. A "Collect from customer" payment (one
+    amount over several bills) moves together. Reversed collections and
+    reversal lines can't be moved. Amount, mode and who collected never
+    change; the time of day is kept. MRs can't do this."""
+    payment = db.get(models.Payment, payment_id, with_for_update=True)
+    if not payment:
+        raise HTTPException(404, "Collection not found")
+    if payment.reversal_of_id is not None or (payment.amount or 0) <= 0:
+        raise HTTPException(400, "A reversal line can't be edited")
+    group = (
+        db.query(models.Payment)
+        .filter(models.Payment.batch_id == payment.batch_id, models.Payment.amount > 0, models.Payment.reversal_of_id.is_(None))
+        .order_by(models.Payment.id)
+        .all()
+        if payment.batch_id else [payment]
+    )
+    ids = [p.id for p in group]
+    if db.query(models.Payment.id).filter(models.Payment.reversal_of_id.in_(ids)).first():
+        raise HTTPException(409, "This collection has been reversed, so its date can't change.")
+    new_day = payload.payment_date
+    if new_day > datetime.now(_IST).date():
+        raise HTTPException(422, "The date can't be in the future.")
+    invoices = {i.id: i for i in db.query(models.Invoice).filter(models.Invoice.id.in_({p.invoice_id for p in group})).all()}
+    bill_days = [i.invoice_date for i in invoices.values() if i.invoice_date]
+    if bill_days and new_day < max(bill_days):
+        raise HTTPException(422, f"The date can't be before the bill date ({max(bill_days):%d %b %Y}).")
+    old_day = as_utc(payment.payment_date).astimezone(_IST).date()
+    if new_day == old_day:
+        raise HTTPException(422, "That's already the collection date.")
+
+    moved = []
+    for p in group:
+        local = as_utc(p.payment_date).astimezone(_IST)
+        before = local.date()
+        p.payment_date = datetime.combine(new_day, local.time(), tzinfo=_IST).astimezone(timezone.utc).replace(tzinfo=None)
+        inv = invoices.get(p.invoice_id)
+        moved.append({"payment_id": p.id, "invoice_id": p.invoice_id, "invoice_number": inv.invoice_number if inv else None,
+                      "amount": p.amount, "old_date": before.isoformat(), "new_date": new_day.isoformat()})
+    db.flush()
+    # Each bill shows its latest payment's mode: moving a date can change which one is latest.
+    for inv in invoices.values():
+        latest = (
+            db.query(models.Payment)
+            .filter(models.Payment.invoice_id == inv.id, models.Payment.amount > 0)
+            .order_by(models.Payment.payment_date.desc(), models.Payment.id.desc())
+            .first()
+        )
+        if latest:
+            inv.payment_mode = latest.mode
+    first = invoices.get(payment.invoice_id)
+    customer = db.get(models.Customer, first.customer_id) if first and first.customer_id else None
+    numbers = [m["invoice_number"] for m in moved if m["invoice_number"]]
+    write_audit(db, "payment_date_changed", admin_user, old={"payment_date": old_day.isoformat()}, new={
+        "payment_id": payment.id, "invoice_id": payment.invoice_id,
+        "invoice_number": numbers[0] if len(numbers) == 1 else (f"{numbers[0]} +{len(numbers) - 1}" if numbers else None),
+        "customer_id": customer.id if customer else None, "customer_name": customer.name if customer else None,
+        "amount": round(sum(p.amount or 0 for p in group), 2), "mode": payment.mode,
+        "payment_date": new_day.isoformat(), "reason": payload.reason, "payments": moved,
+    })
+    db.commit()
+    return {"payment_ids": ids, "payment_date": new_day.isoformat(), "moved": len(moved)}
 
 
 @router.post("/payments/{payment_id}/reverse")

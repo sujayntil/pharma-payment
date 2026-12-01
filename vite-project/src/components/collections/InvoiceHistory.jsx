@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ActionIcon, Alert, Button, Group, Loader, Menu, Modal, NumberInput, Paper, Progress, Select, SimpleGrid, Stack, Text, TextInput, Timeline } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { IconArrowBackUp, IconCash, IconDots, IconEdit, IconTrash } from '@tabler/icons-react';
+import { IconArrowBackUp, IconCalendarEvent, IconCash, IconDots, IconEdit, IconTrash } from '@tabler/icons-react';
 import { invoicesApi } from '../../api/invoicesApi';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { useBackClose } from '../../hooks/useBackClose';
@@ -16,6 +16,7 @@ import DeleteInvoicesModal from './DeleteInvoicesModal';
 import SidePanel from '../common/SidePanel';
 import ReversePaymentModal from './ReversePaymentModal';
 import ChangeModeModal from './ChangeModeModal';
+import ChangeDateModal from './ChangeDateModal';
 import ContactActions from '../customers/ContactActions';
 import css from './InvoiceHistory.module.css';
 import { useAppRefresh } from '../../hooks/useAppRefresh';
@@ -167,6 +168,7 @@ function HistoryBody({ invoiceId, onChanged, onRecord, refreshKey, actions }) {
   const [reload, setReload] = useState(0);
   const [reversing, setReversing] = useState(null);
   const [changingMode, setChangingMode] = useState(null);
+  const [changingDate, setChangingDate] = useState(null);
   const who = useActorLabel();
   // In sentences: "You" for yourself, otherwise just the name.
   const name = (actor) => { const label = who(actor); return label.startsWith('Admin - ') ? label.slice(8) : label; };
@@ -193,6 +195,8 @@ function HistoryBody({ invoiceId, onChanged, onRecord, refreshKey, actions }) {
   const canReverse = (event) => isAdmin && event.type === 'COLLECTED' && event.payment_id && !event.fully_reversed && Number(invoice.paid_amount) > 0;
   // Admin can correct the mode of any collection still standing (not reversed out).
   const canChangeMode = (event) => isAdmin && event.type === 'COLLECTED' && event.payment_id && !event.fully_reversed;
+  // Date: only while nothing of it is reversed (a reversal can't end up dated before its payment).
+  const canChangeDate = (event) => canChangeMode(event) && !(Number(event.reversed_amount) > 0);
   const paymentOf = (event) => ({
     payment_id: event.payment_id,
     amount: event.amount,
@@ -202,6 +206,8 @@ function HistoryBody({ invoiceId, onChanged, onRecord, refreshKey, actions }) {
     invoice_number: invoice.invoice_number,
     customer_name: invoice.customer_name,
     collected_by: (event.collector || event.actor)?.name,
+    invoice_date: invoice.invoice_date,
+    batch_id: event.batch_id,
   });
 
   return (
@@ -269,7 +275,9 @@ function HistoryBody({ invoiceId, onChanged, onRecord, refreshKey, actions }) {
               : part ? part
               : event.type === 'COLLECTED_UNDONE' ? 'Undone'
               : event.kind === 'full' ? <span className={css.green}>Paid in full</span> : null;
-            extra = (typedBy || note) && <Text size="xs" c="dimmed">{typedBy}{typedBy && note ? ' · ' : ''}{note}</Text>;
+            const moved = event.date_changed_from ? `Date changed from ${shortDate(event.date_changed_from)}` : null;
+            const bits = [typedBy, moved].filter(Boolean).join(' · ');
+            extra = (bits || note) && <Text size="xs" c="dimmed">{bits}{bits && note ? ' · ' : ''}{note}</Text>;
             tone = struck ? 'gray' : 'green';
           } else if (event.type === 'REVERSED') {
             title = <><b>{actor}</b> reversed <span className={css.orange}>{amount}</span></>;
@@ -279,6 +287,10 @@ function HistoryBody({ invoiceId, onChanged, onRecord, refreshKey, actions }) {
           } else if (event.type === 'MODE_CHANGED') {
             title = <><b>{actor}</b> changed the payment mode</>;
             details = [when(event.at), `${event.old_mode || '—'} → ${event.mode || '—'}`];
+          } else if (event.type === 'DATE_CHANGED') {
+            title = <><b>{actor}</b> changed the collection date</>;
+            details = [when(event.at), `${shortDate(event.old_date)} → ${shortDate(event.new_date)}`, event.amount != null && money(event.amount)];
+            extra = event.reason && <Text size="sm" className={css.reason}>“{event.reason}”</Text>;
           } else if (event.type === 'UNDONE') {
             title = <><b>{actor}</b> undid the collection</>;
             details = [when(event.at)];
@@ -291,13 +303,14 @@ function HistoryBody({ invoiceId, onChanged, onRecord, refreshKey, actions }) {
               title={
                 <Group gap={6} wrap="nowrap" justify="space-between" align="flex-start">
                   <Text size="sm" className={css.title}>{title}</Text>
-                  {(canReverse(event) || canChangeMode(event)) && (
+                  {(canReverse(event) || canChangeMode(event) || canChangeDate(event)) && (
                     <Menu position="bottom-end" shadow="md" withinPortal>
                       <Menu.Target>
                         <ActionIcon variant="subtle" color="gray" size="sm" aria-label={`Payment actions for ${amount}`}><IconDots size={15} /></ActionIcon>
                       </Menu.Target>
                       <Menu.Dropdown>
                         {canChangeMode(event) && <Menu.Item leftSection={<IconEdit size={15} />} onClick={() => setChangingMode(paymentOf(event))}>Change payment mode</Menu.Item>}
+                        {canChangeDate(event) && <Menu.Item leftSection={<IconCalendarEvent size={15} />} onClick={() => setChangingDate(paymentOf(event))}>Change date</Menu.Item>}
                         {canReverse(event) && <Menu.Item color="red" leftSection={<IconArrowBackUp size={15} />} onClick={() => setReversing(paymentOf(event))}>Reverse payment</Menu.Item>}
                       </Menu.Dropdown>
                     </Menu>
@@ -319,6 +332,7 @@ function HistoryBody({ invoiceId, onChanged, onRecord, refreshKey, actions }) {
       </Timeline>
       {isAdmin && <ReversePaymentModal payment={reversing} onClose={() => setReversing(null)} onSaved={onReversed} />}
       {isAdmin && <ChangeModeModal payment={changingMode} onClose={() => setChangingMode(null)} onSaved={onReversed} />}
+      {isAdmin && <ChangeDateModal payment={changingDate} onClose={() => setChangingDate(null)} onSaved={onReversed} />}
     </Stack>
   );
 }

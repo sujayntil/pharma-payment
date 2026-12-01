@@ -68,6 +68,20 @@ def build_invoice_history(db: Session, invoice: models.Invoice) -> dict:
         if (row.new_value or {}).get("payment_id") in payment_ids
     ]
     edited = {(row.new_value or {}).get("payment_id") for row, _ in mode_changes}
+    # Admin date moves: a step of their own, and "date changed from …" on the collection.
+    date_changes = [
+        (row, user, part)
+        for row, user in db.query(models.AuditLog, models.User)
+        .outerjoin(models.User, models.User.id == models.AuditLog.user_id)
+        .filter(models.AuditLog.action == "payment_date_changed")
+        .order_by(models.AuditLog.timestamp.asc(), models.AuditLog.id.asc())
+        .all()
+        for part in ((row.new_value or {}).get("payments") or [])
+        if part.get("payment_id") in payment_ids
+    ]
+    first_date = {}
+    for _row, _user, part in date_changes:
+        first_date.setdefault(part["payment_id"], part.get("old_date"))
     logged = (
         db.query(models.InvoiceEvent, models.User)
         .outerjoin(models.User, models.User.id == models.InvoiceEvent.actor_id)
@@ -120,6 +134,8 @@ def build_invoice_history(db: Session, invoice: models.Invoice) -> dict:
             "mode": payment.mode,
             "reference": payment.transaction_reference,
             "mode_edited": payment.id in edited,
+            # Moved by an Admin: the day it was first entered on.
+            "date_changed_from": first_date.get(payment.id),
             "reason": payment.reason,
             "actor": _actor(recorder),
             # The MR the collection counts for (can differ from who typed it in).
@@ -154,6 +170,26 @@ def build_invoice_history(db: Session, invoice: models.Invoice) -> dict:
             "reason": event.reason,
             "actor": _actor(user),
             "payment_id": None,
+            "reversal_of_id": None,
+            "kind": None,
+            "after_reversal": False,
+            "status_after": None,
+        })
+
+    for row, user, part in date_changes:
+        events.append({
+            "id": f"date-{row.id}-{part['payment_id']}",
+            "type": "DATE_CHANGED",
+            "at": as_utc(row.timestamp),
+            "invoice_date": None,
+            "amount": part.get("amount"),
+            "mode": None,
+            "old_date": part.get("old_date"),
+            "new_date": part.get("new_date"),
+            "reference": None,
+            "reason": (row.new_value or {}).get("reason"),
+            "actor": _actor(user),
+            "payment_id": part.get("payment_id"),
             "reversal_of_id": None,
             "kind": None,
             "after_reversal": False,

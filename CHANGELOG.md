@@ -7,6 +7,16 @@ Every version of the Portal, newest first. The version number shows in the app's
 
 Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
 
+## v2.11.0 — 2026-12-01
+
+Backend redeploy needed
+
+- Admin only: **Change date** on a collection (⋯ on Collections, the invoice history and the Insights payment-mode panel). Any day from the bill date up to today, with a reason; the time of day, amount, mode and who collected stay
+- A "Collect from customer" payment (several bills) moves together; reversed or partly reversed collections can't be moved
+- Invoice history: the collection shows "Date changed from …" plus its own step (who, when, old → new date, reason)
+- Audit log: date changes show, and payment mode changes now show too (they were recorded but hidden)
+- MRs can't change dates (the server refuses them)
+
 ## v2.10.2 — 2026-11-30
 
 Website only

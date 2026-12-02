@@ -373,27 +373,3 @@ class CustomerScheme(Base):
     product_id = Column(Integer, ForeignKey("margin_products.id", ondelete="CASCADE"), primary_key=True)
     scheme_id = Column(Integer, ForeignKey("margin_schemes.id", ondelete="CASCADE"), nullable=False, index=True)
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
-
-
-class HealthBacktestRun(Base):
-    """One customer-health back-test (Admin only): the AI's judgement of each
-    customer as of a past day, next to what really happened after it."""
-    __tablename__ = "health_backtest_runs"
-
-    id = Column(Integer, primary_key=True, index=True)
-    created_by = Column(Integer, ForeignKey("users.id"), nullable=True)
-    created_at = Column(DateTime, server_default=func.now())
-    updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
-    finished_at = Column(DateTime, nullable=True)
-    as_of = Column(Date, nullable=False)
-    window_days = Column(Integer, nullable=False, default=60)
-    sample = Column(Integer, nullable=False, default=150)      # 0 = every active customer
-    cap_inr = Column(Float, nullable=False, default=100)
-    status = Column(String(20), nullable=False, default="running")   # running | done | stopped | capped | failed
-    total = Column(Integer, nullable=False, default=0)
-    done = Column(Integer, nullable=False, default=0)
-    cost_inr = Column(Float, nullable=False, default=0)
-    models_used = Column(JSON)      # {"gemini-3.5-flash-lite": 140, "rules": 2}
-    summary = Column(JSON)
-    rows = Column(JSON)             # one entry per customer (ids only; names added on export)
-    error = Column(Text, nullable=True)

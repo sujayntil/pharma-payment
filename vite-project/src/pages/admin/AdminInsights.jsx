@@ -10,7 +10,6 @@ import PeriodPicker from '../../components/insights/PeriodPicker';
 import { businessPeriods, describeRange, isCustomRange, last15Range, shortRange } from '../../components/filters/dateRanges';
 import { Donut, Spark, TrendChart } from '../../components/insights/charts';
 import { lakh, MODE_COLORS, TYPE_COLORS } from '../../components/insights/insightsFormat';
-import HealthBacktestCard from '../../components/insights/HealthBacktestCard';
 import InsightsPanel from '../../components/insights/InsightsPanel';
 import ShowMore from '../../components/insights/ShowMore';
 import css from './AdminInsights.module.css';
@@ -421,8 +420,6 @@ export default function AdminInsights({ onOpenCustomer }) {
         </div>
       )}
       {loading && !data && <Skeleton height={320} radius="md" />}
-      {/* Trial: AI customer-health back-test (Admins only; changes nothing for customers or MRs). */}
-      <HealthBacktestCard />
 
       <InsightsPanel
         stack={panel}

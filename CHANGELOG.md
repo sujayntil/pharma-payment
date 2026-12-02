@@ -7,6 +7,13 @@ Every version of the Portal, newest first. The version number shows in the app's
 
 Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
 
+## v2.12.1 — 2026-12-02
+
+Backend redeploy needed
+
+- Removed the trial Customer health AI back-test (v2.12.0) for now: the app is back to how it was in v2.11.0. Kept in history to bring back later
+- The empty back-test table stays in the database; it isn't used
+
 ## v2.12.0 — 2026-12-02
 
 Backend redeploy needed

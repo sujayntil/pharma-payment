@@ -7,6 +7,15 @@ Every version of the Portal, newest first. The version number shows in the app's
 
 Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
 
+## v2.12.0 — 2026-12-02
+
+Backend redeploy needed
+
+- Trial, Admins only: **Customer health · AI back-test** card at the bottom of Insights. Pick a past day; Gemini judges customers as they looked then, and the result shows what really happened after it, next to today's follow-up rules (caught, missed, false alarms), with an Excel report
+- Read-only: nothing changes for customers, MRs or any list. Gemini gets a customer code and numbers only, never names, phones or GSTIN
+- Safety: numbers in AI text are checked against the facts, safety floors, score always inside its band, retries and fallback models (GEMINI_MODEL, then GEMINI_FALLBACK_MODELS), cost cap per run, one run at a time
+- Render settings used: GEMINI_API_KEY, GEMINI_MODEL (suggested: gemini-3.5-flash-lite)
+
 ## v2.11.0 — 2026-12-01
 
 Backend redeploy needed

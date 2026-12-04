@@ -486,7 +486,7 @@ def summary(db: Session, start: date | None, end: date, filters: Filters, trend:
         "by_mr": {"rows": mr_rows, "days_left": days_left, "month": m_start.strftime("%Y-%m"),
                   "month_label": m_start.strftime("%B %Y"), "current_month": current_target_month},
         "top_customers": {"rows": top, "top10_share": top10_share, "dependence": dependence},
-        "follow_up": {"rows": health["rows"], "counts": health["counts"], "totals": health["totals"]},
+        "follow_up": {"rows": health["rows"], "counts": health["counts"], "totals": health["totals"], "others": health["others"]},
         "growing": health["growing"],
         "new_customers": new_customers,
         "ageing": ageing,

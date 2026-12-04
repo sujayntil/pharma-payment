@@ -267,20 +267,38 @@ class InsightsTests(unittest.TestCase):
         self.assertIsNotNone(why["within"])
         self.assertTrue(why["sub"].startswith(f"Usually within {why['within']} days"))
 
-    def test_two_orders_use_similar_customers(self):
-        for k, c in enumerate(self.similar_chemists()):
-            self.every(c, 5, 10, 5, 3000)
-        self.every(self.chem, 25, 10, 2, 3000)            # only 2 orders, quiet 25 days; chemists order every 10
-        why = self.health()[0]["City Chemist"]["reasons"][0]
-        self.assertEqual((why["basis"], why["gap"], why["stage"]), ("peers", 10, "late"))
-        self.assertIn("like similar customers", why["sub"])
+    def others(self):
+        return {r["name"]: r["reasons"][0] for r in self.S()["follow_up"]["others"]}
 
-    def similar_chemists(self):
-        out = []
-        for k in range(5):
-            c = models.Customer(name=f"Chemist {k}", type="Chemist")
-            self.db.add(c); self.db.commit(); out.append(c)
-        return out
+    def test_few_orders_judged_on_their_longest_gap(self):
+        for back in (79, 51, 23):                      # 3 orders, gaps 28 and 28; quiet 23 days
+            d = TODAY - timedelta(days=back)
+            self.inv(self.doc, d, 5000, [(5000, d, "UPI")])
+        self.assertNotIn("Dr. Mehta", self.health()[0])  # not yet past 28 + 3
+        self.db.query(models.Invoice).delete(); self.db.commit()
+        for back in (90, 62, 40):
+            d = TODAY - timedelta(days=back)
+            self.inv(self.doc, d, 5000, [(5000, d, "UPI")])
+        why = self.health()[0]["Dr. Mehta"]["reasons"][0]
+        self.assertEqual((why["few"], why["gap"], why["days_late"], why["stage"]), (True, 28, 12, "due"))
+        self.assertEqual(why["sub"], "Longest gap so far 28 days · due 12 days ago")   # late from 14 (half of 28)
+
+    def test_burst_of_first_orders_uses_at_least_14_days(self):
+        for back in (54, 52, 50):
+            d = TODAY - timedelta(days=back)
+            self.inv(self.doc, d, 5000, [(5000, d, "UPI")])
+        why = self.health()[0]["Dr. Mehta"]["reasons"][0]
+        self.assertEqual((why["gap"], why["days_late"]), (14, 22))    # 3 orders at once: stocked up, 2 x 14
+
+    def test_others_stopped_small_and_one_order(self):
+        self.every(self.doc, 100, 20, 6, 5000)          # stopped
+        self.every(self.hosp, 45, 20, 6, 300)          # small buyer
+        d = TODAY - timedelta(days=40)
+        self.inv(self.chem, d, 4500, [(4500, d, "UPI")])  # one order
+        o = self.others()
+        self.assertEqual((o["Dr. Mehta"]["tag"], o[self.hosp.name]["tag"], o["City Chemist"]["tag"]), ("stopped", "small", "one"))
+        f = self.S()["follow_up"]
+        self.assertEqual((f["counts"]["others"], f["rows"]), (3, []))
 
     def test_tiny_customers_not_flagged_for_ordering(self):
         self.every(self.hosp, 45, 20, 6, 300)

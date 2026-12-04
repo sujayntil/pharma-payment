@@ -22,6 +22,9 @@ const todayIso = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 const STRIP_ORDERS = 6;
+const TAGS = { stopped: 'Stopped', small: 'Small buyer', one: 'One order' };
+/** Colour of a reason: due (blue), late (amber), overdue (red), Others (grey). */
+const stageOf = (why) => (why.kind === 'overdue' ? 'overdue' : why.kind === 'other' ? 'other' : why.stage);
 
 /** Last 6 orders, the expected date and today on one line. */
 function RhythmStrip({ why, onOpen }) {
@@ -30,18 +33,18 @@ function RhythmStrip({ why, onOpen }) {
   const start = toDay(shown[0]?.date || why.last_order);
   const end = toDay(today);
   const at = (iso) => (end > start ? ((toDay(iso) - start) / (end - start)) * 92 + 4 : 50);
-  const exp = Math.min(at(why.expected), at(today));
+  const exp = why.expected ? Math.min(at(why.expected), at(today)) : null;
   return (
-    <UnstyledButton className={css.strip} data-stage={why.stage} aria-label="See every order"
+    <UnstyledButton className={css.strip} data-stage={stageOf(why)} aria-label="See every order"
       onClick={(e) => { e.stopPropagation(); onOpen(); }} onKeyDown={(e) => e.stopPropagation()}>
       <span className={css.track}>
         <i className={css.line} />
-        <i className={css.gap} style={{ left: `${exp}%`, width: `${at(today) - exp}%` }} />
-        <i className={css.exp} style={{ left: `${exp}%` }} />
+        {exp !== null && <i className={css.gap} style={{ left: `${exp}%`, width: `${at(today) - exp}%` }} />}
+        {exp !== null && <i className={css.exp} style={{ left: `${exp}%` }} />}
         {shown.map((o) => <i key={o.date} className={css.dot} data-small={o.small || undefined} style={{ left: `${at(o.date)}%` }} />)}
         <i className={css.today} style={{ left: `${at(today)}%` }} />
       </span>
-      <span className={css.meta}>Last {short(why.last_order)} · expected {short(why.expected)} · {why.orders} orders</span>
+      <span className={css.meta}>{why.expected ? `Last ${short(why.last_order)} · expected ${short(why.expected)} · ${why.orders} orders` : `One order · ${short(why.last_order)}`}</span>
     </UnstyledButton>
   );
 }
@@ -64,20 +67,22 @@ function CreditBar({ why }) {
  *  Fixed room per day (scrolls sideways, opens at today), so even 2-day gaps show. */
 const PX_DAY = 6;
 const PAD = 24;
-const stageText = (why) => (why.stage === 'late' ? `${why.days_late} days late` : why.days_late === 0 ? 'Due today' : `Due ${why.days_late} days ago`);
+const stageText = (why) => (!why.expected ? `${why.days_since} days ago` : why.tag === 'stopped' ? `Stopped · ${why.days_since} days` : why.stage === 'late' ? `${why.days_late} days late` : why.days_late === 0 ? 'Due today' : `Due ${why.days_late} days ago`);
 
 /** Usual gap · usual order · now: in the popup's title row on laptop, on top of the sheet on phone. */
 function DetailStats({ why }) {
   return (
     <div className={css.stats}>
-      <div><span>{why.within ? 'Usually within' : 'Usually every'}</span><b>{why.within ? `${why.within} days` : `~${why.gap} days`}</b></div>
-      <div><span>Usual order</span><b>{lakh(why.usual_bill)}</b></div>
-      <div><span>Now</span><b data-stage={why.stage}>{stageText(why)}</b></div>
+      {why.gap
+        ? <div><span>{why.within ? 'Usually within' : why.few ? 'Judged on' : 'Usually every'}</span><b>{why.within ? `${why.within} days` : why.few ? `${why.gap} days` : `~${why.gap} days`}</b></div>
+        : <div><span>Orders</span><b>1</b></div>}
+      <div><span>{why.gap ? 'Usual order' : 'Order'}</span><b>{lakh(why.usual_bill)}</b></div>
+      <div><span>Now</span><b data-stage={stageOf(why)}>{stageText(why)}</b></div>
     </div>
   );
 }
 
-function RhythmDetail({ row, why, compact = false }) {
+function RhythmDetail({ why, compact = false }) {
   const today = todayIso();
   const orders = why.history;
   const start = toDay(orders[0]?.date || why.last_order);
@@ -87,7 +92,7 @@ function RhythmDetail({ row, why, compact = false }) {
   const at = (iso) => ((PAD + Math.round((toDay(iso) - start) / DAY) * PX_DAY) / width) * 100;
   const biggest = Math.max(...orders.map((o) => o.amount), 1);
   const size = (o) => (o.small ? 8 : 9 + Math.sqrt(o.amount / biggest) * 9);
-  const exp = Math.min(at(why.expected), at(today));
+  const exp = why.expected ? Math.min(at(why.expected), at(today)) : null;
   const lastAt = at(why.last_order);
   // Gap labels between neighbouring orders, where there is room for the text.
   const gaps = orders.slice(1).map((o, k) => ({ mid: (at(o.date) + at(orders[k].date)) / 2, room: at(o.date) - at(orders[k].date), days: Math.round((toDay(o.date) - toDay(orders[k].date)) / DAY) }));
@@ -104,10 +109,10 @@ function RhythmDetail({ row, why, compact = false }) {
     <div>
       {compact && <DetailStats why={why} />}
       <div className={css.scroll} ref={scroller}>
-        <div className={css.big} data-stage={why.stage} style={{ width: `max(100%, ${width}px)` }}>
+        <div className={css.big} data-stage={stageOf(why)} style={{ width: `max(100%, ${width}px)` }}>
           <i className={css.line} />
-          <i className={css.gap} style={{ left: pct(exp), width: pct(at(today) - exp) }} />
-          <i className={css.exp} style={{ left: pct(exp) }} />
+          {exp !== null && <i className={css.gap} style={{ left: pct(exp), width: pct(at(today) - exp) }} />}
+          {exp !== null && <i className={css.exp} style={{ left: pct(exp) }} />}
           {orders.map((o) => <i key={o.date} className={css.dot} data-small={o.small || undefined} title={`${short(o.date)} · ${lakh(o.amount)}`} style={{ left: pct(at(o.date)), width: size(o), height: size(o) }} />)}
           <i className={css.today} style={{ left: pct(at(today)) }} />
           {gaps.map((g, k) => g.room >= (24 / width) * 100 && <span key={k} className={css.gapLbl} style={{ left: pct(g.mid) }}>{g.days}d</span>)}
@@ -133,7 +138,7 @@ function RhythmDetail({ row, why, compact = false }) {
           );
         })}
       </div>
-      {row.reasons.some((x) => x.basis === 'peers') && <div className={css.note}>Few orders so far: usual gap taken from similar customers.</div>}
+      {why.few && why.expected && <div className={css.note}>Few orders so far: judged on their longest gap (at least 14 days).</div>}
     </div>
   );
 }
@@ -141,7 +146,10 @@ function RhythmDetail({ row, why, compact = false }) {
 function Why({ why }) {
   return (
     <div className={css.why}>
-      <div className={css.w1}><i className={css.wdot} data-stage={why.kind === 'overdue' ? 'overdue' : why.stage} />{why.text}</div>
+      <div className={css.w1}><i className={css.wdot} data-stage={stageOf(why)} />{why.text}
+        {why.tag && <span className={css.tag}>{TAGS[why.tag]}</span>}
+        {why.few && !why.tag && <span className={css.tag}>Few orders</span>}
+      </div>
       <div className={css.w2}>{why.sub}</div>
     </div>
   );
@@ -152,6 +160,7 @@ function Stake({ row }) {
     <span className={css.stake}>
       {row.overdue > 0 && <span><b className={css.red}>{lakh(row.overdue)}</b><small>overdue</small></span>}
       {row.reasons.some((x) => x.kind === 'quiet') && <span><b>{lakh(row.usual_month)}</b><small>usual / month</small></span>}
+      {row.reasons.filter((x) => x.kind === 'other').map((x) => <span key="o"><b>{lakh(x.amount)}</b><small>{x.unit}</small></span>)}
     </span>
   );
 }
@@ -161,12 +170,13 @@ export default function CustomersToWatch({ data, listKey, onCustomer, onOpenCust
   const [kind, setKind] = useState('all');
   const [detail, setDetail] = useState(null);
   const fu = data.follow_up;
-  const rows = fu.rows.filter((r) => kind === 'all' || r.reasons.some((x) => x.kind === kind));
-  const chips = [['all', 'All', fu.rows.length], ['quiet', 'Not ordering', fu.counts.quiet], ['overdue', 'Overdue', fu.counts.overdue]];
+  const others = fu.others || [];
+  const rows = kind === 'other' ? others : fu.rows.filter((r) => kind === 'all' || r.reasons.some((x) => x.kind === kind));
+  const chips = [['all', 'All', fu.rows.length], ['quiet', 'Not ordering', fu.counts.quiet], ['overdue', 'Overdue', fu.counts.overdue], ['other', 'Others', others.length]];
 
   const render = (c) => {
     const reasons = kind === 'all' ? c.reasons : c.reasons.filter((x) => x.kind === kind);
-    const quiet = reasons.find((x) => x.kind === 'quiet');
+    const quiet = reasons.find((x) => x.kind === 'quiet' || x.kind === 'other');
     const overdue = reasons.find((x) => x.kind === 'overdue');
     const openIt = () => onCustomer(c);
     const who = [c.type, c.mr].filter(Boolean).join(' · ');
@@ -217,14 +227,14 @@ export default function CustomersToWatch({ data, listKey, onCustomer, onOpenCust
   };
 
   const title = detail && `${detail.row.name}`;
-  const body = detail && <RhythmDetail row={detail.row} why={detail.why} compact={isMobile} />;
+  const body = detail && <RhythmDetail why={detail.why} compact={isMobile} />;
   return (
     <>
       <div className={css.top}>
         <div className={css.chips}>
           {chips.map(([k, text, count]) => (
             <UnstyledButton key={k} className={css.chip} data-on={kind === k || undefined} onClick={() => setKind(k)}>
-              {k !== 'all' && <i className={css.wdot} data-stage={k === 'quiet' ? 'late' : 'overdue'} />}{text} <b>{count}</b>
+              {k !== 'all' && <i className={css.wdot} data-stage={k === 'quiet' ? 'late' : k} />}{text} <b>{count}</b>
             </UnstyledButton>
           ))}
         </div>
@@ -243,6 +253,7 @@ export default function CustomersToWatch({ data, listKey, onCustomer, onOpenCust
           <span><i className={css.wdot} data-stage="due" />Due now</span>
           <span><i className={css.wdot} data-stage="late" />Late</span>
           <span><i className={css.wdot} data-stage="overdue" />Overdue</span>
+          <span><i className={css.wdot} data-stage="other" />Others</span>
           <span className={css.muted}>Tap the rhythm line to see every order</span>
         </div>
       )}

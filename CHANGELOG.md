@@ -7,6 +7,15 @@ Every version of the Portal, newest first. The version number shows in the app's
 
 Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
 
+## v2.13.1 — 2026-12-04
+
+Backend redeploy needed
+
+- Customers to watch judges every customer only on their own orders. Similar customers' gap is no longer borrowed.
+- 4+ orders: their usual gap. 2–3 orders: their longest gap so far (at least 14 days), with a grey "Few orders" tag.
+- Simpler flags for everyone: **Due** 3 days past the expected date, **Late** a week past (or half their gap, if longer).
+- New **Others** chip (not in All or the totals): **Stopped** (quiet 3× their gap or 90+ days), **Small buyer** (under ₹2,000 a month), **One order** (single order, 30+ days ago). Biggest money first.
+
 ## v2.13.0 — 2026-12-04
 
 Backend redeploy needed

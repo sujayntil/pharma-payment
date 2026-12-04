@@ -7,6 +7,14 @@ Every version of the Portal, newest first. The version number shows in the app's
 
 Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
 
+## v2.18.1 — 2026-12-04
+
+Website only
+
+- Ticking cards on phone: each card's own buttons (Collect, call) step aside while ticking, so there's no empty gap; collect from the bottom bar.
+- Hover tooltips no longer pop up on phones (they stay on laptop).
+- More ALL-CAPS names shown in normal case: the customer panel title and the customer line on invoice cards.
+
 ## v2.18.0 — 2026-12-04
 
 Website only

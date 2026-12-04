@@ -274,7 +274,7 @@ export default function AdminCustomers({ openCustomer = null }) {
     <TickedBar ticks={customerTicks} invoices={shownCustomers} showTotal={false} onDelete={deleteManyCustomers} deleteLabel="Delete customers" />
     <SidePanel opened={!!selected} onClose={() => setSelected(null)} width={840} mobileProps={{ position: 'right', size: '100%', radius: 0 }} styles={{ title: { flex: 1, minWidth: 0, marginRight: 8 } }} title={<Group gap="xs" wrap="nowrap" align="center" style={{ flex: 1 }}>
       <div style={{ minWidth: 0 }}>
-        <Text fw={700} style={{ overflowWrap: 'anywhere' }}>{ledger?.customer?.name || selected?.name || ''}</Text>
+        <Text fw={700} style={{ overflowWrap: 'anywhere' }}>{nice(ledger?.customer?.name || selected?.name || '')}</Text>
         {/* "Chemist · Andheri West · MR: Neha": what to fix shows at a glance. */}
         <Text size="sm" c="dimmed">{[ledger?.customer?.type || selected?.type, ledger?.customer?.area, `MR: ${ledger?.customer?.mr_name || selected?.mr_name || 'Unassigned'}`].filter(Boolean).join(' · ')}</Text>
       </div>

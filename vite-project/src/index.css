@@ -310,3 +310,9 @@ tr[style*='cursor: pointer']:active > td {
 [data-mantine-color-scheme='light'] .mantine-Badge-root[data-variant='light'] {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--badge-color) 24%, transparent);
 }
+
+/* Hover tips (tooltips, hover cards) are for the laptop mouse. On touch-only
+   screens a tap would pop them up over the list, so they stay hidden there. */
+@media (hover: none) {
+  .mantine-Tooltip-tooltip, .mantine-HoverCard-dropdown { display: none !important; }
+}

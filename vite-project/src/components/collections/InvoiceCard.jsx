@@ -1,6 +1,7 @@
 import { Button, Text } from '@mantine/core';
 import { IconCash } from '@tabler/icons-react';
 import SelectMark from '../common/SelectMark';
+import { nice } from '../../utils/displayName';
 import classes from './InvoiceCard.module.css';
 import RowCard from '../common/RowCard';
 import { money, shortDate } from '../../utils/formatters';
@@ -58,27 +59,27 @@ export default function InvoiceCard({ invoice, customerType, showCustomer = true
           </Text>
         )}
       </>}
-      subtitle={[showCustomer && (customer || '—'), showMr && (invoice.mr_name || 'Unassigned')].filter(Boolean).join(' · ') || null}
+      subtitle={[showCustomer && (nice(customer) || '—'), showMr && (invoice.mr_name || 'Unassigned')].filter(Boolean).join(' · ') || null}
       amount={money(settled && bill != null ? bill : pending)}
       amountLabel={settled ? 'paid' : 'pending'}
       amountColor={settled ? 'dimmed' : 'red'}
       badges={<>
         <StatusCell row={invoice} />
         {afterStatus}
-        {onCollect && !settled ? (
+        {onCollect && !settled && !selecting ? (
           <>
             {recorder && <Text size="xs" c="dimmed" style={{ minWidth: 0 }} truncate>by <Text span size="xs" fw={600} c="var(--mantine-color-text)">{label(recorder)}</Text></Text>}
-            <Button size="compact-sm" variant="light" ml="auto" leftSection={<IconCash size={14} />} disabled={selecting} style={{ flexShrink: 0, visibility: selecting ? 'hidden' : undefined }}
+            <Button size="compact-sm" variant="light" ml="auto" leftSection={<IconCash size={14} />} style={{ flexShrink: 0 }}
               onClick={(event) => { event.stopPropagation(); onCollect(invoice); }} onPointerDown={(event) => event.stopPropagation()}>Collect</Button>
           </>
-        ) : (recorder || !settled) && (
+        ) : !selecting && (recorder || !settled) && (
           <Text size="xs" c="dimmed" ta="right" ml="auto" style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
             {recorder ? <>Recorded by <Text span size="xs" fw={600} c="var(--mantine-color-text)">{label(recorder)}</Text></> : 'No collection yet'}
           </Text>
         )}
       </>}
-      // While selecting, Collect is hidden in place (nothing moves); call / WhatsApp stay.
-      actions={actions && <div data-selecting={selecting || undefined} className={classes.actionsWrap}>{actions}</div>}
+      // While ticking, the card's own buttons (Collect, call) step aside: collect from the bottom bar.
+      actions={actions && !selecting && <div className={classes.actionsWrap}>{actions}</div>}
     />
   );
 }

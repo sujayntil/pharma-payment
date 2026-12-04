@@ -7,6 +7,12 @@ Every version of the Portal, newest first. The version number shows in the app's
 
 Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
 
+## v2.17.3 — 2026-12-04
+
+Website only
+
+- One modern emerald green across the app, replacing the dull ink green: buttons, ticks, active menu, tabs, collected amounts, bars, charts and badges. Deep emerald text in light mode, bright mint in dark mode. Mascots and celebrations keep their own colours.
+
 ## v2.17.2 — 2026-12-04
 
 Website only

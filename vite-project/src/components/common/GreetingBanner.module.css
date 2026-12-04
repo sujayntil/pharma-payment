@@ -39,7 +39,7 @@
 @media (min-width: 768px) { .mascot { width: 84px; right: 22px; } }
 .arm { transform-origin: 140px 112px; animation: wave 5s ease-in-out infinite; }
 @keyframes wave { 0%, 60%, 100% { transform: rotate(0); } 66% { transform: rotate(-22deg); } 72% { transform: rotate(8deg); } 78% { transform: rotate(-22deg); } 84% { transform: rotate(8deg); } 90% { transform: rotate(0); } }
-.hi { position: absolute; right: 62px; bottom: 44px; z-index: 2; padding: 2px 8px; border-radius: 10px 10px 2px 10px; background: #fff; color: #2b8a3e; font-size: 12px; font-weight: 700; box-shadow: 0 1px 4px rgba(0,0,0,.15); animation: hi 4.5s ease-out 0.6s both; }
+.hi { position: absolute; right: 62px; bottom: 44px; z-index: 2; padding: 2px 8px; border-radius: 10px 10px 2px 10px; background: #fff; color: #059669; font-size: 12px; font-weight: 700; box-shadow: 0 1px 4px rgba(0,0,0,.15); animation: hi 4.5s ease-out 0.6s both; }
 @media (min-width: 768px) { .hi { right: 90px; bottom: 60px; } .moon { right: 34px; top: 14px; } }
 @keyframes hi { 0% { opacity: 0; transform: scale(.6); } 10%, 75% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.9); } }
 

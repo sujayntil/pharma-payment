@@ -28,7 +28,7 @@ const initials = (name = '') => name.replace(/^Dr\.?\s+/i, '').split(/\s+/).filt
 const DUE_LABELS = { not_due: 'Not due yet', '1-30': '1–30 days overdue', '31-60': '31–60 days overdue', '60+': 'Over 60 days overdue' };
 // Days past the due date for each overdue box (0 = due today).
 const DUE_BANDS = { '1-30': [0, 29], '31-60': [30, 59], '60+': [60, null] };
-const DUE_COLORS = { not_due: '#2f9e44', '1-30': '#f59f00', '31-60': '#f76707', '60+': '#e03131' };
+const DUE_COLORS = { not_due: '#10b981', '1-30': '#f59f00', '31-60': '#f76707', '60+': '#e03131' };
 const pctLabel = (v) => (v === null || v === undefined ? '—' : `${Math.abs(v)}%`);
 
 // "Jump to section" (right-edge dots on laptop, chips on phone).
@@ -117,7 +117,7 @@ export default function AdminInsights({ onOpenCustomer }) {
   const swatch = (bg, extra) => <span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 3, background: bg, margin: '0 5px -1px 0', ...extra }} />;
   const legend = (
     <Text size="xs" c="dimmed" style={{ whiteSpace: 'nowrap' }}>
-      {swatch('var(--app-pending)', { border: '1px solid var(--app-pending-line)' })}Sales {swatch('#2f9e44', { marginLeft: 8 })}Paid so far {swatch('#1c7ed6', { width: 12, height: 3, marginLeft: 8, verticalAlign: 3 })}Collections
+      {swatch('var(--app-pending)', { border: '1px solid var(--app-pending-line)' })}Sales {swatch('#10b981', { marginLeft: 8 })}Paid so far {swatch('#1c7ed6', { width: 12, height: 3, marginLeft: 8, verticalAlign: 3 })}Collections
     </Text>
   );
   // All time · Today · Last 7 days · Last 15 days; Clear goes back to this month.
@@ -205,7 +205,7 @@ export default function AdminInsights({ onOpenCustomer }) {
       {error && <Alert color="red">{error}</Alert>}
 
       <div className={css.kpis} id="ins-summary" data-section>
-        {kpi('sales', 'Sales', lakh(k?.sales.value), { color: '#2f9e44', kind: 'sales' })}
+        {kpi('sales', 'Sales', lakh(k?.sales.value), { color: '#10b981', kind: 'sales' })}
         {kpi('collected', 'Collected', lakh(k?.collected.value), { color: '#1c7ed6', kind: 'collected' })}
         {kpi('outstanding', 'Owed to you today', lakh(k?.outstanding.value), { color: '#e03131', kind: 'outstanding',
           foot: k && <span>{lakh(k.outstanding.not_due)} not due yet</span> })}

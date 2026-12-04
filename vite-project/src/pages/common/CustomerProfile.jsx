@@ -29,7 +29,7 @@ const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const swatch = (bg, extra) => <span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 3, background: bg, margin: '0 5px -1px 0', ...extra }} />;
 const legend = (
   <Text size="xs" c="dimmed" style={{ whiteSpace: 'nowrap' }}>
-    {swatch('var(--app-pending)', { border: '1px solid var(--app-pending-line)' })}Bought {swatch('#2f9e44', { marginLeft: 8 })}Paid so far {swatch('#1c7ed6', { width: 12, height: 3, marginLeft: 8, verticalAlign: 3 })}Collections
+    {swatch('var(--app-pending)', { border: '1px solid var(--app-pending-line)' })}Bought {swatch('#10b981', { marginLeft: 8 })}Paid so far {swatch('#1c7ed6', { width: 12, height: 3, marginLeft: 8, verticalAlign: 3 })}Collections
   </Text>
 );
 

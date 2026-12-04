@@ -26,14 +26,14 @@ if ('serviceWorker' in navigator) {
 
 watchSystemTheme();
 
-// Calm ledger: one deep "ink" green for the whole app (buttons, active menu,
-// collected amounts), from pale wash to near-black. Replaces Mantine's bright green.
+// One modern emerald green for the whole app (buttons, ticks, active menu,
+// collected amounts), from pale wash to deep. Replaces Mantine's own green.
 const FONT = 'IBM Plex Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif';
 const THEME = {
   primaryColor: 'green',
-  primaryShade: { light: 7, dark: 6 },
+  primaryShade: { light: 6, dark: 6 },
   colors: {
-    green: ['#edf5f0', '#d6e9dd', '#afd3bd', '#86bd9c', '#5fa87d', '#43966a', '#2f855a', '#1f6b45', '#175636', '#0f4128'],
+    green: ['#ecfdf5', '#d1fae5', '#a7f3d0', '#6ee7b7', '#34d399', '#10b981', '#059669', '#047857', '#065f46', '#064e3b'],
     // Warm paper greys for light mode; cool slate for dark mode.
     gray: ['#faf7f0', '#f1ece0', '#e8e2d4', '#ddd6c6', '#c6bfae', '#a8a191', '#857f71', '#55514a', '#3a3833', '#24231f'],
     dark: ['#e7e9ec', '#c9ced5', '#9aa1ab', '#6b727d', '#3a404a', '#2b3038', '#20242a', '#1b1e23', '#14161a', '#0e1013'],

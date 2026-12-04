@@ -92,8 +92,8 @@ export function TrendChart({ points = [], selected, onPick, weekly = false, wide
               {/* the hovered column gets a soft band */}
               <rect x={pl + i * bw} y={pt} width={bw} height={H - pb - pt} rx="6" style={{ fill: hover === i ? 'var(--app-soft)' : 'transparent' }} />
               {/* the whole bar = that period's sales; dark = recovered so far, light = still pending */}
-              <rect x={x} y={y(p.sales)} width={w} height={H - pb - y(p.sales)} rx="4" style={{ fill: 'var(--app-pending)' }} stroke={on ? '#2f9e44' : 'none'} strokeWidth={on ? 1.5 : 0} />
-              {rec > 0 && <rect x={x} y={y(rec)} width={w} height={H - pb - y(rec)} rx="4" fill="#2f9e44" />}
+              <rect x={x} y={y(p.sales)} width={w} height={H - pb - y(p.sales)} rx="4" style={{ fill: 'var(--app-pending)' }} stroke={on ? '#10b981' : 'none'} strokeWidth={on ? 1.5 : 0} />
+              {rec > 0 && <rect x={x} y={y(rec)} width={w} height={H - pb - y(rec)} rx="4" fill="#10b981" />}
               <text x={x + w / 2} y={H - 8} fontSize="10.5" style={{ fill: on || hover === i ? 'var(--app-ink)' : 'var(--app-axis)' }} fontWeight={on || hover === i ? 700 : 400} textAnchor="middle">{p.label}</text>
             </g>
           );
@@ -107,7 +107,7 @@ export function TrendChart({ points = [], selected, onPick, weekly = false, wide
           title={periodName(hp.from, weekly)}
           rows={[
             { label: 'Sales', value: money(hp.sales) },
-            { label: `Recovered${hp.sales ? ` · ${Math.round((hRec / hp.sales) * 100)}%` : ''}`, value: money(hRec), color: '#2f9e44' },
+            { label: `Recovered${hp.sales ? ` · ${Math.round((hRec / hp.sales) * 100)}%` : ''}`, value: money(hRec), color: '#10b981' },
             { label: 'Pending', value: money(Math.max(hp.sales - hRec, 0)), color: 'var(--app-pending)', border: true },
             { label: 'All collections', value: money(hp.collected), color: '#1c7ed6', line: true },
           ]}
@@ -132,7 +132,7 @@ export function MonthBars({ months = [], highlightFrom = 9 }) {
           return (
             <g key={m.month} {...handlers(i)} style={{ cursor: 'default' }} opacity={hover !== null && hover !== i ? 0.5 : 1}>
               <rect x={i * w} y={0} width={w} height={H} style={{ fill: 'transparent' }} />
-              <rect x={i * w + w * 0.2} y={100 - h} width={w * 0.6} height={h} rx="3" style={{ fill: i >= highlightFrom ? '#2f9e44' : 'var(--app-pending-line)' }} />
+              <rect x={i * w + w * 0.2} y={100 - h} width={w * 0.6} height={h} rx="3" style={{ fill: i >= highlightFrom ? '#10b981' : 'var(--app-pending-line)' }} />
               <text x={i * w + w / 2} y="116" fontSize="10" style={{ fill: hover === i ? 'var(--app-ink)' : 'var(--app-axis)' }} fontWeight={hover === i ? 700 : 400} textAnchor="middle">{m.label}</text>
             </g>
           );

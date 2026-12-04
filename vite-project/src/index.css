@@ -6,13 +6,13 @@
 :root {
   --app-page: #f7f4ec;
   --app-surface: #fffdf8;
-  --app-hover: rgba(31, 107, 69, 0.06);
-  --app-press: rgba(31, 107, 69, 0.12);
-  --app-hover-solid: color-mix(in srgb, var(--app-surface) 93%, #1f6b45);
+  --app-hover: rgba(5, 150, 105, 0.06);
+  --app-press: rgba(5, 150, 105, 0.12);
+  --app-hover-solid: color-mix(in srgb, var(--app-surface) 93%, #059669);
   --app-soft: #faf7f0;
   --app-soft-2: #f1ece0;
-  --app-row-selected: #e6f2ea;
-  --app-select-line: #2f9e5c;
+  --app-row-selected: #ecfdf5;
+  --app-select-line: #10b981;
   --app-line: #e8e2d4;
   --app-line-2: #ddd6c6;
   --app-faint: #c6bfae;
@@ -28,10 +28,10 @@
   --app-warn-bg: #fff4e6;
   --app-warn-text: #8a4b00;
   --app-warn-line: #ffd8a8;
-  --app-sales-bg: #eef5ef;
-  --app-sales-line: #cfe2d4;
-  --app-sales-label: #2a6a47;
-  --app-sales-value: #14492f;
+  --app-sales-bg: #ecfdf5;
+  --app-sales-line: #bbf0d6;
+  --app-sales-label: #047857;
+  --app-sales-value: #065f46;
   --app-tag-red-bg: #fff0f0;
   --app-tag-red: #c92a2a;
   --app-tag-orange-bg: #fff4e6;
@@ -44,30 +44,30 @@
 [data-mantine-color-scheme='dark'] {
   --app-page: #14161a;
   --app-surface: #1b1e23;
-  --app-hover: rgba(95, 179, 133, 0.1);
-  --app-press: rgba(95, 179, 133, 0.18);
-  --app-hover-solid: color-mix(in srgb, var(--app-surface) 86%, #5fb385);
+  --app-hover: rgba(16, 185, 129, 0.1);
+  --app-press: rgba(16, 185, 129, 0.18);
+  --app-hover-solid: color-mix(in srgb, var(--app-surface) 86%, #10b981);
   --app-soft: #20242a;
   --app-soft-2: #272b32;
-  --app-row-selected: rgba(95, 179, 133, 0.14);
-  --app-select-line: #4cc27f;
+  --app-row-selected: rgba(16, 185, 129, 0.14);
+  --app-select-line: #34d399;
   --app-line: #2b3038;
   --app-line-2: #3a404a;
   --app-faint: #565d68;
   --app-muted: #9aa1ab;
   --app-text-2: #c9ced5;
   --app-ink: #e7e9ec;
-  --app-green-ink: #8fc4a5;
+  --app-green-ink: #34d399;
   --app-chart-grid: #272b32;
   --app-axis: #9aa1ab;
-  --app-pending: rgba(64, 192, 87, 0.22);
-  --app-pending-line: rgba(64, 192, 87, 0.45);
+  --app-pending: rgba(16, 185, 129, 0.22);
+  --app-pending-line: rgba(16, 185, 129, 0.45);
   --app-highlight: rgba(250, 176, 5, 0.12);
   --app-warn-bg: rgba(253, 126, 20, 0.14);
   --app-warn-text: #ffc078;
   --app-warn-line: rgba(253, 126, 20, 0.35);
-  --app-sales-bg: rgba(64, 192, 87, 0.1);
-  --app-sales-line: rgba(64, 192, 87, 0.3);
+  --app-sales-bg: rgba(16, 185, 129, 0.1);
+  --app-sales-line: rgba(16, 185, 129, 0.3);
   --app-sales-label: #8ce99a;
   --app-sales-value: #b2f2bb;
   --app-tag-red-bg: rgba(250, 82, 82, 0.15);
@@ -95,7 +95,7 @@
   --mantine-color-default-border: #2b3038;
   --mantine-color-text: #e7e9ec;
   --mantine-color-dimmed: #9aa1ab;
-  --mantine-color-green-text: #8fc4a5;
+  --mantine-color-green-text: #34d399;
 }
 
 html,

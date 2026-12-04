@@ -398,7 +398,7 @@ function CustomerInsights({ id, isMobile, onInvoice, onCollect, onLedger, onEdit
   const habit = c.gap_low === null ? null : c.gap_low === c.gap_high ? `every ${c.gap_low} days` : `every ${c.gap_low}–${c.gap_high} days`;
   if (c.not_ordering) lines.push(<b style={{ color: '#e03131' }}>no order for {c.days_since_last_order} days{habit ? ` (usually ${habit})` : ''}</b>);
   if (c.buying_less) lines.push(<b style={{ color: '#d9480f' }}>buying {money(c.recent_month)} a month lately, usually {money(c.usual_month)}</b>);
-  if (c.buying_more) lines.push(<b style={{ color: '#2b8a3e' }}>buying {money(c.recent_month)} a month lately, more than the usual {money(c.usual_month)}</b>);
+  if (c.buying_more) lines.push(<b style={{ color: '#047857' }}>buying {money(c.recent_month)} a month lately, more than the usual {money(c.usual_month)}</b>);
   const stat = (label, value, tone) => <div className={css.st}><div className={css.l}>{label}</div><div className={css.v} style={tone ? { color: tone } : undefined}>{value}</div></div>;
 
   return (
@@ -428,7 +428,7 @@ function CustomerInsights({ id, isMobile, onInvoice, onCollect, onLedger, onEdit
       {lines.length > 0 && <div className={css.insight}>💡 <span>{lines.map((line, i) => <span key={i}>{i === 0 ? '' : '; '}{line}</span>)}.</span></div>}
       <div className={css.stats}>
         {stat('Last 12 months', lakh(c.last_12_months))}
-        {stat('Growth (3 months)', c.growth_3m === null ? '—' : `${c.growth_3m >= 0 ? '↑' : '↓'} ${Math.abs(c.growth_3m)}%`, c.growth_3m === null ? null : c.growth_3m >= 0 ? '#2b8a3e' : '#e03131')}
+        {stat('Growth (3 months)', c.growth_3m === null ? '—' : `${c.growth_3m >= 0 ? '↑' : '↓'} ${Math.abs(c.growth_3m)}%`, c.growth_3m === null ? null : c.growth_3m >= 0 ? '#047857' : '#e03131')}
         {stat('Outstanding', money(c.outstanding), c.outstanding > 0 ? '#e03131' : null)}
         {stat('Overdue', money(c.overdue), c.overdue > 0 ? '#e03131' : null)}
         {paidBefore && stat('Avg days to pay', `${c.avg_days_to_pay} d`)}

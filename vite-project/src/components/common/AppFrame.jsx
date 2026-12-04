@@ -181,18 +181,20 @@ export default function AppFrame({ items, active, onChange, children, bottomNav 
       padding="md"
     >
       <AppShell.Header px="md" className="app-topbar">
-        <Group h="100%" justify="space-between">
-          <Group gap="sm">
+        {/* Laptop: brand left, search in the middle, actions right (three equal columns),
+            so the search stays centred at every screen width. Phones: brand left, icons right. */}
+        <Box h="100%" style={isMobile ? { display: 'flex', alignItems: 'center', justifyContent: 'space-between' } : { display: 'grid', gridTemplateColumns: '1fr minmax(0, auto) 1fr', alignItems: 'center', gap: 16 }}>
+          <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
             {!useBottomNav && <Burger opened={opened} onClick={() => setOpened((value) => !value)} hiddenFrom="sm" size="sm" aria-label="Toggle navigation" />}
             <ThemeIcon size={isMobile ? 28 : 34} radius="md" variant="filled"><IconPill size={isMobile ? 16 : 19} /></ThemeIcon>
             <div>
               <Text fw={700} size="sm">Portal</Text>
               {!isMobile && <Text c="dimmed" size="xs">Collection workspace</Text>}
             </div>
-            {/* Search, every page (Ctrl K). Phones: an icon on the right. */}
-            {!isMobile && <Box ml={compact ? 24 : 120}><GlobalSearch base={role === 'ADMIN' ? '/admin' : '/mr'} /></Box>}
           </Group>
-          <Group gap={isMobile ? 'xs' : 'md'} wrap="nowrap">
+          {/* Search, every page (Ctrl K). Phones: an icon on the right. */}
+          {!isMobile && <GlobalSearch base={role === 'ADMIN' ? '/admin' : '/mr'} />}
+          <Group gap={isMobile ? 'xs' : 'md'} wrap="nowrap" justify="flex-end">
           {isMobile && <GlobalSearch base={role === 'ADMIN' ? '/admin' : '/mr'} />}
           {/* Refresh: Admin everywhere, MR on laptop (MR phones pull down instead). */}
           {!useBottomNav && <RefreshButton size={isMobile ? 34 : 38} />}
@@ -228,7 +230,7 @@ export default function AppFrame({ items, active, onChange, children, bottomNav 
             </Menu.Dropdown>
           </Menu>
           </Group>
-        </Group>
+        </Box>
       </AppShell.Header>
 
       <AppShell.Navbar p={compact ? 6 : 'sm'} style={{ transition: 'width 150ms ease', overflow: 'visible' }}>

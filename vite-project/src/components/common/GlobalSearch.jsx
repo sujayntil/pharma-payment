@@ -142,7 +142,7 @@ export default function GlobalSearch({ base }) {
         <TextInput
           ref={input}
           radius="md"
-          w={340}
+          w="clamp(340px, 30vw, 520px)"
           placeholder={admin ? 'Search customer, phone or invoice' : 'Search your customers or invoices'}
           leftSection={<IconSearch size={16} />}
           rightSection={loading ? <Loader size={14} /> : (!value ? <Kbd size="xs">Ctrl K</Kbd> : null)}

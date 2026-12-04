@@ -1,10 +1,10 @@
 // The window's own top strip (installed app on a laptop) and the phone's
 // status bar (time, battery) take this colour.
-//   Laptop: the page's grey, so only the app's top bar is green.
-//   Phone:  the top bar's green (index.css --app-topbar), one green band.
+//   Laptop: the page colour (warm paper / slate).
+//   Phone:  the top bar's colour (index.css .app-topbar), one band with the app.
 const META = {
-  laptop: { light: '#f8f9fa', dark: '#1f1f1f' },
-  phone: { light: '#14532d', dark: '#0f3a20' },
+  laptop: { light: '#f7f4ec', dark: '#14161a' },
+  phone: { light: '#fffdf8', dark: '#1b1e23' },
 };
 const KEY = 'mantine-color-scheme-value';
 const LAPTOP = '(min-width: 48em)';
@@ -14,7 +14,7 @@ export function syncThemeColor(scheme = localStorage.getItem(KEY) || 'light') {
   const dark = scheme === 'dark' || (scheme === 'auto' && window.matchMedia?.('(prefers-color-scheme: dark)').matches);
   const device = window.matchMedia?.(LAPTOP).matches ? 'laptop' : 'phone';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', META[device][dark ? 'dark' : 'light']);
-  document.documentElement.style.background = dark ? '#1f1f1f' : '';  // page behind overscroll stays dark grey
+  document.documentElement.style.background = dark ? '#14161a' : '';  // page behind overscroll stays dark
 }
 
 /** "System" follows the device; a window resized between laptop and phone size updates too. */

@@ -50,7 +50,7 @@ export default function InvoiceCard({ invoice, customerType, showCustomer = true
       borderColor={selecting && selected ? 'var(--mantine-color-green-5)' : undefined}
       marker={selecting && canSelect ? <SelectMark selected={selected} onToggle={() => onSelect(invoice)} label={invoice.invoice_number} /> : null}
       title={<>
-        <span style={{ whiteSpace: 'nowrap' }}>{invoice.invoice_number}</span>
+        <span className="inv-no" style={{ whiteSpace: 'nowrap' }}>{invoice.invoice_number}</span>
         {date && (
           // The date never splits across lines: it stays whole beside the number.
           <Text span size="xs" c="dimmed" fw={400} ml={8} style={{ whiteSpace: 'nowrap' }}>

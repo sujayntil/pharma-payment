@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../hooks/useAppStore';
-import { useGreeting } from '../../hooks/useGreeting';
+import { useGreeting, useSkyScene } from '../../hooks/useGreeting';
 import { crownFor } from '../../utils/crown';
 import { dailyLine } from '../../utils/dailyLine';
 import classes from './GreetingBanner.module.css';
@@ -22,16 +22,17 @@ const STARS = [[14, 38], [30, 62], [70, 30], [22, 48], [58, 74], [40, 86], [10, 
 const CLOUDS = [{ top: 16, width: 46, duration: 38, delay: -6 }, { top: 42, width: 32, duration: 52, delay: -30 }];
 
 /**
- * Home greeting: "Good afternoon, Rahul 👑" and the day's line on a calm,
- * slowly moving sky that follows the time of day (sunrise, drifting clouds,
- * moon and stars), with the small pill mascot waving hi in the corner.
+ * Home greeting: "Good afternoon, Rahul 👑" and the day's line on a sky that
+ * follows the time of day: sunrise (morning), blue sky with drifting clouds
+ * (afternoon), sunset over hills (5–7pm), moon and stars (night), with the
+ * small pill mascot waving hi in the corner.
  * The crown sits on a small white badge so it never blends into the sky.
  */
 export default function GreetingBanner({ name }) {
   const { user } = useAuth();
   const greeting = useGreeting();
   const today = useToday();
-  const scene = greeting === 'Good morning' ? 'morning' : greeting === 'Good afternoon' ? 'afternoon' : 'evening';
+  const scene = useSkyScene();
   const shownName = name || user?.name;
   return (
     <div className={`${classes.banner} ${classes[scene]}`}>
@@ -43,6 +44,15 @@ export default function GreetingBanner({ name }) {
             style={{ top: cloud.top, width: cloud.width, animationDuration: `${cloud.duration}s`, animationDelay: `${cloud.delay}s` }} />
         ))}
         {scene === 'evening' && <>
+          <div className={classes.setSun} />
+          {CLOUDS.map((cloud) => (
+            <div key={cloud.top} className={`${classes.cloud} ${classes.duskCloud}`}
+              style={{ top: cloud.top + 8, width: cloud.width, animationDuration: `${cloud.duration * 1.4}s`, animationDelay: `${cloud.delay}s` }} />
+          ))}
+          <svg className={classes.hills} viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 40 Q70 18 150 34 T300 30 T400 34 V60 H0Z" fill="#3b2442" /></svg>
+          <Birds color="#2b1630" />
+        </>}
+        {scene === 'night' && <>
           <div className={classes.moon} />
           <div className={classes.shooting} />
           {STARS.map(([top, right], index) => (

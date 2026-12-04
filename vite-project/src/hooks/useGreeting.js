@@ -17,3 +17,21 @@ export function useGreeting() {
   }, []);
   return greeting;
 }
+
+/** Sky for the greeting banner: sunrise 5–12, day 12–5pm, sunset 5–7pm, night 7pm–5am (phone's clock). */
+function sceneFor(date) {
+  const hour = date.getHours();
+  if (hour >= 5 && hour < 12) return 'morning';
+  if (hour >= 12 && hour < 17) return 'afternoon';
+  if (hour >= 17 && hour < 19) return 'evening';
+  return 'night';
+}
+
+export function useSkyScene() {
+  const [scene, setScene] = useState(() => sceneFor(new Date()));
+  useEffect(() => {
+    const timer = setInterval(() => setScene(sceneFor(new Date())), 60 * 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return scene;
+}

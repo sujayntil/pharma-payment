@@ -332,7 +332,7 @@ export default function AdminDashboard({ onOpenCustomer, onOpenDeleted }) {
                 <Table.Tbody>{recentMore.visible.map((item) => (
                   <Table.Tr key={item.payment_id} onClick={() => setOpenId(item.invoice_id)} style={{ cursor: 'pointer' }}>
                     <Table.Td c="dimmed" style={{ whiteSpace: 'nowrap' }}>{dateTime(item.payment_date)}</Table.Td>
-                    <Table.Td>{item.customer_name || '—'}</Table.Td><Table.Td fw={600}>{item.invoice_number}</Table.Td><Table.Td><Recorder row={item} /></Table.Td><Table.Td c="dimmed">{item.is_reversal ? 'Reversal' : (item.mode || 'Other')}</Table.Td><Table.Td ta="right">{signed(item)}</Table.Td>
+                    <Table.Td>{item.customer_name || '—'}</Table.Td><Table.Td className="inv-no">{item.invoice_number}</Table.Td><Table.Td><Recorder row={item} /></Table.Td><Table.Td c="dimmed">{item.is_reversal ? 'Reversal' : (item.mode || 'Other')}</Table.Td><Table.Td ta="right">{signed(item)}</Table.Td>
                   </Table.Tr>
                 ))}</Table.Tbody>
               </Table>
@@ -368,7 +368,7 @@ export default function AdminDashboard({ onOpenCustomer, onOpenDeleted }) {
                     <Table.Thead><Table.Tr><Table.Th {...th}>Customer</Table.Th><Table.Th {...th}>Invoice</Table.Th><Table.Th {...th}>MR</Table.Th><Table.Th {...th} ta="right">Pending</Table.Th></Table.Tr></Table.Thead>
                     <Table.Tbody>{alertsMore.visible.map((item, index) => (
                       <Table.Tr key={`${item.invoice_number}-${index}`} onClick={item.invoice_id ? () => setOpenId(item.invoice_id) : undefined} style={item.invoice_id ? { cursor: 'pointer' } : undefined}>
-                        <Table.Td fw={600}>{item.customer || '—'}</Table.Td><Table.Td c="dimmed">{item.invoice_number}</Table.Td><Table.Td>{item.mr || '—'}</Table.Td><Table.Td ta="right" fw={700} c="red.7" className={css.num}>{money(item.pending_amount)}</Table.Td>
+                        <Table.Td fw={600}>{item.customer || '—'}</Table.Td><Table.Td c="dimmed" className="inv-no">{item.invoice_number}</Table.Td><Table.Td>{item.mr || '—'}</Table.Td><Table.Td ta="right" fw={700} c="red.7" className={css.num}>{money(item.pending_amount)}</Table.Td>
                       </Table.Tr>
                     ))}</Table.Tbody>
                   </Table>

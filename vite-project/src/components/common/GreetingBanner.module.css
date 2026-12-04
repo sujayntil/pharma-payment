@@ -12,10 +12,12 @@
 .crown { display: inline-block; margin-left: 6px; font-size: 1.05em; line-height: 1; filter: drop-shadow(0 0 1px rgba(0,0,0,.55)) drop-shadow(0 1px 3px rgba(0,0,0,.35)); }
 @media (min-width: 768px) { .banner { min-height: 128px; padding: 22px 26px; } .hello { font-size: 28px; } .line { font-size: 15px; } .text { max-width: calc(100% - 120px); } }
 
+/* Sky by the hour. */
 .morning { background: linear-gradient(160deg, #ff9a52 0%, #ffc574 55%, #ffe1a3 100%); color: #4a2300; }
 .afternoon { background: linear-gradient(180deg, #2b78c9 0%, #5aa7ec 100%); color: #fff; }
-.evening { background: linear-gradient(180deg, #1a2457 0%, #3a2c77 100%); color: #fff; }
-.afternoon .hello, .evening .hello { text-shadow: 0 1px 2px rgba(0,0,0,.18); }
+.evening { background: linear-gradient(180deg, #3b2a5c 0%, #8a4a6e 52%, #e2895a 100%); color: #fff; }
+.night { background: linear-gradient(180deg, #141c45 0%, #2c2464 100%); color: #fff; }
+.afternoon .hello, .evening .hello, .night .hello { text-shadow: 0 1px 2px rgba(0,0,0,.18); }
 
 .sun { position: absolute; right: 60px; bottom: -40px; width: 92px; height: 92px; border-radius: 50%; background: radial-gradient(circle, #fff7c9 0%, #ffd65c 60%, #ffb347 100%); box-shadow: 0 0 30px 10px rgba(255, 214, 102, .55); animation: rise 9s ease-in-out infinite alternate; will-change: transform; }
 /* The glow "breathes" by fading a soft halo (opacity only, so it stays smooth on any phone). */
@@ -53,6 +55,12 @@
 .birds path { animation: flap .5s ease-in-out infinite alternate; transform-origin: center; transform-box: fill-box; }
 @keyframes fly { 0% { transform: translate(-40px, 10px); opacity: 0; } 4% { opacity: .85; } 40% { transform: translate(360px, -8px); opacity: .85; } 44%, 100% { transform: translate(400px, -10px); opacity: 0; } }
 @keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(.45); } }
+
+/* Sunset: a big soft sun sinking behind the hills, pink clouds drifting. */
+.setSun { position: absolute; right: 70px; bottom: 4px; width: 70px; height: 70px; border-radius: 50%; background: radial-gradient(circle, #ffd59a 0%, #f7a95c 70%, #f08a4b 100%); box-shadow: 0 0 34px 12px rgba(247, 169, 92, .45); }
+.duskCloud { background: rgba(255, 196, 196, .35); }
+.hills { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 34px; }
+@media (min-width: 768px) { .setSun { right: 110px; width: 84px; height: 84px; } }
 
 /* Night: a shooting star every ~9 s. */
 .shooting { position: absolute; top: 14px; left: 40%; width: 70px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(255,255,255,0), #fff); opacity: 0; transform: rotate(-24deg); animation: shoot 9s ease-out 2s infinite; }

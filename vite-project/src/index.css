@@ -4,32 +4,32 @@
  * works in both modes.
  */
 :root {
-  --app-page: var(--mantine-color-gray-0);
-  --app-surface: var(--mantine-color-white);
-  --app-hover: rgba(47, 158, 68, 0.07);
-  --app-press: rgba(47, 158, 68, 0.14);
-  --app-hover-solid: color-mix(in srgb, var(--app-surface) 93%, #2f9e44);
-  --app-soft: var(--mantine-color-gray-0);
-  --app-soft-2: var(--mantine-color-gray-1);
-  --app-row-selected: #edf7ef;
-  --app-line: var(--mantine-color-gray-2);
-  --app-line-2: var(--mantine-color-gray-3);
-  --app-faint: var(--mantine-color-gray-4);
-  --app-muted: var(--mantine-color-gray-6);
-  --app-text-2: var(--mantine-color-gray-7);
-  --app-ink: #1a1d21;
-  --app-chart-grid: #f1f3f5;
-  --app-axis: #8a929c;
+  --app-page: #f7f4ec;
+  --app-surface: #fffdf8;
+  --app-hover: rgba(31, 107, 69, 0.06);
+  --app-press: rgba(31, 107, 69, 0.12);
+  --app-hover-solid: color-mix(in srgb, var(--app-surface) 93%, #1f6b45);
+  --app-soft: #faf7f0;
+  --app-soft-2: #f1ece0;
+  --app-row-selected: #e8f2ec;
+  --app-line: #e8e2d4;
+  --app-line-2: #ddd6c6;
+  --app-faint: #c6bfae;
+  --app-muted: #857f71;
+  --app-text-2: #55514a;
+  --app-ink: #24231f;
+  --app-chart-grid: #efe9dc;
+  --app-axis: #8b8678;
   --app-pending: #d3f9d8;
   --app-pending-line: #b2f2bb;
   --app-highlight: #fff9db;
   --app-warn-bg: #fff4e6;
   --app-warn-text: #8a4b00;
   --app-warn-line: #ffd8a8;
-  --app-sales-bg: #f1f8f4;
-  --app-sales-line: #cfe6d8;
-  --app-sales-label: #2e6e4e;
-  --app-sales-value: #0b4d35;
+  --app-sales-bg: #eef5ef;
+  --app-sales-line: #cfe2d4;
+  --app-sales-label: #2a6a47;
+  --app-sales-value: #14492f;
   --app-tag-red-bg: #fff0f0;
   --app-tag-red: #c92a2a;
   --app-tag-orange-bg: #fff4e6;
@@ -40,22 +40,22 @@
 }
 
 [data-mantine-color-scheme='dark'] {
-  --app-page: var(--mantine-color-dark-8);
-  --app-surface: var(--mantine-color-dark-7);
-  --app-hover: rgba(64, 192, 87, 0.1);
-  --app-press: rgba(64, 192, 87, 0.18);
-  --app-hover-solid: color-mix(in srgb, var(--mantine-color-dark-6) 84%, #40c057);
-  --app-soft: var(--mantine-color-dark-6);
-  --app-soft-2: var(--mantine-color-dark-5);
-  --app-row-selected: rgba(64, 192, 87, 0.09);
-  --app-line: var(--mantine-color-dark-5);
-  --app-line-2: var(--mantine-color-dark-4);
-  --app-faint: var(--mantine-color-dark-3);
-  --app-muted: var(--mantine-color-dark-2);
-  --app-text-2: var(--mantine-color-dark-1);
-  --app-ink: #e9ecef;
-  --app-chart-grid: var(--mantine-color-dark-5);
-  --app-axis: var(--mantine-color-dark-2);
+  --app-page: #14161a;
+  --app-surface: #1b1e23;
+  --app-hover: rgba(95, 179, 133, 0.1);
+  --app-press: rgba(95, 179, 133, 0.18);
+  --app-hover-solid: color-mix(in srgb, var(--app-surface) 86%, #5fb385);
+  --app-soft: #20242a;
+  --app-soft-2: #272b32;
+  --app-row-selected: rgba(95, 179, 133, 0.1);
+  --app-line: #2b3038;
+  --app-line-2: #3a404a;
+  --app-faint: #565d68;
+  --app-muted: #9aa1ab;
+  --app-text-2: #c9ced5;
+  --app-ink: #e7e9ec;
+  --app-chart-grid: #272b32;
+  --app-axis: #9aa1ab;
   --app-pending: rgba(64, 192, 87, 0.22);
   --app-pending-line: rgba(64, 192, 87, 0.45);
   --app-highlight: rgba(250, 176, 5, 0.12);
@@ -73,6 +73,31 @@
   --app-tag-blue-bg: rgba(34, 139, 230, 0.15);
   --app-tag-blue: #a5d8ff;
   --app-celebrate-veil: rgba(10, 10, 10, 0.72);
+}
+
+/* Mantine's own surfaces (Paper, inputs, menus) and borders: warm paper in
+   light, cool slate in dark. */
+:root[data-mantine-color-scheme='light'] {
+  --mantine-color-body: #fffdf8;
+  --mantine-color-default-border: #e8e2d4;
+  --mantine-color-default: #fffdf8;
+  --mantine-color-default-hover: #f6f2e8;
+  --mantine-color-text: #24231f;
+  --mantine-color-dimmed: #857f71;
+}
+:root[data-mantine-color-scheme='dark'] {
+  --mantine-color-body: #1b1e23;
+  --mantine-color-default: #20242a;
+  --mantine-color-default-border: #2b3038;
+  --mantine-color-text: #e7e9ec;
+  --mantine-color-dimmed: #9aa1ab;
+  /* Deep ink greens are for light paper; as text on charcoal they turn
+     lighter so amounts and the active menu stay readable. */
+  --mantine-color-green-6: #5fa87d;
+  --mantine-color-green-7: #74b590;
+  --mantine-color-green-8: #8fc4a5;
+  --mantine-color-green-9: #afd3bd;
+  --mantine-color-green-text: #8fc4a5;
 }
 
 html,
@@ -188,35 +213,15 @@ html, body { overscroll-behavior-y: contain; }
   border-bottom: 1px solid var(--app-line, var(--mantine-color-gray-3));
 }
 
-/* Top bar: dark green brand band (modern ERP style), same on every page,
-   laptop and phone. Text and buttons in it turn white. */
-:root { --app-topbar: #14532d; --app-topbar-line: rgba(255, 255, 255, 0.22); --app-topbar-fill: rgba(255, 255, 255, 0.12); }
-[data-mantine-color-scheme='dark'] { --app-topbar: #0f3a20; }
+/* Top bar: light, the card colour, with a thin line under it (Calm ledger).
+   Same on every page, laptop and phone. */
 .app-topbar {
-  background: var(--app-topbar);
-  border-bottom: 0;
-  color: #fff;
+  background: var(--app-surface);
+  border-bottom: 1px solid var(--app-line);
+  color: var(--app-ink);
 }
-.app-topbar .mantine-Text-root { color: #fff; }
-.app-topbar .mantine-Text-root[style*='dimmed'] { color: rgba(255, 255, 255, 0.7) !important; }
-.app-topbar .mantine-Burger-root { --burger-color: #fff; }
-.app-topbar .mantine-ActionIcon-root[data-variant='default'] {
-  background: var(--app-topbar-fill);
-  border-color: var(--app-topbar-line);
-  color: #fff;
-}
-.app-topbar .mantine-ActionIcon-root[data-variant='default']:hover { background: rgba(255, 255, 255, 0.2); }
-.app-topbar .mantine-Input-input {
-  background: var(--app-topbar-fill) !important;
-  border-color: var(--app-topbar-line) !important;
-  color: #fff;
-}
-.app-topbar .mantine-Input-input::placeholder { color: rgba(255, 255, 255, 0.7); }
-.app-topbar .mantine-Input-input:focus { border-color: rgba(255, 255, 255, 0.6); }
-.app-topbar .mantine-Input-section { color: rgba(255, 255, 255, 0.75); }
-.app-topbar .mantine-Kbd-root { background: transparent; border-color: var(--app-topbar-line); color: rgba(255, 255, 255, 0.8); }
-.app-topbar .mantine-ThemeIcon-root { background: #2f9e44; }
-.app-topbar .mantine-Avatar-placeholder { background: #fde68a; color: #78350f; }
+.app-topbar .mantine-Input-input { background: var(--app-soft) !important; border-color: var(--app-line) !important; }
+.app-topbar .mantine-Avatar-placeholder { background: var(--mantine-color-green-light); color: var(--mantine-color-green-8); }
 
 /* "Jump to section" lands just below a pinned page header, not under it. */
 [data-section] { scroll-margin-top: calc(var(--sticky-top, 64px) + 8px); }
@@ -274,3 +279,9 @@ tr[style*='cursor: pointer']:active > td {
   outline: 2px solid var(--mantine-color-green-5);
   outline-offset: 1px;
 }
+
+/* Invoice numbers in a typewriter font, so codes like INV-2026-01567 line up and read clearly. */
+.inv-no { font-family: var(--mantine-font-family-monospace); font-size: 0.92em; font-weight: 500; letter-spacing: -0.01em; }
+
+/* Striped table rows: warm paper, not cool grey. */
+.mantine-Table-table { --table-striped-color: var(--app-soft); }

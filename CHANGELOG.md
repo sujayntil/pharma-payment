@@ -7,6 +7,15 @@ Every version of the Portal, newest first. The version number shows in the app's
 
 Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
 
+## v2.17.0 — 2026-12-04
+
+Website only
+
+- New look, "Calm ledger": light mode is a warm paper page with paper-white cards and thin warm borders, and one deep ink green for buttons, the active menu and collected amounts. Dark mode is a cool slate with soft borders and lighter greens so amounts stay readable.
+- The top bar is now light (was dark green), with a thin line under it. The window strip and phone status bar match.
+- Greeting banner sky follows the clock: sunrise (morning), blue sky (afternoon), sunset over hills (5–7pm), moon and stars (night).
+- Invoice numbers in a typewriter font in the main lists and cards. MR screens get the new colours only; nothing else changes for them.
+
 ## v2.16.0 — 2026-12-04
 
 Backend redeploy needed

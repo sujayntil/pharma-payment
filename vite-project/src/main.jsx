@@ -9,6 +9,8 @@ import '@fontsource/ibm-plex-sans/400.css';
 import '@fontsource/ibm-plex-sans/500.css';
 import '@fontsource/ibm-plex-sans/600.css';
 import '@fontsource/ibm-plex-sans/700.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
 import '@mantine/core/styles.css';
 import '@mantine/notifications/styles.css';
 import '@mantine/dates/styles.css';
@@ -24,10 +26,29 @@ if ('serviceWorker' in navigator) {
 
 watchSystemTheme();
 
+// Calm ledger: one deep "ink" green for the whole app (buttons, active menu,
+// collected amounts), from pale wash to near-black. Replaces Mantine's bright green.
+const FONT = 'IBM Plex Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif';
+const THEME = {
+  primaryColor: 'green',
+  primaryShade: { light: 7, dark: 4 },
+  colors: {
+    green: ['#edf5f0', '#d6e9dd', '#afd3bd', '#86bd9c', '#5fa87d', '#43966a', '#2f855a', '#1f6b45', '#175636', '#0f4128'],
+    // Warm paper greys for light mode; cool slate for dark mode.
+    gray: ['#faf7f0', '#f1ece0', '#e8e2d4', '#ddd6c6', '#c6bfae', '#a8a191', '#857f71', '#55514a', '#3a3833', '#24231f'],
+    dark: ['#e7e9ec', '#c9ced5', '#9aa1ab', '#6b727d', '#3a404a', '#2b3038', '#20242a', '#1b1e23', '#14161a', '#0e1013'],
+  },
+  defaultRadius: 'md',
+  fontFamily: FONT,
+  fontFamilyMonospace: 'IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace',
+  headings: { fontFamily: FONT },
+  components: { Badge: { styles: { label: { textTransform: 'none' } } } },
+};
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <Provider store={store}>
-      <MantineProvider defaultColorScheme="light" theme={{ primaryColor: 'green', defaultRadius: 'md', fontFamily: 'IBM Plex Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif', headings: { fontFamily: 'IBM Plex Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif' }, components: { Badge: { styles: { label: { textTransform: 'none' } } } } }}>
+      <MantineProvider defaultColorScheme="light" theme={THEME}>
         <Notifications position="top-right" />
         <HashRouter>
           <App />

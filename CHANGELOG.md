@@ -7,6 +7,13 @@ Every version of the Portal, newest first. The version number shows in the app's
 
 Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
 
+## v2.17.2 — 2026-12-04
+
+Website only
+
+- Dark mode: filled green buttons (Collect, Collect all, the bottom Collect bar) and the logo use a deeper green, so their white text reads clearly.
+- Ticked cards (phone): a 2px bright green border, a light green tint and a bigger tick, so it's clear what's selected even in sunlight, in light and dark mode.
+
 ## v2.17.1 — 2026-12-04
 
 Website only

@@ -31,7 +31,7 @@ watchSystemTheme();
 const FONT = 'IBM Plex Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif';
 const THEME = {
   primaryColor: 'green',
-  primaryShade: { light: 7, dark: 4 },
+  primaryShade: { light: 7, dark: 6 },
   colors: {
     green: ['#edf5f0', '#d6e9dd', '#afd3bd', '#86bd9c', '#5fa87d', '#43966a', '#2f855a', '#1f6b45', '#175636', '#0f4128'],
     // Warm paper greys for light mode; cool slate for dark mode.

@@ -10,13 +10,13 @@ export default function SelectMark({ selected, onToggle, label }) {
       aria-label={`Select ${label}`}
       onClick={(event) => { event.stopPropagation(); onToggle(); }}
       style={{
-        width: 22, height: 22, borderRadius: '50%', display: 'grid', placeItems: 'center',
-        background: selected ? 'var(--mantine-color-green-6)' : 'var(--mantine-color-body)',
-        border: `2px solid ${selected ? 'var(--mantine-color-green-6)' : 'var(--app-faint)'}`,
+        width: 26, height: 26, borderRadius: '50%', display: 'grid', placeItems: 'center',
+        background: selected ? 'var(--app-select-line)' : 'var(--mantine-color-body)',
+        border: `2px solid ${selected ? 'var(--app-select-line)' : 'var(--app-faint)'}`,
         boxShadow: '0 1px 3px rgba(0,0,0,.15)',
       }}
     >
-      {selected && <IconCheck size={14} stroke={3} color="white" />}
+      {selected && <IconCheck size={16} stroke={3} color="white" />}
     </UnstyledButton>
   );
 }

@@ -22,7 +22,8 @@ export default function RowCard({ title, subtitle, amount, amountLabel, amountCo
       style={{
         ...(press ? { userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none' } : null),
         ...(onClick ? { cursor: 'pointer' } : null),
-        ...(borderColor ? { borderColor } : null),
+        // A coloured border is drawn 2px thick (inner shadow, so nothing shifts).
+        ...(borderColor ? { borderColor, boxShadow: `inset 0 0 0 1px ${borderColor}` } : null),
       }}
       {...(onClick && {
         role: 'button',

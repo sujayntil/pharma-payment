@@ -7,6 +7,15 @@ Every version of the Portal, newest first. The version number shows in the app's
 
 Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
 
+## v2.14.0 — 2026-12-04
+
+Website only
+
+- One hover and click feel across the app: clickable rows, cards and list items get a soft green tint on hover (laptop) and a firmer tint when pressed (laptop and phone), with a focus ring for the keyboard. Clickable table rows tint the whole row, including the pinned action column. Hover never sticks after a tap on phones.
+- Every ⋯ button shows "More actions" on hover. Tooltips on the period arrows, Clear selection and Back to top.
+- Hover details: Audit log times show the full date and time; Customers to watch shows each order's date and amount on the rhythm dots, and the oldest bill and credit on the credit bar.
+- Dark mode hover is clearer.
+
 ## v2.13.1 — 2026-12-04
 
 Backend redeploy needed

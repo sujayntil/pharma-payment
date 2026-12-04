@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { ActionIcon, Alert, Button, Group, Loader, Menu, Modal, NumberInput, Paper, Progress, Select, SimpleGrid, Stack, Text, TextInput, Timeline } from '@mantine/core';
+import { Alert, Button, Group, Loader, Menu, Modal, NumberInput, Paper, Progress, Select, SimpleGrid, Stack, Text, TextInput, Timeline } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { IconArrowBackUp, IconCalendarEvent, IconCash, IconDots, IconEdit, IconTrash } from '@tabler/icons-react';
+import { IconArrowBackUp, IconCalendarEvent, IconCash, IconEdit, IconTrash } from '@tabler/icons-react';
 import { invoicesApi } from '../../api/invoicesApi';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { useBackClose } from '../../hooks/useBackClose';
@@ -20,6 +20,7 @@ import ChangeDateModal from './ChangeDateModal';
 import ContactActions from '../customers/ContactActions';
 import css from './InvoiceHistory.module.css';
 import { useAppRefresh } from '../../hooks/useAppRefresh';
+import MoreButton from '../common/MoreButton';
 
 /**
  * The one invoice history view. Bottom sheet on phones, side panel on
@@ -217,7 +218,7 @@ function HistoryBody({ invoiceId, onChanged, onRecord, refreshKey, actions }) {
           <Text fw={700} size="lg" style={{ overflowWrap: 'anywhere', minWidth: 0 }}>{invoice.invoice_number}</Text>
           {actions?.length > 0 && (
             <Menu position="bottom-end" shadow="md" withinPortal>
-              <Menu.Target><ActionIcon variant="subtle" color="gray" aria-label={`More actions for ${invoice.invoice_number}`}><IconDots size={18} /></ActionIcon></Menu.Target>
+              <Menu.Target><MoreButton aria-label={`More actions for ${invoice.invoice_number}`} iconSize={18} /></Menu.Target>
               <Menu.Dropdown>
                 {actions.map((action) => (
                   <Menu.Item key={action.label} color={action.color} leftSection={action.icon} onClick={() => action.onClick(invoice)}>{action.label}</Menu.Item>
@@ -306,7 +307,7 @@ function HistoryBody({ invoiceId, onChanged, onRecord, refreshKey, actions }) {
                   {(canReverse(event) || canChangeMode(event) || canChangeDate(event)) && (
                     <Menu position="bottom-end" shadow="md" withinPortal>
                       <Menu.Target>
-                        <ActionIcon variant="subtle" color="gray" size="sm" aria-label={`Payment actions for ${amount}`}><IconDots size={15} /></ActionIcon>
+                        <MoreButton size="sm" aria-label={`Payment actions for ${amount}`} iconSize={15} />
                       </Menu.Target>
                       <Menu.Dropdown>
                         {canChangeMode(event) && <Menu.Item leftSection={<IconEdit size={15} />} onClick={() => setChangingMode(paymentOf(event))}>Change payment mode</Menu.Item>}

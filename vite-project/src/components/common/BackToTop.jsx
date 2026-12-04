@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActionIcon } from '@mantine/core';
+import { ActionIcon, Tooltip } from '@mantine/core';
 import { IconArrowUp } from '@tabler/icons-react';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import classes from './SectionNav.module.css';
@@ -41,11 +41,13 @@ export default function BackToTop({ aboveBottomNav = false }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => attach(window, () => window.scrollY), []);
   return (
+    <Tooltip label="Back to top" withArrow position="left" openDelay={350} disabled={!shown || isMobile}>
     <ActionIcon className={classes.top} data-shown={shown || undefined} data-above-nav={aboveBottomNav || undefined}
       radius="xl" size={isMobile ? 38 : 34} variant="default" tabIndex={shown ? 0 : -1} aria-label="Back to top"
       onClick={() => { setShown(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
       <IconArrowUp size={isMobile ? 18 : 17} />
     </ActionIcon>
+    </Tooltip>
   );
 }
 

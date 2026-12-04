@@ -32,7 +32,7 @@ export function TickedBar({ ticks, invoices, onCollect, onDelete, deleteLabel = 
       style={{ position: 'sticky', bottom, zIndex: 3 }}>
       <Group justify="space-between" wrap="nowrap" gap={6}>
         <Group gap={4} wrap="nowrap" style={{ minWidth: 0, flex: 1 }}>
-          <ActionIcon variant="subtle" color="gray" size="lg" onClick={ticks.clear} aria-label="Clear selection"><IconX size={18} /></ActionIcon>
+          <Tooltip label="Clear selection" withArrow openDelay={350}><ActionIcon variant="subtle" color="gray" size="lg" onClick={ticks.clear} aria-label="Clear selection"><IconX size={18} /></ActionIcon></Tooltip>
           <div style={{ minWidth: 0 }}>
             {showTotal ? <>
               <Text fw={700} lh={1.2} style={{ whiteSpace: 'nowrap' }}>{money(ticks.total)}</Text>

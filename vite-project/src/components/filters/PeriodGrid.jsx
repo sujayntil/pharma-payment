@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActionIcon, Button, Group, Text, UnstyledButton } from '@mantine/core';
+import { ActionIcon, Button, Group, Text, UnstyledButton, Tooltip } from '@mantine/core';
 import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
 import { formatDateLocal } from '../../utils/formatters';
 import { useAuth } from '../../hooks/useAppStore';
@@ -108,9 +108,9 @@ export default function PeriodGrid({ value = {}, firstDate, chips = [], onPick, 
       )}
       {!hideMonths && <>
       <Group justify="space-between" mb={6} px={2}>
-        <ActionIcon variant="subtle" color="gray" radius="xl" size={28} aria-label="Previous year" disabled={year <= firstYear} onClick={() => setYear(year - 1)}><IconChevronLeft size={16} /></ActionIcon>
+        <Tooltip label="Previous year" withArrow openDelay={350}><ActionIcon variant="subtle" color="gray" radius="xl" size={28} aria-label="Previous year" disabled={year <= firstYear} onClick={() => setYear(year - 1)}><IconChevronLeft size={16} /></ActionIcon></Tooltip>
         <Text fw={700} fz={14}>{year}</Text>
-        <ActionIcon variant="subtle" color="gray" radius="xl" size={28} aria-label="Next year" disabled={year >= today.getFullYear()} onClick={() => setYear(year + 1)}><IconChevronRight size={16} /></ActionIcon>
+        <Tooltip label="Next year" withArrow openDelay={350}><ActionIcon variant="subtle" color="gray" radius="xl" size={28} aria-label="Next year" disabled={year >= today.getFullYear()} onClick={() => setYear(year + 1)}><IconChevronRight size={16} /></ActionIcon></Tooltip>
       </Group>
       <div className={css.months}>
         {MONTHS.map((m, i) => tile(m, m, year * 12 + i, year * 12 + i, css.month, `${m} ${year}`))}

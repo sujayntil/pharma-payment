@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ActionIcon, Alert, Badge, Group, Loader, Menu, Paper, SimpleGrid, Stack, Table, Text, Title } from '@mantine/core';
+import { Alert, Badge, Group, Loader, Menu, Paper, SimpleGrid, Stack, Table, Text, Title } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
-import { IconArrowBackUp, IconCalendarEvent, IconCash, IconCategory, IconDots, IconEdit, IconFileInvoice, /* IconHistory, */ IconUser, IconUserShield, IconWallet } from '@tabler/icons-react';
+import { IconArrowBackUp, IconCalendarEvent, IconCash, IconCategory, IconEdit, IconFileInvoice, /* IconHistory, */ IconUser, IconUserShield, IconWallet } from '@tabler/icons-react';
 import { adminApi } from '../../api/adminApi';
 import StatCard from '../../components/common/StatCard';
 import ListPagination from '../../components/common/ListPagination';
@@ -34,6 +34,7 @@ import TitleBar, { MiniStat } from '../../components/common/TitleBar';
 import ExportMenu from '../../components/common/ExportMenu';
 import { useRememberedState } from '../../hooks/useRememberedState';
 import { offerUndo } from '../../utils/undo';
+import MoreButton from '../../components/common/MoreButton';
 
 /**
  * Second line of a phone collection card, kept to one short line:
@@ -138,7 +139,7 @@ export default function AdminCollections({ preset = null }) {
   const rowActions = (row) => (
     <Group gap={4} wrap="nowrap" justify="flex-end" onClick={(event) => event.stopPropagation()}>
       <Menu position="bottom-end" shadow="md" withinPortal>
-        <Menu.Target><ActionIcon variant="subtle" color="gray" aria-label={`More actions for ${row.invoice_number}`}><IconDots size={16} /></ActionIcon></Menu.Target>
+        <Menu.Target><MoreButton aria-label={`More actions for ${row.invoice_number}`} iconSize={16} /></Menu.Target>
         <Menu.Dropdown>
           <Menu.Item leftSection={<IconFileInvoice size={15} />} onClick={() => setHistoryId(row.invoice_id)}>Open invoice</Menu.Item>
           {Number(row.pending_amount) > 0.009 && <Menu.Item color="green" leftSection={<IconCash size={15} />} onClick={() => setRecording(row)}>Collect balance · {money(row.pending_amount)}</Menu.Item>}

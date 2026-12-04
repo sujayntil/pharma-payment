@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActionIcon, Alert, Badge, Button, Group, Loader, Menu, NumberInput, SegmentedControl, Select, Stack, Table, Text, UnstyledButton } from '@mantine/core';
+import { Alert, Badge, Button, Group, Loader, Menu, NumberInput, SegmentedControl, Select, Stack, Table, Text, UnstyledButton } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { IconArrowLeft, IconArrowsSort, IconBook2, IconCash, IconDots, IconEdit } from '@tabler/icons-react';
+import { IconArrowLeft, IconArrowsSort, IconBook2, IconCash, IconEdit } from '@tabler/icons-react';
 import { useDebouncedValue } from '@mantine/hooks';
 import { insightsApi } from '../../api/insightsApi';
 import { customersApi } from '../../api/customersApi';
@@ -27,6 +27,7 @@ import { lakh, TYPE_COLORS } from './insightsFormat';
 import { MonthBars } from './charts';
 import ModePayments from './ModePayments';
 import css from '../../pages/admin/AdminInsights.module.css';
+import MoreButton from '../common/MoreButton';
 
 const STATUS_LABEL = { UNPAID: 'Unpaid', PARTIAL: 'Part paid', PAID: 'Paid' };
 
@@ -414,7 +415,7 @@ function CustomerInsights({ id, isMobile, onInvoice, onCollect, onLedger, onEdit
           <ContactActions size={isMobile ? 'md' : 'sm'} name={c.name} phone={c.phone} alternatePhone={c.alternate_phone} whatsappOn={c.whatsapp_on} />
           {onEdit && (
             <Menu position="bottom-end" shadow="md" withinPortal>
-              <Menu.Target><ActionIcon variant="subtle" color="gray" size={isMobile ? 'lg' : 'md'} aria-label={`More actions for ${c.name}`}><IconDots size={18} /></ActionIcon></Menu.Target>
+              <Menu.Target><MoreButton size={isMobile ? 'lg' : 'md'} aria-label={`More actions for ${c.name}`} iconSize={18} /></Menu.Target>
               <Menu.Dropdown>
                 <Menu.Item leftSection={<IconEdit size={15} />} onClick={() => onEdit(c.customer_id)}>Edit details</Menu.Item>
               </Menu.Dropdown>

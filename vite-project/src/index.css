@@ -6,6 +6,9 @@
 :root {
   --app-page: var(--mantine-color-gray-0);
   --app-surface: var(--mantine-color-white);
+  --app-hover: rgba(47, 158, 68, 0.07);
+  --app-press: rgba(47, 158, 68, 0.14);
+  --app-hover-solid: color-mix(in srgb, var(--app-surface) 93%, #2f9e44);
   --app-soft: var(--mantine-color-gray-0);
   --app-soft-2: var(--mantine-color-gray-1);
   --app-row-selected: #edf7ef;
@@ -39,6 +42,9 @@
 [data-mantine-color-scheme='dark'] {
   --app-page: var(--mantine-color-dark-8);
   --app-surface: var(--mantine-color-dark-7);
+  --app-hover: rgba(64, 192, 87, 0.1);
+  --app-press: rgba(64, 192, 87, 0.18);
+  --app-hover-solid: color-mix(in srgb, var(--mantine-color-dark-6) 84%, #40c057);
   --app-soft: var(--mantine-color-dark-6);
   --app-soft-2: var(--mantine-color-dark-5);
   --app-row-selected: rgba(64, 192, 87, 0.09);
@@ -118,7 +124,7 @@ textarea {
 }
 
 .pin-last tbody tr:hover td:last-child {
-  background: var(--app-soft-2);
+  background: var(--app-hover-solid);
 }
 
 /* The row whose details are open: a faint green tint and a green bar on the
@@ -230,4 +236,41 @@ html, body { overscroll-behavior-y: contain; }
     border-top: 1px solid var(--app-line);
     box-shadow: 0 -6px 10px -8px rgba(15, 23, 42, 0.22);
   }
+}
+
+
+/* ---------- Click feedback, the same everywhere ----------
+   Rows, cards and list items that open something (role="button", an inline
+   cursor:pointer, or .app-click) get a soft green tint on hover (laptop only,
+   so it never sticks after a tap) and a firmer tint when pressed (laptop and
+   phone). Clickable table rows tint their cells. Keyboard focus gets a ring. */
+.app-click,
+[role='button']:not(button),
+[style*='cursor: pointer']:not(button):not(a) {
+  transition: background-color 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) {
+  .app-click:hover,
+  [role='button']:not(button):hover,
+  [style*='cursor: pointer']:not(button):not(a):not(tr):hover {
+    background-color: var(--app-hover);
+  }
+  tr[style*='cursor: pointer']:hover > td,
+  .mantine-Table-table[data-hover] tbody tr:hover > td {
+    background-color: var(--app-hover-solid);
+  }
+}
+.app-click:active,
+[role='button']:not(button):active,
+[style*='cursor: pointer']:not(button):not(a):not(tr):active {
+  background-color: var(--app-press);
+}
+tr[style*='cursor: pointer']:active > td {
+  background-color: var(--app-press);
+}
+.app-click:focus-visible,
+[role='button']:not(button):focus-visible {
+  outline: 2px solid var(--mantine-color-green-5);
+  outline-offset: 1px;
 }

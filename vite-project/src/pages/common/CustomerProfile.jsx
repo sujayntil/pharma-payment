@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ActionIcon, Alert, Anchor, Badge, Button, Group, Loader, Menu, Paper, SimpleGrid, Stack, Table, Tabs, Text } from '@mantine/core';
+import { Alert, Anchor, Badge, Button, Group, Loader, Menu, Paper, SimpleGrid, Stack, Table, Tabs, Text } from '@mantine/core';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { IconArrowLeft, IconCash, IconDots, IconEdit } from '@tabler/icons-react';
+import { IconArrowLeft, IconCash, IconEdit } from '@tabler/icons-react';
 import { customersApi } from '../../api/customersApi';
 import TitleBar from '../../components/common/TitleBar';
 import StatCard from '../../components/common/StatCard';
@@ -21,6 +21,7 @@ import { useIsMobile } from '../../hooks/useIsMobile';
 import { useAppRefresh } from '../../hooks/useAppRefresh';
 import { errorText, money, shortDate } from '../../utils/formatters';
 import { rule } from '../../utils/marginCalc';
+import MoreButton from '../../components/common/MoreButton';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const monthYear = (iso) => { const [y, m] = String(iso).split('-').map(Number); return `${MONTHS[m - 1]} ${y}`; };
@@ -266,7 +267,7 @@ export default function CustomerProfile({ customerId, base }) {
       <LedgerShareButton customerId={c.id} customerName={c.name} params={{}} disabled={!s.bills} excel={admin} />
       {admin && (
         <Menu position="bottom-end" shadow="md" withinPortal>
-          <Menu.Target><ActionIcon variant="default" size={36} radius="md" aria-label={`More actions for ${c.name}`}><IconDots size={17} /></ActionIcon></Menu.Target>
+          <Menu.Target><MoreButton variant="default" size={36} radius="md" aria-label={`More actions for ${c.name}`} iconSize={17} /></Menu.Target>
           <Menu.Dropdown><Menu.Item leftSection={<IconEdit size={15} />} onClick={() => setEditing(c.id)}>Edit details</Menu.Item></Menu.Dropdown>
         </Menu>
       )}

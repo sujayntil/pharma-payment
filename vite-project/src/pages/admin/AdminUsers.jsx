@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { ActionIcon, Alert, Badge, Button, Group, Loader, Menu, Modal, Paper, Select, Stack, Table, Text, TextInput } from '@mantine/core';
-import { IconBellOff, IconDots, IconPlus } from '@tabler/icons-react';
+import { Alert, Badge, Button, Group, Loader, Menu, Modal, Paper, Select, Stack, Table, Text, TextInput } from '@mantine/core';
+import { IconBellOff, IconPlus } from '@tabler/icons-react';
 import { adminApi } from '../../api/adminApi';
 import { useAuth } from '../../hooks/useAppStore';
 import { useIsMobile } from '../../hooks/useIsMobile';
@@ -9,6 +9,7 @@ import { useAppRefresh } from '../../hooks/useAppRefresh';
 import TableScroll from '../../components/common/TableScroll';
 import TitleBar from '../../components/common/TitleBar';
 import StickyFilters from '../../components/common/StickyFilters';
+import MoreButton from '../../components/common/MoreButton';
 
 const emptyUser = { name: '', employee_code: '', role: 'MR', phone: '', password: '', title: 'KING' };
 const TITLES = [{ value: 'KING', label: '👑 King' }, { value: 'QUEEN', label: '👸 Queen' }];
@@ -31,7 +32,7 @@ export default function AdminUsers() {
   const bellItem = (target) => target.role === 'MR' && <Menu.Item leftSection={<IconBellOff size={15} />} onClick={() => setClearing(target)}>Clear bell</Menu.Item>;
   const rowMenu = (target) => target.role === 'MR' && (
     <Menu position="bottom-end" shadow="md" withinPortal>
-      <Menu.Target><ActionIcon variant="subtle" color="gray" aria-label={`More actions for ${target.name}`}><IconDots size={16} /></ActionIcon></Menu.Target>
+      <Menu.Target><MoreButton aria-label={`More actions for ${target.name}`} iconSize={16} /></Menu.Target>
       <Menu.Dropdown>{bellItem(target)}</Menu.Dropdown>
     </Menu>
   );
@@ -40,7 +41,7 @@ export default function AdminUsers() {
   return <Stack gap="md"><StickyFilters atTop bare enabled={!isMobile}><TitleBar title="Users"><Group gap="xs" wrap="nowrap"><Button leftSection={<IconPlus size={16} />} onClick={() => { setForm(emptyUser); setCreateOpen(true); }}>Add user</Button>
     {mrCount > 0 && (
       <Menu position="bottom-end" shadow="md" withinPortal>
-        <Menu.Target><ActionIcon variant="default" size="lg" aria-label="More user actions"><IconDots size={16} /></ActionIcon></Menu.Target>
+        <Menu.Target><MoreButton variant="default" size="lg" aria-label="More user actions" iconSize={16} /></Menu.Target>
         <Menu.Dropdown><Menu.Item leftSection={<IconBellOff size={15} />} onClick={() => setClearing('all')}>Clear all MRs' bells</Menu.Item></Menu.Dropdown>
       </Menu>
     )}</Group></TitleBar></StickyFilters>{error && <Alert color="red" onClose={() => setError('')} withCloseButton>{error}</Alert>}{notice && <Alert color="green" onClose={() => setNotice('')} withCloseButton>{notice}</Alert>}<Paper withBorder p="md">{loading ? <Group justify="center" p="xl"><Loader /></Group> : isMobile ? <CardList>{users.map((target) => (

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ActionIcon, Alert, Button, Group, Loader, Menu, SegmentedControl, Stack, Table, Text } from '@mantine/core';
+import { Alert, Button, Group, Loader, Menu, SegmentedControl, Stack, Table, Text } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
-import { IconArrowRight, IconCalendarEvent, IconDots, IconEdit, IconFileInvoice } from '@tabler/icons-react';
+import { IconArrowRight, IconCalendarEvent, IconEdit, IconFileInvoice } from '@tabler/icons-react';
 import { adminApi } from '../../api/adminApi';
 import { SearchInput } from '../filters/FilterBar';
 import StickyFilters from '../common/StickyFilters';
@@ -12,6 +12,7 @@ import { downloadErrorText, errorText, money, saveDownload, shortDate } from '..
 import { lakh, MODE_COLORS } from './insightsFormat';
 import css from '../../pages/admin/AdminInsights.module.css';
 import ExportMenu from '../common/ExportMenu';
+import MoreButton from '../common/MoreButton';
 
 const PAGE = 50;
 
@@ -105,7 +106,7 @@ export default function ModePayments({ item, filters, periodLabel, isMobile, onC
   const who = (r) => (r.recorded_by_admin ? `${r.mr_name || 'No MR'} · by Office` : (r.mr_name || r.recorded_by || '—'));
   const actions = (r) => (
     <Menu position="bottom-end" shadow="md" withinPortal>
-      <Menu.Target><ActionIcon variant="subtle" color="gray" aria-label={`More actions for ${r.invoice_number}`} onClick={(e) => e.stopPropagation()}><IconDots size={16} /></ActionIcon></Menu.Target>
+      <Menu.Target><MoreButton aria-label={`More actions for ${r.invoice_number}`} onClick={(e) => e.stopPropagation()} iconSize={16} /></Menu.Target>
       <Menu.Dropdown onClick={(e) => e.stopPropagation()}>
         <Menu.Item leftSection={<IconFileInvoice size={15} />} onClick={() => onInvoice(r.invoice_id)}>Open invoice</Menu.Item>
         {canChange(r) && <Menu.Item leftSection={<IconEdit size={15} />} onClick={() => setChanging({ ...r, collected_by: r.recorded_by })}>Change payment mode</Menu.Item>}

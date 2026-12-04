@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Alert, Anchor, Badge, Box, Collapse, Group, Loader, Paper, SegmentedControl, Stack, Text, ThemeIcon, UnstyledButton } from '@mantine/core';
+import { Alert, Anchor, Badge, Box, Collapse, Group, Loader, Paper, SegmentedControl, Stack, Text, ThemeIcon, UnstyledButton, Tooltip } from '@mantine/core';
 import DeletedItems from '../../components/audit/DeletedItems';
 import { useDebouncedValue } from '@mantine/hooks';
 import {
@@ -177,6 +177,9 @@ function dayLabel(day) {
 }
 
 /** One entry: time · who · what, with links and "Details" for edits. */
+/** Full date and time for the hover tooltip, India time. */
+const fullTime = (iso) => new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+
 function AuditRow({ item, isMobile, onInvoice, onCustomer }) {
   const [open, setOpen] = useState(false);
   const look = LOOK[item.action] || LOOK.default;
@@ -200,7 +203,7 @@ function AuditRow({ item, isMobile, onInvoice, onCustomer }) {
               {who && <Badge ml={6} size="xs" variant="light" color={who.role === 'ADMIN' ? 'grape' : 'blue'} style={{ verticalAlign: 1 }}>{who.role === 'ADMIN' ? 'Admin' : 'MR'}</Badge>}
               {' '}<Sentence item={item} invoiceLink={invoiceLink} customerLink={customerLink} />
             </Text>
-            <Text size="xs" c="dimmed" style={{ whiteSpace: 'nowrap' }}>{timeOf(item.at)}</Text>
+            <Tooltip label={fullTime(item.at)} withArrow openDelay={300}><Text size="xs" c="dimmed" style={{ whiteSpace: 'nowrap', cursor: 'default' }}>{timeOf(item.at)}</Text></Tooltip>
           </Group>
           <Extra item={item} />
           {/* The MR change is already in the sentence, so no Details there. */}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActionIcon, Tooltip, Alert, Badge, Button, Group, Loader, Menu, Paper, SimpleGrid, Stack, Table, Text, Title } from '@mantine/core';
+import { Tooltip, Alert, Badge, Button, Group, Loader, Menu, Paper, SimpleGrid, Stack, Table, Text, Title } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
-import { IconArrowsSort, IconBook, IconBrandWhatsapp, IconCash, IconCategory, IconDots, IconEdit, IconTrash, IconUser } from '@tabler/icons-react';
+import { IconArrowsSort, IconBook, IconBrandWhatsapp, IconCash, IconCategory, IconEdit, IconTrash, IconUser } from '@tabler/icons-react';
 import { customersApi } from '../../api/customersApi';
 import { adminApi } from '../../api/adminApi';
 import StatCard from '../../components/common/StatCard';
@@ -45,6 +45,7 @@ import { dueLabel, dueParams } from '../../components/filters/dueFilter';
 import TitleBar, { MiniStat } from '../../components/common/TitleBar';
 import { useRememberedState } from '../../hooks/useRememberedState';
 import { offerUndo } from '../../utils/undo';
+import MoreButton from '../../components/common/MoreButton';
 const BLANK_LEDGER = { range: EMPTY_RANGE, status: '', due: '', overdueDays: '' };
 
 /** openCustomer: optional { id, name } to open straight into that ledger (from the Dashboard). */
@@ -153,7 +154,7 @@ export default function AdminCustomers({ openCustomer = null }) {
   const customerMenu = (customer) => (
     <div onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
       <Menu position="bottom-end" shadow="md" withinPortal>
-        <Menu.Target><ActionIcon variant="subtle" color="gray" size="lg" aria-label={`More actions for ${customer.name}`}><IconDots size={18} /></ActionIcon></Menu.Target>
+        <Menu.Target><MoreButton size="lg" aria-label={`More actions for ${customer.name}`} iconSize={18} /></Menu.Target>
         <Menu.Dropdown>
           <Menu.Item leftSection={<IconBook size={15} />} onClick={() => openLedger(customer)}>View ledger</Menu.Item>
           <Menu.Item leftSection={<IconEdit size={15} />} onClick={() => openEdit(customer)}>Edit customer</Menu.Item>
@@ -185,7 +186,7 @@ export default function AdminCustomers({ openCustomer = null }) {
               {Number(invoice.pending_amount) > 0 && <Button size="xs" variant="light" leftSection={<IconCash size={14} />} onClick={() => setRecording(invoice)}>Collect</Button>}
               {/* Replaced by clicking the row (opens the invoice panel):
               <Menu position="bottom-end" shadow="md" withinPortal>
-                <Menu.Target><ActionIcon variant="subtle" color="gray" aria-label={`More actions for ${invoice.invoice_number}`}><IconDots size={16} /></ActionIcon></Menu.Target>
+                <Menu.Target><MoreButton aria-label={`More actions for ${invoice.invoice_number}`} iconSize={16} /></Menu.Target>
                 <Menu.Dropdown>
                   <Menu.Item leftSection={<IconHistory size={15} />} onClick={() => setHistoryId(invoice.invoice_id)}>Invoice history</Menu.Item>
                   {/* Disabled: Mark unpaid (use Reverse payment per collection). Re-enable if needed:
@@ -297,7 +298,7 @@ export default function AdminCustomers({ openCustomer = null }) {
             <Group gap={6} wrap="nowrap" align="center">
               <div style={{ flex: 1, minWidth: 0 }}><CustomerContactRow name={contact.name} phone={contact.phone} alternatePhone={contact.alternate_phone} whatsappOn={contact.whatsapp_on} editable={false} onEdit={() => setEditingDetails(contact.id)} /></div>
               <Menu position="bottom-end" shadow="md" withinPortal>
-                <Menu.Target><ActionIcon variant="subtle" color="gray" size="lg" aria-label={`More actions for ${contact.name}`}><IconDots size={18} /></ActionIcon></Menu.Target>
+                <Menu.Target><MoreButton size="lg" aria-label={`More actions for ${contact.name}`} iconSize={18} /></Menu.Target>
                 <Menu.Dropdown>
                   <Menu.Item leftSection={<IconEdit size={15} />} onClick={() => setEditingDetails(contact.id)}>Edit details</Menu.Item>
                   <Menu.Divider />

@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { ActionIcon, Drawer, Group, Menu, Modal, UnstyledButton } from '@mantine/core';
-import { IconBook2, IconChartPie, IconDots } from '@tabler/icons-react';
+import { Drawer, Group, Menu, Modal, Tooltip, UnstyledButton } from '@mantine/core';
+import { IconBook2, IconChartPie } from '@tabler/icons-react';
 import ContactActions from '../customers/ContactActions';
 import ShowMore from './ShowMore';
 import { lakh } from './insightsFormat';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import css from './CustomersToWatch.module.css';
+import MoreButton from '../common/MoreButton';
 
 /**
  * Insights > Customers to watch: two lists only.
@@ -41,7 +42,7 @@ function RhythmStrip({ why, onOpen }) {
         <i className={css.line} />
         {exp !== null && <i className={css.gap} style={{ left: `${exp}%`, width: `${at(today) - exp}%` }} />}
         {exp !== null && <i className={css.exp} style={{ left: `${exp}%` }} />}
-        {shown.map((o) => <i key={o.date} className={css.dot} data-small={o.small || undefined} style={{ left: `${at(o.date)}%` }} />)}
+        {shown.map((o) => <i key={o.date} className={css.dot} data-small={o.small || undefined} title={`${short(o.date)} · ${lakh(o.amount)}${o.small ? ' · small top-up' : ''}`} style={{ left: `${at(o.date)}%` }} />)}
         <i className={css.today} style={{ left: `${at(today)}%` }} />
       </span>
       <span className={css.meta}>{why.expected ? `Last ${short(why.last_order)} · expected ${short(why.expected)} · ${why.orders} orders` : `One order · ${short(why.last_order)}`}</span>
@@ -53,6 +54,8 @@ function RhythmStrip({ why, onOpen }) {
 function CreditBar({ why }) {
   const total = why.credit_days + why.days_past;
   return (
+    <Tooltip withArrow openDelay={250} multiline maw={260}
+      label={`Oldest unpaid bill is ${why.bill_age} days old. Credit was ${why.credit_days} days, so it is ${why.days_past} days past credit · ${why.bills} ${why.bills === 1 ? 'bill' : 'bills'} overdue.`}>
     <div className={css.credit}>
       <span className={css.bar}>
         <i style={{ width: `${(why.credit_days / total) * 100}%` }} />
@@ -60,6 +63,7 @@ function CreditBar({ why }) {
       </span>
       <span className={css.meta}>{why.credit_days} days' credit · then {why.days_past} days late</span>
     </div>
+    </Tooltip>
   );
 }
 
@@ -190,7 +194,7 @@ export default function CustomersToWatch({ data, listKey, onCustomer, onOpenCust
       <Group gap={2} wrap="nowrap" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
         <ContactActions size="sm" name={c.name} phone={c.phone} alternatePhone={c.alternate_phone} whatsappOn={c.whatsapp_on} />
         <Menu position="bottom-end" shadow="md" withinPortal>
-          <Menu.Target><ActionIcon variant="subtle" color="gray" aria-label={`More actions for ${c.name}`}><IconDots size={16} /></ActionIcon></Menu.Target>
+          <Menu.Target><MoreButton aria-label={`More actions for ${c.name}`} iconSize={16} /></Menu.Target>
           <Menu.Dropdown>
             <Menu.Item leftSection={<IconChartPie size={15} />} onClick={openIt}>Customer insights</Menu.Item>
             {onOpenCustomer && <Menu.Item leftSection={<IconBook2 size={15} />} onClick={() => onOpenCustomer({ id: c.customer_id, name: c.name })}>Open ledger</Menu.Item>}

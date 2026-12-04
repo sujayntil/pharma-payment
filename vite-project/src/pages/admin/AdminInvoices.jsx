@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActionIcon, Alert, Button, Group, Loader, Menu, Modal, NumberInput, Paper, SegmentedControl, Select, Stack, Table, Text, TextInput, Title } from '@mantine/core';
+import { Alert, Button, Group, Loader, Menu, Modal, NumberInput, Paper, SegmentedControl, Select, Stack, Table, Text, TextInput, Title } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
-import { /* IconArrowBackUp, IconDots, IconHistory, */ IconArrowsSort, IconCash, IconCategory, IconCircleCheck, IconDots, IconEdit, IconEye, IconPlus, IconTrash, IconUser } from '@tabler/icons-react';
+import { /* IconArrowBackUp, IconDots, IconHistory, */ IconArrowsSort, IconCash, IconCategory, IconCircleCheck, IconEdit, IconEye, IconPlus, IconTrash, IconUser } from '@tabler/icons-react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { invoicesApi } from '../../api/invoicesApi';
 import { adminApi } from '../../api/adminApi';
@@ -45,6 +45,7 @@ import TitleBar, { MiniStat } from '../../components/common/TitleBar';
 import ExportMenu from '../../components/common/ExportMenu';
 import { useRememberedState } from '../../hooks/useRememberedState';
 import { offerUndo } from '../../utils/undo';
+import MoreButton from '../../components/common/MoreButton';
 
 /*
  * Admin Invoices. Same pattern as the MR Invoices screen:
@@ -216,7 +217,7 @@ export default function AdminInvoices() {
             <ActionIcon variant="light" color="gray" size={isMobile ? 'lg' : 'md'} aria-label={`History for ${invoice.invoice_number}`} onClick={() => setHistoryId(invoice.id)}><IconHistory size={isMobile ? 18 : 16} /></ActionIcon>
           </Tooltip>
           <Menu position="bottom-end" shadow="md" withinPortal>
-            <Menu.Target><ActionIcon variant="subtle" color="gray" aria-label={`More actions for ${invoice.invoice_number}`}><IconDots size={16} /></ActionIcon></Menu.Target>
+            <Menu.Target><MoreButton aria-label={`More actions for ${invoice.invoice_number}`} iconSize={16} /></Menu.Target>
             <Menu.Dropdown>
               <Menu.Item leftSection={<IconHistory size={15} />} onClick={() => setHistoryId(invoice.id)}>Collection history</Menu.Item>
               <Menu.Item leftSection={<IconEdit size={15} />} onClick={() => openEdit(invoice)}>Edit invoice</Menu.Item>
@@ -287,7 +288,7 @@ export default function AdminInvoices() {
   const rowMenu = (invoice) => (
     <div onClick={(event) => event.stopPropagation()}>
       <Menu position="bottom-end" shadow="md" withinPortal>
-        <Menu.Target><ActionIcon variant="subtle" color="gray" aria-label={`More actions for ${invoice.invoice_number}`}><IconDots size={16} /></ActionIcon></Menu.Target>
+        <Menu.Target><MoreButton aria-label={`More actions for ${invoice.invoice_number}`} iconSize={16} /></Menu.Target>
         <Menu.Dropdown>
           <Menu.Item leftSection={<IconEye size={15} />} onClick={() => setHistoryId(invoice.id)}>View details</Menu.Item>
           <Menu.Item leftSection={<IconEdit size={15} />} onClick={() => openEdit(invoice)}>Edit invoice</Menu.Item>

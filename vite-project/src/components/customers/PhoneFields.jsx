@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { ActionIcon, Anchor, Group, Stack, Text, TextInput, Tooltip } from '@mantine/core';
-import { IconBrandWhatsapp } from '@tabler/icons-react';
+import { ActionIcon, Anchor, Group, Menu, Stack, Text, TextInput, Tooltip } from '@mantine/core';
+import { IconAddressBook, IconBrandWhatsapp } from '@tabler/icons-react';
+import { contactButtonMode, pastedNumber, pickContactNumbers } from '../../utils/contacts';
 import { autoFocusOnLaptop } from '../../utils/focus';
 
 const WHATSAPP_GREEN = '#25D366';
@@ -9,7 +10,7 @@ const WHATSAPP_GREEN = '#25D366';
  * The one phone section used by every customer form (MR phone form, Admin
  * Add / Edit customer, Add invoice):
  *
- *   Phone      [98765 43210            ] (WA)
+ *   Phone      [98765 43210         👤 ] (WA)    👤 = from contacts (phones only)
  *   Alternate  [080-12345678     Clear ] (WA)     or  "+ Add alternate number"
  *   10-digit mobile, or landline with area code. Green = on WhatsApp.
  *
@@ -60,6 +61,39 @@ export default function PhoneFields({ value, onChange, requiredMain = false, aut
 
 function NumberRow({ label, required, placeholder, number, onNumber, whatsapp, onWhatsapp, onClear, autoFocus }) {
   const filled = Boolean(number.trim());
+  const mode = contactButtonMode();     // 'pick' (Android), 'paste' (iPhone), null (laptop)
+  const [choices, setChoices] = useState([]);   // a picked contact with more than one number
+  const [hint, setHint] = useState('');
+  const fromContacts = async () => {
+    setHint('');
+    try {
+      if (mode === 'pick') {
+        const numbers = await pickContactNumbers();
+        if (numbers.length === 1) onNumber(numbers[0]);
+        else if (numbers.length > 1) setChoices(numbers);
+      } else {
+        const n = await pastedNumber();
+        if (n) onNumber(n); else setHint('Copy a number in Contacts first, then tap here.');
+      }
+    } catch {
+      if (mode === 'paste') setHint('Copy a number in Contacts first, then tap here.');
+    }
+  };
+  const contactIcon = mode && (
+    <Menu opened={choices.length > 1} onChange={(open) => { if (!open) setChoices([]); }} position="bottom-end" shadow="md" withinPortal>
+      <Menu.Target>
+        <ActionIcon variant="subtle" color="gray" size={30} onClick={fromContacts}
+          aria-label={mode === 'pick' ? `Pick ${label.toLowerCase()} number from contacts` : `Paste ${label.toLowerCase()} number from Contacts`}>
+          <IconAddressBook size={19} />
+        </ActionIcon>
+      </Menu.Target>
+      <Menu.Dropdown>
+        <Menu.Label>Which number?</Menu.Label>
+        {choices.map((n) => <Menu.Item key={n} onClick={() => { onNumber(n); setChoices([]); }}>{n}</Menu.Item>)}
+      </Menu.Dropdown>
+    </Menu>
+  );
+  const clear = onClear && <Anchor component="button" type="button" size="xs" c="dimmed" onClick={onClear} aria-label={`Remove ${label.toLowerCase()} number`}>Clear</Anchor>;
   return (
     <Group gap={8} align="flex-end" wrap="nowrap">
       <TextInput
@@ -73,8 +107,11 @@ function NumberRow({ label, required, placeholder, number, onNumber, whatsapp, o
         value={number}
         onChange={(event) => onNumber(event.currentTarget.value)}
         data-autofocus={autoFocus ? autoFocusOnLaptop() : undefined}
-        rightSection={onClear ? <Anchor component="button" type="button" size="xs" c="dimmed" onClick={onClear} aria-label={`Remove ${label.toLowerCase()} number`}>Clear</Anchor> : null}
-        rightSectionWidth={onClear ? 52 : undefined}
+        // Contacts icon on the right (phones), then Clear for the alternate number.
+        rightSection={(contactIcon || clear) ? <Group gap={4} wrap="nowrap">{contactIcon}{clear}</Group> : null}
+        rightSectionWidth={(contactIcon ? 36 : 0) + (clear ? 44 : 0) || undefined}
+        rightSectionPointerEvents="all"
+        description={hint || undefined}
       />
       <Tooltip label={!filled ? 'Enter the number first' : whatsapp ? 'On WhatsApp (tap to remove)' : 'Mark as on WhatsApp'} withArrow>
         <ActionIcon

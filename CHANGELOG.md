@@ -7,6 +7,15 @@ Every version of the Portal, newest first. The version number shows in the app's
 
 Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
 
+## v2.18.5 — 2026-12-04
+
+Website only
+
+- Phone numbers from contacts: a contacts icon inside every customer phone box (Add / Edit phone, Add / Edit customer, Add invoice), on phones.
+  - Android: tap it, pick a contact, and the number fills in (pick which one if the contact has several). Only the picked contact is shared.
+  - iPhone: Apple doesn't let websites open contacts, so the icon pastes a number copied from Contacts.
+  - Numbers are cleaned (+91, spaces and dashes removed; a leading 0 area code is kept). Laptops type as before.
+
 ## v2.18.4 — 2026-12-04
 
 Website only

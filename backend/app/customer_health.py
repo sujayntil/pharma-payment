@@ -92,56 +92,160 @@ def profile(invs: list, group: str | None, today: date) -> dict:
     return out
 
 
+# ---------- Customers to watch: ordering rhythm ----------
+# Only for Insights > Customers to watch. `profile` above (MR screens, the
+# customer panel) keeps its own rules.
+#
+# * Order days: bills on the same day are one order. Last 12 months.
+# * Small top-up: an order under a quarter of the customer's usual (median)
+#   order. Still drawn, but it does not count as "ordered again".
+# * Usual gap: weighted median of the gaps between counted orders (the newer
+#   half of the gaps counts double). Needs 3+ counted orders; with 2, the
+#   usual gap of similar customers (same type, 5+ with history) is used.
+# * Irregular: the 90th-percentile gap is well above the median. Then
+#   "usually within N days", N = that longest normal gap.
+# * Stocking up: when the last order (with any order just before it, within a
+#   third of the usual gap) is bigger than the usual order, the next order is
+#   expected later, in proportion, at most 2x the usual gap.
+# * Due: past the expected date (+ a small grace). Late: well past it.
+#   Lost (3x the gap, or 90+ days) is not listed.
+# * Overdue: money past the credit period (credit.py).
+SMALL_ORDER = 0.25
+MAX_STOCK_UP = 2.0
+MIN_PEERS = 5
+STRIP_DAYS = 183
+
+
+def _weighted_median(gaps: list[int]) -> int:
+    """Median where the newer half of the gaps counts twice."""
+    half = len(gaps) // 2
+    values = sorted(g for k, g in enumerate(gaps) for _ in range(2 if k >= half else 1))
+    return round(median(values))
+
+
+def _order_days(invs: list, today: date) -> list[tuple[date, float]]:
+    year_ago = today - timedelta(days=365)
+    days = defaultdict(float)
+    for i in invs:
+        if i.date and year_ago <= i.date <= today:
+            days[i.date] += i.total
+    return sorted(days.items())
+
+
+def _rhythm(days: list[tuple[date, float]]) -> dict:
+    """Usual bill, which orders are small top-ups, and the usual gap (own history)."""
+    usual_bill = median(a for _d, a in days) if days else 0
+    small = {d for d, a in days if len(days) >= 3 and a < usual_bill * SMALL_ORDER}
+    counted = [(d, a) for d, a in days if d not in small]
+    gaps = [(b[0] - a[0]).days for a, b in zip(counted, counted[1:])]
+    out = {"usual_bill": usual_bill, "small": small, "counted": counted, "gap": None, "within": None}
+    if len(gaps) >= 2:
+        out["gap"] = max(1, _weighted_median(gaps))
+        p90 = _pct(sorted(gaps), 0.9)
+        if p90 >= out["gap"] * 1.6 and p90 - out["gap"] >= 7:
+            out["within"] = p90
+    return out
+
+
+def _plural(n: int, word: str) -> str:
+    return f"{n} {word}{'' if n == 1 else 's'}"
+
+
 def follow_ups(book, invs: list, today: date) -> dict:
-    """Customers to follow up (not ordering / buying less / paying late),
-    customers buying more than usual, with plain reasons and Rs at stake."""
+    """Customers to watch: not ordering (against their own rhythm) and overdue
+    (past the credit period), with a plain reason and Rs at stake.
+    `growing` (buying more than usual) is kept for later use."""
     by_customer = defaultdict(list)
     for i in invs:
         if i.customer_id:
             by_customer[i.customer_id].append(i)
 
-    six_months_ago = today - timedelta(days=183)
+    # Pass 1: each customer's own rhythm; usual gap of similar customers.
+    rhythms, peer_gaps = {}, defaultdict(list)
+    for cid, mine in by_customer.items():
+        c = book.customers.get(cid)
+        r = _rhythm(_order_days(mine, today))
+        rhythms[cid] = r
+        if r["gap"]:
+            peer_gaps[(c.group if c else None) or "Other"].append(r["gap"])
+    peers = {g: round(median(v)) for g, v in peer_gaps.items() if len(v) >= MIN_PEERS}
+
     rows, growing = [], []
     for cid, mine in by_customer.items():
         c = book.customers.get(cid)
         group = c.group if c else None
-        p = profile(mine, group, today)
+        r = rhythms[cid]
         base = {"customer_id": cid, "name": c.name if c else "—", "type": group or "Other",
                 "mr": book.mr_names.get(c.mr_id) if c and c.mr_id else None}
-        reasons = []
-        if p["quiet"]:
-            habit = (f"usually every {p['gap_low']}–{p['gap_high']} days" if p["gap_low"] != p["gap_high"]
-                     else f"usually every {p['gap']} days") if p["gap"] else "only 2 orders so far"
-            reasons.append({"kind": "quiet", "text": f"No order for {p['days_since']} days · {habit}",
-                            "amount": _hundreds(p["usual_month"] or 0), "unit": "usual / month"})
-        if p["less"]:
-            reasons.append({"kind": "less", "text": f"₹{_hundreds(p['recent_month']):,.0f} a month lately · usually ₹{_hundreds(p['usual_month']):,.0f}",
-                            "amount": _hundreds(p["usual_month"] - p["recent_month"]), "unit": "less / month"})
-        owed = sum(i.pending for i in mine if i.pending > OPEN)
+        reasons, score = [], 0.0
+
+        counted = r["counted"]
+        usual_month = 0.0
+        if len(counted) >= 2:
+            first, last = counted[0][0], counted[-1][0]
+            gap, basis = r["gap"], "own"
+            if gap is None:
+                gap = peers.get(group or "Other")
+                basis = "peers" if gap else "own"
+                gap = gap or max((last - first).days, 21)
+            span = max(30, (last - first).days + gap)
+            usual_month = sum(a for _d, a in counted) / span * 30
+            within = r["within"]
+            base_gap = within or gap
+            # Stocking up: the last order (and any just before it) vs the usual order.
+            cluster = sum(a for d, a in counted if (last - d).days <= gap / 3)
+            stock = min(MAX_STOCK_UP, max(1.0, cluster / r["usual_bill"])) if r["usual_bill"] else 1.0
+            expected_gap = round(base_gap * stock)
+            expected = last + timedelta(days=expected_gap)
+            days_since = (today - last).days
+            late_at = max(round(expected_gap * 1.5), expected_gap + 5, 10)
+            grace = 0 if within else max(1, round(gap * 0.2))
+            lost = days_since > max(3 * expected_gap, 90)
+            if days_since > expected_gap + grace and not lost and usual_month >= MIN_MONTH:
+                stage = "late" if days_since >= late_at else "due"
+                over = days_since - expected_gap
+                habit = f"Usually within {within} days" if within else f"Usually every ~{gap} days"
+                tail = _plural(over, "day") + " late" if stage == "late" else ("due today" if over == 0 else f"due {_plural(over, 'day')} ago")
+                shown = [{"date": d.isoformat(), "amount": round(a, 2), "small": d in r["small"]}
+                         for d, a in _order_days(mine, today) if (today - d).days <= STRIP_DAYS]
+                reasons.append({
+                    "kind": "quiet", "stage": stage, "text": f"No order for {days_since} days",
+                    "sub": f"{habit}{' (like similar customers)' if basis == 'peers' else ''} · {tail}",
+                    "amount": _hundreds(usual_month), "unit": "usual / month",
+                    "days_since": days_since, "gap": gap, "within": within, "basis": basis,
+                    "last_order": last.isoformat(), "expected": expected.isoformat(), "days_late": over,
+                    "orders": len(counted), "usual_bill": _hundreds(r["usual_bill"]), "history": shown,
+                })
+                score = max(score, usual_month * ((1 + min(over / max(expected_gap, 1), 2)) if stage == "late" else 0.5))
+
         late = [i for i in mine if i.pending > OPEN and is_overdue(i.date, group, today)]
         overdue = sum(i.pending for i in late)
-        bounced = sum(1 for i in mine for d, _a, _m, rev in i.payments if rev and d and d >= six_months_ago)
         if overdue > OPEN:
-            # The oldest overdue bill: its age (as in "Money owed") and how far past the credit.
-            worst = max(late, key=lambda i: days_past_credit(i.date, group, today))
-            past = days_past_credit(worst.date, group, today)
-            due = f"due today ({credit_days(group)} days' credit)" if past == 0 else f"{past} {'day' if past == 1 else 'days'} past {credit_days(group)} days' credit"
-            reasons.append({"kind": "late", "text": f"Bill {(today - worst.date).days} days old · {due}",
-                            "amount": round(overdue, 2), "unit": "overdue"})
-        elif bounced >= 2 and owed > OPEN:
-            reasons.append({"kind": "late", "text": f"{bounced} payments bounced or reversed in 6 months",
-                            "amount": round(owed, 2), "unit": "owed"})
+            oldest = min(late, key=lambda i: i.date)
+            past = days_past_credit(oldest.date, group, today)
+            credit = credit_days(group)
+            reasons.append({
+                "kind": "overdue", "text": "Due today" if past == 0 else f"{_plural(past, 'day')} past credit",
+                "sub": f"Oldest bill {(today - oldest.date).days} days · {_plural(len(late), 'bill')} unpaid",
+                "amount": round(overdue, 2), "unit": "overdue",
+                "credit_days": credit, "days_past": past, "bill_age": (today - oldest.date).days, "bills": len(late),
+            })
+            score = max(score, overdue * (1 + min(past / credit, 2)))
+
         if reasons:
-            # Two plain numbers for the list's columns: overdue now and usual monthly buying.
-            rows.append({**base, "reasons": reasons, "stake": max(r["amount"] for r in reasons),
-                         "overdue": round(overdue, 2), "usual_month": _hundreds(p["usual_month"] or 0)})
+            rows.append({**base, "reasons": reasons, "score": round(score, 2),
+                         "overdue": round(overdue, 2), "usual_month": _hundreds(usual_month)})
+
+        p = profile(mine, group, today)
         if p["more"]:
             growing.append({**base, "change": _hundreds(p["recent_month"] - p["usual_month"]),
                             "recent_month": _hundreds(p["recent_month"]), "usual_month": _hundreds(p["usual_month"])})
 
-    # Buying problems (not ordering / buying less) first, then paying late only;
-    # each group biggest money first. Overdue bills also sit on the dashboard.
-    rows.sort(key=lambda r: (all(x["kind"] == "late" for x in r["reasons"]), -r["stake"]))
-    growing.sort(key=lambda r: -r["change"])
-    counts = {kind: sum(1 for r in rows if any(x["kind"] == kind for x in r["reasons"])) for kind in ("quiet", "less", "late")}
-    return {"rows": rows, "counts": counts, "growing": growing}
+    # Most money x most late first.
+    rows.sort(key=lambda x: -x["score"])
+    growing.sort(key=lambda x: -x["change"])
+    quiet = [x for x in rows if any(y["kind"] == "quiet" for y in x["reasons"])]
+    counts = {"quiet": len(quiet), "overdue": sum(1 for x in rows if x["overdue"] > OPEN)}
+    totals = {"quiet_month": _hundreds(sum(x["usual_month"] for x in quiet)),
+              "overdue": round(sum(x["overdue"] for x in rows), 2)}
+    return {"rows": rows, "counts": counts, "totals": totals, "growing": growing}

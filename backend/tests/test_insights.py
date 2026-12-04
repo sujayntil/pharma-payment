@@ -219,70 +219,89 @@ class InsightsTests(unittest.TestCase):
             self.inv(cust, d, amount, [(amount, d + timedelta(days=5), "UPI")])     # paid: only buying habit counts
 
     def test_regular_customer_not_flagged_before_their_usual_gap(self):
-        # Orders every 20 days; last order 25 days ago (e.g. late October): not late yet.
-        self.every(self.doc, 25, 20, 6, 5000)
+        # Orders every 20 days; last order 21 days ago: within the grace, not listed.
+        self.every(self.doc, 21, 20, 6, 5000)
         rows, _s = self.health()
         self.assertNotIn("Dr. Mehta", rows)
 
-    def test_not_ordering_past_their_usual_gap(self):
-        self.every(self.doc, 45, 20, 6, 5000)             # usually every 20 days, quiet for 45
+    def test_due_then_late_against_their_usual_gap(self):
+        self.every(self.doc, 26, 20, 6, 5000)             # 6 days past the usual 20: due
+        why = self.health()[0]["Dr. Mehta"]["reasons"][0]
+        self.assertEqual((why["kind"], why["stage"], why["gap"]), ("quiet", "due", 20))
+        self.assertEqual(why["sub"], "Usually every ~20 days · due 6 days ago")
+        self.db.query(models.Invoice).delete(); self.db.commit()
+        self.every(self.doc, 45, 20, 6, 5000)             # quiet for 45: late
         rows, s = self.health()
         why = rows["Dr. Mehta"]["reasons"][0]
-        self.assertEqual(why["kind"], "quiet")
-        self.assertIn("No order for 45 days · usually every 20 days", why["text"])
+        self.assertEqual((why["stage"], why["text"]), ("late", "No order for 45 days"))
+        self.assertEqual(why["sub"], "Usually every ~20 days · 25 days late")
         self.assertEqual(s["follow_up"]["counts"]["quiet"], 1)
+        self.assertEqual(len(why["history"]), 6)
 
-    def test_two_orders_only_flag_after_60_days(self):
-        self.every(self.chem, 50, 30, 2, 3000)
-        self.assertNotIn("City Chemist", self.health()[0])
-        self.db.query(models.Invoice).delete(); self.db.commit()
-        self.every(self.chem, 70, 30, 2, 3000)
-        self.assertEqual(self.health()[0]["City Chemist"]["reasons"][0]["kind"], "quiet")
+    def test_lost_customers_are_not_listed(self):
+        self.every(self.doc, 100, 20, 6, 5000)
+        self.assertNotIn("Dr. Mehta", self.health()[0])
 
-    def test_buying_less_and_more_against_own_usual_month(self):
-        def paid(cust, days_ago, amount):
-            d = TODAY - timedelta(days=days_ago)
-            self.inv(cust, d, amount, [(amount, d, "UPI")])
-        # Doctor: 15,000 every ~10 days before, 2,000 every ~10 days lately -> buying less.
-        for k in range(6, 18):
-            paid(self.doc, k * 10 + 1, 5000)
-        for k in range(6):
-            paid(self.doc, k * 10 + 1, 700)
-        # Distributor: 2,000 a month before, 12,000 a month lately -> buying more.
-        for k in range(6, 18):
-            paid(self.dist, k * 10 + 2, 700)
-        for k in range(6):
-            paid(self.dist, k * 10 + 2, 4000)
-        # Tiny customer: under 2,000 a month, never flagged.
-        for k in range(18):
-            paid(self.hosp, k * 10 + 3, 100 if k < 6 else 500)
-        rows, s = self.health()
-        less = rows["Dr. Mehta"]["reasons"][0]
-        self.assertEqual(less["kind"], "less")
-        self.assertGreater(less["amount"], 12000)            # about 15,000 -> 2,100 a month
-        self.assertEqual([g["name"] for g in s["growing"]], ["Big Distributor"])
-        self.assertNotIn(self.hosp.name, rows)
+    def test_small_top_up_does_not_reset_the_clock(self):
+        self.every(self.doc, 45, 20, 6, 5000)
+        d = TODAY - timedelta(days=3)
+        self.inv(self.doc, d, 400, [(400, d, "UPI")])     # tiny top-up 3 days ago
+        why = self.health()[0]["Dr. Mehta"]["reasons"][0]
+        self.assertEqual((why["days_since"], why["stage"]), (45, "late"))
+        self.assertTrue(any(o["small"] for o in why["history"]))
 
-    def test_paying_late_uses_credit_days_and_bounces(self):
+    def test_big_order_soon_after_means_stocked_up(self):
+        self.every(self.doc, 32, 20, 6, 5000)             # would be late at 32 days
+        d = TODAY - timedelta(days=30)
+        self.inv(self.doc, d, 5000, [(5000, d, "UPI")])   # another full order 2 days later: stocked up (2x)
+        rows = self.health()[0]
+        self.assertNotIn("Dr. Mehta", rows)               # next order expected ~40 days after
+
+    def test_irregular_customer_judged_by_longest_normal_gap(self):
+        gaps = [5, 23, 6, 22, 5, 21, 6, 24]
+        d = TODAY - timedelta(days=40)
+        for g in [0] + gaps:
+            d = d - timedelta(days=g)
+            self.inv(self.doc, d, 5000, [(5000, d, "UPI")])
+        why = self.health()[0]["Dr. Mehta"]["reasons"][0]
+        self.assertIsNotNone(why["within"])
+        self.assertTrue(why["sub"].startswith(f"Usually within {why['within']} days"))
+
+    def test_two_orders_use_similar_customers(self):
+        for k, c in enumerate(self.similar_chemists()):
+            self.every(c, 5, 10, 5, 3000)
+        self.every(self.chem, 25, 10, 2, 3000)            # only 2 orders, quiet 25 days; chemists order every 10
+        why = self.health()[0]["City Chemist"]["reasons"][0]
+        self.assertEqual((why["basis"], why["gap"], why["stage"]), ("peers", 10, "late"))
+        self.assertIn("like similar customers", why["sub"])
+
+    def similar_chemists(self):
+        out = []
+        for k in range(5):
+            c = models.Customer(name=f"Chemist {k}", type="Chemist")
+            self.db.add(c); self.db.commit(); out.append(c)
+        return out
+
+    def test_tiny_customers_not_flagged_for_ordering(self):
+        self.every(self.hosp, 45, 20, 6, 300)
+        self.assertNotIn(self.hosp.name, self.health()[0])
+
+    def test_overdue_uses_credit_days(self):
         self.inv(self.chem, TODAY - timedelta(days=45), 400)     # chemist 45 d: overdue
+        self.inv(self.chem, TODAY - timedelta(days=41), 100)
         self.inv(self.dist, TODAY - timedelta(days=50), 900)     # distributor 50 d: within 60
-        bounced = self.inv(self.doc, TODAY - timedelta(days=5), 300, [(300, TODAY, "Cheque")])
-        first = self.db.query(models.Payment).filter_by(invoice_id=bounced.id).first()
-        for _ in range(2):
-            self.db.add(models.Payment(invoice_id=bounced.id, amount=-300, mode="Cheque", payment_date=pay_at(TODAY), reversal_of_id=first.id))
-        bounced.pending_amount = 300
-        self.db.commit()
         rows, s = self.health()
-        self.assertEqual((rows["City Chemist"]["reasons"][0]["amount"], rows["City Chemist"]["reasons"][0]["unit"]), (400, "overdue"))
+        why = rows["City Chemist"]["reasons"][0]
+        self.assertEqual((why["kind"], why["amount"], why["text"]), ("overdue", 500, "5 days past credit"))
+        self.assertEqual(why["sub"], "Oldest bill 45 days · 2 bills unpaid")
         self.assertNotIn("Big Distributor", rows)
-        self.assertIn("2 payments bounced", rows["Dr. Mehta"]["reasons"][0]["text"])
-        self.assertEqual([r["name"] for r in s["follow_up"]["rows"]], ["City Chemist", "Dr. Mehta"])   # biggest stake first
+        self.assertEqual((s["follow_up"]["counts"]["overdue"], s["follow_up"]["totals"]["overdue"]), (1, 500))
 
-    def test_buying_problems_listed_before_paying_late(self):
-        self.inv(self.chem, TODAY - timedelta(days=200), 90000)          # big overdue bill
+    def test_most_money_and_most_late_first(self):
+        self.inv(self.chem, TODAY - timedelta(days=200), 90000)          # big, very overdue bill
         self.every(self.doc, 45, 20, 6, 5000)                            # small doctor gone quiet
         names = [r["name"] for r in self.S()["follow_up"]["rows"]]
-        self.assertEqual(names, ["Dr. Mehta", "City Chemist"])
+        self.assertEqual(names, ["City Chemist", "Dr. Mehta"])
 
     def test_new_customers_and_full_top_list(self):
         self.inv(self.doc, TODAY - timedelta(days=200), 100)

@@ -1,8 +1,7 @@
 import SectionNav from '../../components/common/SectionNav';
 import { useEffect, useState } from 'react';
-import { ActionIcon, Alert, Badge, Button, Group, Menu, Paper, SegmentedControl, Select, Skeleton, Stack, Text, UnstyledButton } from '@mantine/core';
-import { IconBook2, IconChartPie, IconChevronRight, IconDots, IconMapPin, IconX } from '@tabler/icons-react';
-import ContactActions from '../../components/customers/ContactActions';
+import { Alert, Badge, Button, Group, Paper, SegmentedControl, Select, Skeleton, Stack, Text } from '@mantine/core';
+import { IconChevronRight, IconMapPin, IconX } from '@tabler/icons-react';
 import { insightsApi } from '../../api/insightsApi';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { useAppRefresh } from '../../hooks/useAppRefresh';
@@ -12,10 +11,11 @@ import { Donut, Spark, TrendChart } from '../../components/insights/charts';
 import { lakh, MODE_COLORS, TYPE_COLORS } from '../../components/insights/insightsFormat';
 import InsightsPanel from '../../components/insights/InsightsPanel';
 import ShowMore from '../../components/insights/ShowMore';
+import CustomersToWatch from '../../components/insights/CustomersToWatch';
 import css from './AdminInsights.module.css';
 import { FilterChecks } from '../../components/filters/FilterBar';
 import { TYPE_GROUPS, listLabel } from '../../utils/customerTypes';
-import { formatDateLocal, shortDate } from '../../utils/formatters';
+import { formatDateLocal } from '../../utils/formatters';
 import { useRememberedState } from '../../hooks/useRememberedState';
 import { offerUndo } from '../../utils/undo';
 import TitleBar from '../../components/common/TitleBar';
@@ -25,7 +25,6 @@ const TYPES = TYPE_GROUPS;
 const NOT_SET = '__none__';
 
 const initials = (name = '') => name.replace(/^Dr\.?\s+/i, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
-const FOLLOW_LABEL = { quiet: 'Not ordering', less: 'Buying less', late: 'Paying late', more: 'Growing', new: 'New' };
 const DUE_LABELS = { not_due: 'Not due yet', '1-30': '1–30 days overdue', '31-60': '31–60 days overdue', '60+': 'Over 60 days overdue' };
 // Days past the due date for each overdue box (0 = due today).
 const DUE_BANDS = { '1-30': [0, 29], '31-60': [30, 59], '60+': [60, null] };
@@ -56,7 +55,6 @@ export default function AdminInsights({ onOpenCustomer }) {
   const [result, setResult] = useState({ key: null, data: null, error: '' });
   const [panel, setPanel] = useState([]); // drill stack
   const [donutView, setDonutView] = useState('sales'); // the type donut: sales share or owed share
-  const [followKind, setFollowKind] = useState('all'); // Customers to follow up: which reason
   const [refreshKey, setRefreshKey] = useState(0);
 
   // Worked out each render, so a page left open moves on with the date.
@@ -178,12 +176,6 @@ export default function AdminInsights({ onOpenCustomer }) {
   const areaRows = (data?.area.rows || []).filter((a) => a.area !== NOT_SET);
   // The running period's bar is only part-way through: say so on the axis.
   const trendPoints = (data?.trend.points || []).map((p, idx, all) => (idx === all.length - 1 ? { ...p, label: `${p.label} (so far)` } : p));
-  const asRow = (c, reason) => ({ ...c, overdue: c.overdue || 0, usual_month: c.usual_month ?? null, reasons: [reason] });
-  const watchRows = followKind === 'more'
-    ? (data?.growing || []).map((c) => asRow(c, { kind: 'more', text: `+${lakh(c.change)} a month lately · usually ${lakh(c.usual_month)}` }))
-    : followKind === 'new'
-      ? (data?.new_customers || []).map((c) => asRow(c, { kind: 'new', text: `First order ${shortDate(c.first_order)} · ${lakh(c.sales)} so far` }))
-      : (data?.follow_up.rows || []).filter((r) => followKind === 'all' || r.reasons.some((x) => x.kind === followKind));
   const areaOptions = data?.area.areas?.length ? [...data.area.areas.map((a) => ({ value: a, label: a })), { value: NOT_SET, label: 'Not set' }] : [];
 
   return (
@@ -341,61 +333,10 @@ export default function AdminInsights({ onOpenCustomer }) {
           </Paper>
 
           <Paper className={`${css.card} ${css.s12}`} id="ins-follow" data-section>
-            <div className={css.ch}><div><div className={css.ct}>Customers to watch</div><div className={css.cs}><b style={{ color: 'var(--app-ink)' }}>{k?.active_customers.value}</b> active customers{k?.active_customers.previous != null && <> ({k.active_customers.value - k.active_customers.previous >= 0 ? '↑' : '↓'} {Math.abs(k.active_customers.value - k.active_customers.previous)} vs {prevShort})</>} · each compared with their own usual buying</div></div></div>
+            <div className={css.ch}><div><div className={css.ct}>Customers to watch</div><div className={css.cs}><b style={{ color: 'var(--app-ink)' }}>{k?.active_customers.value}</b> active customers{k?.active_customers.previous != null && <> ({k.active_customers.value - k.active_customers.previous >= 0 ? '↑' : '↓'} {Math.abs(k.active_customers.value - k.active_customers.previous)} vs {prevShort})</>} · each against their own usual ordering</div></div></div>
             <div className={css.cb}>
-              <div className={css.fchips}>
-                {[['all', 'Needs follow up', data.follow_up.rows.length], ['quiet', 'Not ordering', data.follow_up.counts.quiet], ['less', 'Buying less', data.follow_up.counts.less], ['late', 'Paying late', data.follow_up.counts.late], ['more', 'Growing', data.growing.length], ['new', 'New', data.new_customers.length]].map(([kind, text, count]) => (
-                  <UnstyledButton key={kind} className={css.fchip} data-on={followKind === kind || undefined} onClick={() => setFollowKind(kind)}>{kind !== 'all' && <i className={css.fuDot} data-kind={kind} />}{text} <b>{count}</b></UnstyledButton>
-                ))}
-              </div>
-              {!isMobile && watchRows.length > 0 && (
-                <div className={`${css.fuRow} ${css.fuHead}`}><span>Customer</span><span>Why</span><span className={css.fuNum}>Overdue</span><span className={css.fuNum}>Usual / month</span><span /></div>
-              )}
-              <ShowMore key={`${listKey}-${followKind}`} items={watchRows} initial={8} render={(c) => {
-                const shown = ['all', 'more', 'new'].includes(followKind) ? c.reasons : c.reasons.filter((x) => x.kind === followKind);
-                const openIt = () => open({ kind: 'customer', id: c.customer_id, name: c.name });
-                const why = shown.map((x) => {
-                  const [main, ...rest] = x.text.split(' · ');
-                  return <div key={x.kind} className={css.fuWhy}><i className={css.fuDot} data-kind={x.kind} title={FOLLOW_LABEL[x.kind]} /><span><b>{main}</b>{rest.length > 0 && <span className={css.sub}> · {rest.join(' · ')}</span>}</span></div>;
-                });
-                const actions = (
-                  <Group gap={2} wrap="nowrap" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
-                    <ContactActions size="sm" name={c.name} phone={c.phone} alternatePhone={c.alternate_phone} whatsappOn={c.whatsapp_on} />
-                    <Menu position="bottom-end" shadow="md" withinPortal>
-                      <Menu.Target><ActionIcon variant="subtle" color="gray" aria-label={`More actions for ${c.name}`}><IconDots size={16} /></ActionIcon></Menu.Target>
-                      <Menu.Dropdown>
-                        <Menu.Item leftSection={<IconChartPie size={15} />} onClick={openIt}>Customer insights</Menu.Item>
-                        {onOpenCustomer && <Menu.Item leftSection={<IconBook2 size={15} />} onClick={() => onOpenCustomer({ id: c.customer_id, name: c.name })}>Open ledger</Menu.Item>}
-                      </Menu.Dropdown>
-                    </Menu>
-                  </Group>
-                );
-                const who = [c.type, c.mr].filter(Boolean).join(' · ');
-                if (isMobile) {
-                  return (
-                    <div key={c.customer_id} role="button" tabIndex={0} className={css.fuCard} onClick={openIt} onKeyDown={(e) => { if (e.key === 'Enter') openIt(); }}>
-                      <Group justify="space-between" wrap="nowrap" gap={8} align="flex-start">
-                        <div style={{ minWidth: 0 }}><div className={css.nm}>{c.name}</div><div className={css.sub}>{who}</div></div>
-                        <span className={css.stake}>{c.overdue > 0 ? <><b style={{ color: 'var(--app-tag-red)' }}>{lakh(c.overdue)}</b><small>overdue</small></> : <><b>{c.usual_month ? lakh(c.usual_month) : '—'}</b><small>usual / month</small></>}</span>
-                      </Group>
-                      <Group justify="space-between" wrap="nowrap" gap={6} align="flex-end" mt={4}>
-                        <div style={{ minWidth: 0 }}>{why}</div>
-                        {actions}
-                      </Group>
-                    </div>
-                  );
-                }
-                return (
-                  <div key={c.customer_id} role="button" tabIndex={0} className={css.fuRow} onClick={openIt} onKeyDown={(e) => { if (e.key === 'Enter') openIt(); }}>
-                    <span style={{ minWidth: 0 }}><div className={css.nm}>{c.name}</div><div className={css.sub}>{who}</div></span>
-                    <span style={{ minWidth: 0 }}>{why}</span>
-                    <span className={css.fuNum}>{c.overdue > 0 ? <b style={{ color: 'var(--app-tag-red)' }}>{lakh(c.overdue)}</b> : <span className={css.sub}>—</span>}</span>
-                    <span className={css.fuNum}>{c.usual_month ? lakh(c.usual_month) : <span className={css.sub}>—</span>}</span>
-                    {actions}
-                  </div>
-                );
-              }} />
-              {!watchRows.length && empty(followKind === 'new' ? 'No new customers in this period.' : followKind === 'more' ? 'No one is buying much more than usual right now.' : 'Nobody needs a follow-up right now 🎉')}
+              <CustomersToWatch data={data} listKey={listKey} empty={empty} onOpenCustomer={onOpenCustomer}
+                onCustomer={(c) => open({ kind: 'customer', id: c.customer_id, name: c.name })} />
             </div>
           </Paper>
 

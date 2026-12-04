@@ -7,6 +7,16 @@ Every version of the Portal, newest first. The version number shows in the app's
 
 Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
 
+## v2.13.0 — 2026-12-04
+
+Backend redeploy needed
+
+- Insights › Customers to watch is rebuilt around two lists: **Not ordering** and **Overdue**, with totals on top.
+- Not ordering compares each customer with their own rhythm: the usual gap (median, recent gaps count more), due (blue) then late (amber). Small top-ups don't count as ordering again; a big order soon after means they stocked up, so the next order is expected later. Irregular buyers read "usually within N days". With only 2 orders, similar customers' gap is used. Lost and very small customers aren't listed.
+- Each row: a bold reason with one line of detail, an order rhythm strip (last 6 orders and today) or a credit bar for overdue, and the money at stake. Sorted by money × how late.
+- Tap the rhythm strip to see every order of the last 6 months in a wide box (a sheet on phones).
+- Buying less, Growing and New are no longer shown here for now. The MR screens and the customer panel keep their current rules.
+
 ## v2.12.1 — 2026-12-02
 
 Backend redeploy needed

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActionIcon, Button, Group, Loader, Paper, Stack, Table, Text, Title, Tooltip } from '@mantine/core';
+import { ActionIcon, Button, Group, Paper, Stack, Table, Text, Title, Tooltip } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import { IconArrowsSort, IconCash, IconCircleCheck, IconHistory } from '@tabler/icons-react';
 import { useAppDispatch, useAppSelector } from '../../hooks/useAppStore';
@@ -19,6 +19,8 @@ import { money, shortDate } from '../../utils/formatters';
 import { useAppRefresh } from '../../hooks/useAppRefresh';
 import { useFirstInvoiceDate } from '../../hooks/useFirstInvoiceDate';
 import TableScroll from '../../components/common/TableScroll';
+import { nice } from '../../utils/displayName';
+import LoadingRows from '../../components/common/LoadingRows';
 
 const SORTS = [{ value: 'newest', label: 'Newest invoice first' }, { value: 'oldest', label: 'Oldest invoice first' }, { value: 'amount', label: 'Highest pending first' }];
 const STATUSES = [{ value: 'UNPAID', label: 'Pending' }, { value: 'PARTIAL', label: 'Partially paid' }, { value: 'PAID', label: 'Paid' }, { value: 'REVERSED', label: 'Reversed' }];
@@ -87,10 +89,10 @@ function ToCollect() {
       <FilterSelect placeholder="Sort" icon={<IconArrowsSort size={16} />} data={SORTS} value={sort} clearable={false} allowDeselect={false} onChange={(next) => { setSort(next || 'newest'); setPage(1); }} />
     </FilterBar>
     <Paper {...listPaperProps(isMobile)}>
-      {loading ? <Group justify="center" p="xl"><Loader /></Group> : !outstanding.length ? <Text c="dimmed" ta="center" py="xl">{filtered ? 'No invoices match these filters.' : outstandingCount ? 'No invoices on this page.' : 'No invoices assigned to you yet.'}</Text> : isMobile ? <CardList>{outstanding.map((item) => (
+      {loading ? <LoadingRows /> : !outstanding.length ? <Text c="dimmed" ta="center" py="xl">{filtered ? 'No invoices match these filters.' : outstandingCount ? 'No invoices on this page.' : 'No invoices assigned to you yet.'}</Text> : isMobile ? <CardList>{outstanding.map((item) => (
         <RowCard
           key={item.invoice_id}
-          title={item.customer || 'Unnamed customer'}
+          title={nice(item.customer) || 'Unnamed customer'}
           subtitle={`${item.invoice_number} · ${shortDate(item.invoice_date)}`}
           amount={money(item.pending_amount)}
           amountLabel="pending"
@@ -100,7 +102,7 @@ function ToCollect() {
           actions={<>{historyIcon(item)}{canRecord(item) && <Button size="sm" leftSection={<IconCash size={15} />} onClick={() => setActive(item)}>Collect</Button>}</>}
         />
       ))}</CardList> : <TableScroll minWidth={900}><Table striped highlightOnHover verticalSpacing="sm"><Table.Thead><Table.Tr><Table.Th>Customer</Table.Th><Table.Th>Invoice</Table.Th><Table.Th>Date</Table.Th><Table.Th ta="right">Pending</Table.Th><Table.Th>Status</Table.Th><Table.Th>Recorded by</Table.Th><Table.Th /></Table.Tr></Table.Thead><Table.Tbody>{outstanding.map((item) => <Table.Tr key={item.invoice_id}>
-        <Table.Td fw={600}>{item.customer || 'Unnamed customer'}</Table.Td><Table.Td className="inv-no">{item.invoice_number}</Table.Td><Table.Td style={{ whiteSpace: 'nowrap' }}>{shortDate(item.invoice_date)}</Table.Td><Table.Td ta="right" fw={700} c={Number(item.pending_amount) > 0 ? 'red' : 'green'}>{money(item.pending_amount)}</Table.Td>
+        <Table.Td fw={600}>{nice(item.customer) || 'Unnamed customer'}</Table.Td><Table.Td className="inv-no">{item.invoice_number}</Table.Td><Table.Td style={{ whiteSpace: 'nowrap' }}>{shortDate(item.invoice_date)}</Table.Td><Table.Td ta="right" fw={700} c={Number(item.pending_amount) > 0 ? 'red' : 'green'}>{money(item.pending_amount)}</Table.Td>
         <Table.Td><StatusCell row={item} /></Table.Td>
         <Table.Td maw={200}><RecordedBy row={item} /></Table.Td>
         <Table.Td><Group gap={6} wrap="nowrap" justify="flex-end">{canRecord(item) && <Button size="xs" onClick={() => setActive(item)}>Collect</Button>}{historyIcon(item)}</Group></Table.Td>

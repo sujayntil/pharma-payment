@@ -1,5 +1,6 @@
 import { UnstyledButton } from '@mantine/core';
 import { IconCheck } from '@tabler/icons-react';
+import { haptic } from '../../utils/haptic';
 
 /** Round ✓ on the card's edge: filled green when ticked, an empty ring otherwise. */
 export default function SelectMark({ selected, onToggle, label }) {
@@ -8,7 +9,7 @@ export default function SelectMark({ selected, onToggle, label }) {
       role="checkbox"
       aria-checked={selected}
       aria-label={`Select ${label}`}
-      onClick={(event) => { event.stopPropagation(); onToggle(); }}
+      onClick={(event) => { event.stopPropagation(); haptic(10); onToggle(); }}
       style={{
         width: 26, height: 26, borderRadius: '50%', display: 'grid', placeItems: 'center',
         background: selected ? 'var(--app-select-line)' : 'var(--mantine-color-body)',

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Alert, Button, Group, Loader, Menu, SegmentedControl, Stack, Table, Text } from '@mantine/core';
+import { Alert, Button, Group, Menu, SegmentedControl, Stack, Table, Text } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import { IconArrowRight, IconCalendarEvent, IconEdit, IconFileInvoice } from '@tabler/icons-react';
 import { adminApi } from '../../api/adminApi';
@@ -13,6 +13,8 @@ import { lakh, MODE_COLORS } from './insightsFormat';
 import css from '../../pages/admin/AdminInsights.module.css';
 import ExportMenu from '../common/ExportMenu';
 import MoreButton from '../common/MoreButton';
+import { nice } from '../../utils/displayName';
+import LoadingRows from '../common/LoadingRows';
 
 const PAGE = 50;
 
@@ -117,7 +119,7 @@ export default function ModePayments({ item, filters, periodLabel, isMobile, onC
   const customerLink = (r) => (
     <Text size="sm" fw={600} c="green.8" truncate style={{ cursor: 'pointer' }}
       onClick={(e) => { e.stopPropagation(); if (r.customer_id) onCustomer({ id: r.customer_id, name: r.customer_name }); }}>
-      {r.customer_name || '—'}
+      {nice(r.customer_name) || '—'}
     </Text>
   );
   // Reversed payments and their reversals: listed, greyed, not counted in the total.
@@ -176,7 +178,7 @@ export default function ModePayments({ item, filters, periodLabel, isMobile, onC
       </StickyFilters>
       {error && <Alert color="red">{error}</Alert>}
       {exportError && <Alert color="red" withCloseButton onClose={() => setExportError('')}>{exportError}</Alert>}
-      {!data ? <Group justify="center" p="lg"><Loader size="sm" /></Group> : (
+      {!data ? <LoadingRows /> : (
         <>
           <div style={{ opacity: loading ? 0.55 : 1, transition: 'opacity 150ms' }}>
             {!rows.length && <Text c="dimmed" size="sm" py="sm">{query ? `Nothing matches “${query}”.` : 'No collections here.'}</Text>}

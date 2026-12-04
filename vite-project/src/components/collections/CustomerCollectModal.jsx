@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, Button, Drawer, Group, Loader, Modal, NumberInput, Stack, Text } from '@mantine/core';
+import { Alert, Button, Drawer, Group, Modal, NumberInput, Stack, Text } from '@mantine/core';
 import { paymentsApi } from '../../api/paymentsApi';
 import { useAuth } from '../../hooks/useAppStore';
 import { useBackClose } from '../../hooks/useBackClose';
@@ -14,6 +14,8 @@ import { pickHeadline } from './celebrationText';
 import { referenceFor, rememberPaymentMode } from './paymentModes';
 import { showUndoBar } from './undoBar';
 import { announceMonthsCleared } from './monthCleared';
+import { nice } from '../../utils/displayName';
+import LoadingRows from '../common/LoadingRows';
 
 /**
  * The one Collect sheet: amount (pre-filled), payment mode, Save.
@@ -41,7 +43,7 @@ export default function CustomerCollectModal({ customer = null, invoice = null, 
   const key = invoice ? `i${invoice.invoiceId}` : customer ? `c${customer.id}-${(customer.invoiceIds || []).join(',')}` : 'none';
   const title = (
     <Text fw={700} style={{ overflowWrap: 'anywhere' }}>
-      {invoice ? `Collect · ${invoice.invoiceNumber}` : customer?.invoiceIds ? `Collect · ${customer.name}` : `Collect all · ${customer?.name || ''}`}
+      {invoice ? `Collect · ${invoice.invoiceNumber}` : customer?.invoiceIds ? `Collect · ${nice(customer.name)}` : `Collect all · ${customer?.name || ''}`}
     </Text>
   );
   const body = opened && <CollectForm key={key} customer={customer} invoice={invoice} onClose={onClose} onSaved={onSaved} onCelebrate={setCelebration} />;
@@ -161,7 +163,7 @@ function CollectForm({ customer, invoice, onClose, onSaved, onCelebrate }) {
   };
 
   if (loadError) return <Alert color="red" variant="light" mb="md">{loadError}</Alert>;
-  if (!invoices) return <Group justify="center" p="lg"><Loader size="sm" /></Group>;
+  if (!invoices) return <LoadingRows />;
   if (!invoices.length) return <Text c="dimmed" ta="center" py="lg">Nothing pending.</Text>;
 
   return (

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Button, Grid, Group, Loader, Paper, Stack, Table, Text } from '@mantine/core';
+import { Button, Grid, Group, Paper, Stack, Table, Text } from '@mantine/core';
 // Disabled: Add Invoice button. Re-enable if needed.
 // import { IconUpload } from '@tabler/icons-react';
 import { IconArrowRight, IconChartBar, IconReceipt } from '@tabler/icons-react';
@@ -20,6 +20,9 @@ import { useIsMobile } from '../../hooks/useIsMobile';
 import { money, shortDate } from '../../utils/formatters';
 import { useAppRefresh } from '../../hooks/useAppRefresh';
 import TableScroll from '../../components/common/TableScroll';
+import { useCountUp } from '../../hooks/useCountUp';
+import { nice } from '../../utils/displayName';
+import LoadingRows from '../../components/common/LoadingRows';
 
 // Secondary counts: quiet tiles (no border, soft background, smaller number)
 // so the Outstanding figure and its action stand out.
@@ -61,7 +64,7 @@ export default function MrDashboard({ onOpenPending, onOpenCustomer } /* Disable
           <Group justify="space-between" align="center" gap="sm" wrap="wrap">
             <div>
               <Text size="sm" c="green.1">Pending</Text>
-              <Text fw={800} fz={{ base: 28, sm: 32 }} lh={1.15} style={{ whiteSpace: 'nowrap' }}>{money(totalOutstanding)}</Text>
+              <Text fw={800} fz={{ base: 28, sm: 32 }} lh={1.15} style={{ whiteSpace: 'nowrap' }}><PendingAmount value={totalOutstanding} /></Text>
             </div>
             {onOpenPending && <Button variant="white" color="green.9" size="md" fullWidth={isMobile} style={{ '--button-color': '#047857' }} rightSection={<IconArrowRight size={16} />} onClick={onOpenPending}>See pending invoices</Button>}
           </Group>
@@ -80,11 +83,19 @@ export default function MrDashboard({ onOpenPending, onOpenCustomer } /* Disable
     </Stack>
     <Stack gap={12} id="mr-activity" data-section>
     <ZoneHeading icon={IconReceipt} tone="blue" title="Activity" />
-    <Paper p="md" className={partsCss.card}><Text fw={600} fz={14} c="var(--app-text-2)" mb="sm">Recent invoices</Text>{loading && !dashboard ? <Group justify="center" p="lg"><Loader /></Group> : !recent.length ? <Text c="dimmed" py="md">No invoices assigned to you yet.</Text> : isMobile ? <CardList>{recent.map((invoice, index) => (
+    <Paper p="md" className={partsCss.card}><Text fw={600} fz={14} c="var(--app-text-2)" mb="sm">Recent invoices</Text>{loading && !dashboard ? <LoadingRows /> : !recent.length ? <Text c="dimmed" py="md">No invoices assigned to you yet.</Text> : isMobile ? <CardList>{recent.map((invoice, index) => (
       <InvoiceCard key={invoice.invoice_id ?? `${invoice.invoice_number}-${index}`} invoice={invoice} onOpen={invoice.invoice_id ? () => setOpenId(invoice.invoice_id) : undefined} />
-    ))}</CardList> : <TableScroll minWidth={760}><Table highlightOnHover verticalSpacing="xs"><Table.Thead><Table.Tr><Table.Th {...th}>Invoice</Table.Th><Table.Th {...th}>Date</Table.Th><Table.Th {...th}>Customer</Table.Th><Table.Th {...th} ta="right">Amount</Table.Th><Table.Th {...th} ta="right">Pending</Table.Th><Table.Th {...th}>Status</Table.Th><Table.Th {...th}>Recorded by</Table.Th></Table.Tr></Table.Thead><Table.Tbody>{recent.map((invoice, index) => <Table.Tr key={invoice.invoice_id ?? `${invoice.invoice_number}-${index}`} onClick={invoice.invoice_id ? () => setOpenId(invoice.invoice_id) : undefined} style={invoice.invoice_id ? { cursor: 'pointer' } : undefined}><Table.Td fw={600}>{invoice.invoice_number}</Table.Td><Table.Td style={{ whiteSpace: 'nowrap' }}>{shortDate(invoice.invoice_date)}</Table.Td><Table.Td>{invoice.customer || '—'}</Table.Td><Table.Td ta="right">{money(invoice.total_amount)}</Table.Td><Table.Td ta="right" fw={600} c={Number(invoice.pending_amount) > 0 ? 'red' : 'green'}>{money(invoice.pending_amount)}</Table.Td><Table.Td><StatusCell row={invoice} /></Table.Td><Table.Td maw={200}><RecordedBy row={invoice} /></Table.Td></Table.Tr>)}</Table.Tbody></Table></TableScroll>}</Paper>
+    ))}</CardList> : <TableScroll minWidth={760}><Table highlightOnHover verticalSpacing="xs"><Table.Thead><Table.Tr><Table.Th {...th}>Invoice</Table.Th><Table.Th {...th}>Date</Table.Th><Table.Th {...th}>Customer</Table.Th><Table.Th {...th} ta="right">Amount</Table.Th><Table.Th {...th} ta="right">Pending</Table.Th><Table.Th {...th}>Status</Table.Th><Table.Th {...th}>Recorded by</Table.Th></Table.Tr></Table.Thead><Table.Tbody>{recent.map((invoice, index) => <Table.Tr key={invoice.invoice_id ?? `${invoice.invoice_number}-${index}`} onClick={invoice.invoice_id ? () => setOpenId(invoice.invoice_id) : undefined} style={invoice.invoice_id ? { cursor: 'pointer' } : undefined}><Table.Td fw={600}>{invoice.invoice_number}</Table.Td><Table.Td style={{ whiteSpace: 'nowrap' }}>{shortDate(invoice.invoice_date)}</Table.Td><Table.Td>{nice(invoice.customer) || '—'}</Table.Td><Table.Td ta="right">{money(invoice.total_amount)}</Table.Td><Table.Td ta="right" fw={600} c={Number(invoice.pending_amount) > 0 ? 'red' : 'green'}>{money(invoice.pending_amount)}</Table.Td><Table.Td><StatusCell row={invoice} /></Table.Td><Table.Td maw={200}><RecordedBy row={invoice} /></Table.Td></Table.Tr>)}</Table.Tbody></Table></TableScroll>}</Paper>
     </Stack>
     <InvoiceHistory invoiceId={openId} onClose={() => setOpenId(null)} onRecord={(invoice) => setRecording(invoice)} refreshKey={historyKey} />
     <RecordCollectionModal invoice={recording} onClose={() => setRecording(null)} onSaved={onSaved} />
   </Stack>;
+}
+
+/** The Pending figure: ₹ a little smaller and lighter, counting up when it arrives. */
+function PendingAmount({ value }) {
+  const end = Number(value || 0);
+  const shown = useCountUp(end);
+  const n = shown === end ? end : Math.round(shown);
+  return <><span style={{ fontSize: '0.72em', fontWeight: 500, opacity: 0.85, marginRight: 2 }}>₹</span>{n.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</>;
 }

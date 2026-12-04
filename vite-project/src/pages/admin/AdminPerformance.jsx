@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, Badge, Group, Loader, Paper, Stack, Table, Text } from '@mantine/core';
+import { Alert, Badge, Paper, Stack, Table, Text } from '@mantine/core';
 import { adminApi } from '../../api/adminApi';
 import FilterBar from '../../components/filters/FilterBar';
 import DateRangeFilter from '../../components/filters/DateRangeFilter';
@@ -13,6 +13,8 @@ import { useFirstInvoiceDate } from '../../hooks/useFirstInvoiceDate';
 import TableScroll from '../../components/common/TableScroll';
 import TitleBar, { MiniStat } from '../../components/common/TitleBar';
 import StickyFilters from '../../components/common/StickyFilters';
+import { nice } from '../../utils/displayName';
+import LoadingRows from '../../components/common/LoadingRows';
 
 // No sales yet means there is no rate to judge, so show a dash, not a red 0%.
 const rateOf = (row) => (Number(row.sales) > 0 ? Math.round(Number(row.collected) / Number(row.sales) * 100) : null);
@@ -46,16 +48,16 @@ export default function AdminPerformance() {
       <DateRangeFilter label="Invoice date" value={range} onChange={setRange} allLabel="All time" months firstDate={firstDate} quick={[]} />
     </FilterBar></Stack></StickyFilters>
     {error && <Alert color="red">{error}</Alert>}
-    <Paper {...listPaperProps(isMobile)}>{loading && !rows.length ? <Group justify="center" p="xl"><Loader /></Group> : !rows.length ? <Text c="dimmed" ta="center" py="xl">No performance records for this range.</Text> : isMobile ? <CardList>{rows.map((row) => (
+    <Paper {...listPaperProps(isMobile)}>{loading && !rows.length ? <LoadingRows /> : !rows.length ? <Text c="dimmed" ta="center" py="xl">No performance records for this range.</Text> : isMobile ? <CardList>{rows.map((row) => (
       <RowCard
         key={row.mr_id}
-        title={<>{row.name} <span title="Months fully cleared" style={{ fontSize: 13, fontWeight: 600, color: 'var(--app-sales-label)' }}>🏆 {row.trophies ?? 0}</span></>}
+        title={<>{nice(row.name)} <span title="Months fully cleared" style={{ fontSize: 13, fontWeight: 600, color: 'var(--app-sales-label)' }}>🏆 {row.trophies ?? 0}</span></>}
         amount={money(row.collected)}
         amountLabel="collected"
         amountColor="green"
         badges={<RateBadge rate={rateOf(row)} />}
         details={[{ label: 'Sales', value: money(row.sales) }, { label: 'Pending', value: <Text span c="red" size="sm">{money(row.pending)}</Text> }]}
       />
-    ))}</CardList> : <TableScroll minWidth={640}><Table miw={640} striped verticalSpacing="sm"><Table.Thead><Table.Tr><Table.Th>Medical representative</Table.Th><Table.Th ta="right">Sales</Table.Th><Table.Th ta="right">Collected</Table.Th><Table.Th ta="right">Pending</Table.Th><Table.Th>Collection rate</Table.Th></Table.Tr></Table.Thead><Table.Tbody>{rows.map((row) => <Table.Tr key={row.mr_id}><Table.Td fw={600}>{row.name} <span title="Months fully cleared" style={{ fontSize: 13, color: 'var(--app-sales-label)' }}>🏆 {row.trophies ?? 0}</span></Table.Td><Table.Td ta="right">{money(row.sales)}</Table.Td><Table.Td ta="right" c="green" fw={700}>{money(row.collected)}</Table.Td><Table.Td ta="right" c="red">{money(row.pending)}</Table.Td><Table.Td><RateBadge rate={rateOf(row)} /></Table.Td></Table.Tr>)}</Table.Tbody></Table></TableScroll>}</Paper>
+    ))}</CardList> : <TableScroll minWidth={640}><Table miw={640} striped verticalSpacing="sm"><Table.Thead><Table.Tr><Table.Th>Medical representative</Table.Th><Table.Th ta="right">Sales</Table.Th><Table.Th ta="right">Collected</Table.Th><Table.Th ta="right">Pending</Table.Th><Table.Th>Collection rate</Table.Th></Table.Tr></Table.Thead><Table.Tbody>{rows.map((row) => <Table.Tr key={row.mr_id}><Table.Td fw={600}>{nice(row.name)} <span title="Months fully cleared" style={{ fontSize: 13, color: 'var(--app-sales-label)' }}>🏆 {row.trophies ?? 0}</span></Table.Td><Table.Td ta="right">{money(row.sales)}</Table.Td><Table.Td ta="right" c="green" fw={700}>{money(row.collected)}</Table.Td><Table.Td ta="right" c="red">{money(row.pending)}</Table.Td><Table.Td><RateBadge rate={rateOf(row)} /></Table.Td></Table.Tr>)}</Table.Tbody></Table></TableScroll>}</Paper>
   </Stack>;
 }

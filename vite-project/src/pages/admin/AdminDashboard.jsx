@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActionIcon, Alert, Avatar, Badge, Group, Loader, Paper, Popover, SimpleGrid, Skeleton, Stack, Table, Text, UnstyledButton } from '@mantine/core';
+import { ActionIcon, Alert, Avatar, Badge, Group, Paper, Popover, SimpleGrid, Skeleton, Stack, Table, Text, UnstyledButton } from '@mantine/core';
 import { IconAlertTriangle, IconCategory, IconChartBar, IconInfoCircle, IconChevronRight, IconReceipt, IconTrash } from '@tabler/icons-react';
 import { adminApi } from '../../api/adminApi';
 import { useAppDispatch, useAppSelector } from '../../hooks/useAppStore';
@@ -47,6 +47,8 @@ import TableScroll from '../../components/common/TableScroll';
 import ExportMenu from '../../components/common/ExportMenu';
 import { useRememberedState } from '../../hooks/useRememberedState';
 import { offerUndo } from '../../utils/undo';
+import { nice } from '../../utils/displayName';
+import LoadingRows from '../../components/common/LoadingRows';
 
 /** ₹ smaller and lighter than the digits; counts up when the figure arrives. */
 function Amount({ value, size = 26, color, animate = true }) {
@@ -317,7 +319,7 @@ export default function AdminDashboard({ onOpenCustomer, onOpenDeleted }) {
                   <Group key={item.payment_id} justify="space-between" wrap="nowrap" gap="sm" py="xs" style={{ borderTop: '1px solid var(--app-line)', cursor: 'pointer' }} onClick={() => setOpenId(item.invoice_id)}>
                     {/* No avatar on phones: the second line (invoice · who · mode · time) needs the room. */}
                     <div style={{ minWidth: 0 }}>
-                      <Text size="sm" fw={600} truncate>{item.customer_name || '—'}</Text>
+                      <Text size="sm" fw={600} truncate>{nice(item.customer_name) || '—'}</Text>
                       <Text size="xs" c="dimmed" truncate>{[item.invoice_number, recorderLabel(recorderOf(item)), item.is_reversal ? 'Reversal' : (item.mode || 'Other'), timeOf(item.payment_date)].filter(Boolean).join(' · ')}</Text>
                     </div>
                     {signed(item)}
@@ -332,7 +334,7 @@ export default function AdminDashboard({ onOpenCustomer, onOpenDeleted }) {
                 <Table.Tbody>{recentMore.visible.map((item) => (
                   <Table.Tr key={item.payment_id} onClick={() => setOpenId(item.invoice_id)} style={{ cursor: 'pointer' }}>
                     <Table.Td c="dimmed" style={{ whiteSpace: 'nowrap' }}>{dateTime(item.payment_date)}</Table.Td>
-                    <Table.Td>{item.customer_name || '—'}</Table.Td><Table.Td className="inv-no">{item.invoice_number}</Table.Td><Table.Td><Recorder row={item} /></Table.Td><Table.Td c="dimmed">{item.is_reversal ? 'Reversal' : (item.mode || 'Other')}</Table.Td><Table.Td ta="right">{signed(item)}</Table.Td>
+                    <Table.Td>{nice(item.customer_name) || '—'}</Table.Td><Table.Td className="inv-no">{item.invoice_number}</Table.Td><Table.Td><Recorder row={item} /></Table.Td><Table.Td c="dimmed">{item.is_reversal ? 'Reversal' : (item.mode || 'Other')}</Table.Td><Table.Td ta="right">{signed(item)}</Table.Td>
                   </Table.Tr>
                 ))}</Table.Tbody>
               </Table>
@@ -357,10 +359,10 @@ export default function AdminDashboard({ onOpenCustomer, onOpenDeleted }) {
                 <Badge color="red" variant="light">{alertCount}</Badge>
               </Group>
               {alertsMore.anchor}
-              {/* Spinner only on the first load; the 20 s quiet refresh swaps rows in place. */}{alertsLoading && !alerts.length ? <Group justify="center" p="lg"><Loader size="sm" /></Group> : (
+              {/* Spinner only on the first load; the 20 s quiet refresh swaps rows in place. */}{alertsLoading && !alerts.length ? <LoadingRows /> : (
                 isMobile ? <Stack gap={0}>{alertsMore.visible.map((item, index) => (
                   <Group key={`${item.invoice_number}-${index}`} justify="space-between" wrap="nowrap" gap="sm" py="xs" style={{ borderTop: '1px solid var(--app-line)', cursor: item.invoice_id ? 'pointer' : undefined }} onClick={item.invoice_id ? () => setOpenId(item.invoice_id) : undefined}>
-                    <div style={{ minWidth: 0 }}><Text size="sm" fw={600} style={{ overflowWrap: 'anywhere' }}>{item.customer || '—'}</Text><Text size="xs" c="dimmed">{item.invoice_number} · {item.mr || 'Unassigned'}</Text></div>
+                    <div style={{ minWidth: 0 }}><Text size="sm" fw={600} style={{ overflowWrap: 'anywhere' }}>{nice(item.customer) || '—'}</Text><Text size="xs" c="dimmed">{item.invoice_number} · {item.mr || 'Unassigned'}</Text></div>
                     <Text fw={700} c="red.7" className={css.num} style={{ whiteSpace: 'nowrap' }}>{money(item.pending_amount)}</Text>
                   </Group>
                 ))}</Stack> : <TableScroll minWidth={480}>
@@ -368,7 +370,7 @@ export default function AdminDashboard({ onOpenCustomer, onOpenDeleted }) {
                     <Table.Thead><Table.Tr><Table.Th {...th}>Customer</Table.Th><Table.Th {...th}>Invoice</Table.Th><Table.Th {...th}>MR</Table.Th><Table.Th {...th} ta="right">Pending</Table.Th></Table.Tr></Table.Thead>
                     <Table.Tbody>{alertsMore.visible.map((item, index) => (
                       <Table.Tr key={`${item.invoice_number}-${index}`} onClick={item.invoice_id ? () => setOpenId(item.invoice_id) : undefined} style={item.invoice_id ? { cursor: 'pointer' } : undefined}>
-                        <Table.Td fw={600}>{item.customer || '—'}</Table.Td><Table.Td c="dimmed" className="inv-no">{item.invoice_number}</Table.Td><Table.Td>{item.mr || '—'}</Table.Td><Table.Td ta="right" fw={700} c="red.7" className={css.num}>{money(item.pending_amount)}</Table.Td>
+                        <Table.Td fw={600}>{nice(item.customer) || '—'}</Table.Td><Table.Td c="dimmed" className="inv-no">{item.invoice_number}</Table.Td><Table.Td>{item.mr || '—'}</Table.Td><Table.Td ta="right" fw={700} c="red.7" className={css.num}>{money(item.pending_amount)}</Table.Td>
                       </Table.Tr>
                     ))}</Table.Tbody>
                   </Table>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActionIcon, Alert, Group, Loader, Paper, Stack, Table, Text, Title, Tooltip } from '@mantine/core';
+import { ActionIcon, Alert, Paper, Stack, Table, Text, Title, Tooltip } from '@mantine/core';
 // Disabled (MR edit/delete invoice): Button, Menu, Modal, NumberInput, Select, TextInput, IconDots, IconEdit, IconTrash.
 import { useDebouncedValue } from '@mantine/hooks';
 import { IconHistory } from '@tabler/icons-react';
@@ -20,6 +20,8 @@ import { errorText, money, shortDate } from '../../utils/formatters';
 import { useAppRefresh } from '../../hooks/useAppRefresh';
 import { useFirstInvoiceDate } from '../../hooks/useFirstInvoiceDate';
 import TableScroll from '../../components/common/TableScroll';
+import { nice } from '../../utils/displayName';
+import LoadingRows from '../../components/common/LoadingRows';
 
 // Disabled (MR edit invoice): const blank ={ invoice_number: '', invoice_date: '', customer_name: '', total_amount: '', payment_mode: '', remarks: '' };
 
@@ -97,10 +99,10 @@ export default function MrInvoices() {
       <DateRangeFilter label="Invoice date" value={range} onChange={(next) => { setRange(next); setPage(1); }} months firstDate={firstDate} quick={['today', 'yesterday']} />
     </FilterBar>
     {error && <Alert color="red" onClose={() => setError('')} withCloseButton>{error}</Alert>}
-    <Paper {...listPaperProps(isMobile)}>{loading ? <Group justify="center" p="xl"><Loader /></Group> : !invoices.length ? <Text c="dimmed" ta="center" py="xl">No invoices match these filters.</Text> : isMobile ? <CardList>{invoices.map((invoice) => (
+    <Paper {...listPaperProps(isMobile)}>{loading ? <LoadingRows /> : !invoices.length ? <Text c="dimmed" ta="center" py="xl">No invoices match these filters.</Text> : isMobile ? <CardList>{invoices.map((invoice) => (
       <RowCard
         key={invoice.id}
-        title={invoice.customer_name || '—'}
+        title={nice(invoice.customer_name) || '—'}
         subtitle={`${invoice.invoice_number} · ${shortDate(invoice.invoice_date)}`}
         amount={money(invoice.pending_amount)}
         amountLabel="pending"
@@ -110,7 +112,7 @@ export default function MrInvoices() {
         actions={historyIcon(invoice)}
       />
     ))}</CardList> : <TableScroll minWidth={1040}><Table striped highlightOnHover verticalSpacing="sm"><Table.Thead><Table.Tr><Table.Th>Invoice</Table.Th><Table.Th>Date</Table.Th><Table.Th>Customer</Table.Th><Table.Th ta="right">Amount</Table.Th><Table.Th ta="right">Collected</Table.Th><Table.Th ta="right">Pending</Table.Th><Table.Th>Status</Table.Th><Table.Th>Recorded by</Table.Th><Table.Th /></Table.Tr></Table.Thead><Table.Tbody>{invoices.map((invoice) => <Table.Tr key={invoice.id}>
-      <Table.Td fw={600}>{invoice.invoice_number}</Table.Td><Table.Td style={{ whiteSpace: 'nowrap' }}>{shortDate(invoice.invoice_date)}</Table.Td><Table.Td>{invoice.customer_name || '—'}</Table.Td>
+      <Table.Td fw={600}>{invoice.invoice_number}</Table.Td><Table.Td style={{ whiteSpace: 'nowrap' }}>{shortDate(invoice.invoice_date)}</Table.Td><Table.Td>{nice(invoice.customer_name) || '—'}</Table.Td>
       <Table.Td ta="right">{money(invoice.total_amount)}</Table.Td><Table.Td ta="right">{money(invoice.paid_amount)}</Table.Td><Table.Td ta="right" fw={600} c={invoice.pending_amount ? 'red' : 'green'}>{money(invoice.pending_amount)}</Table.Td>
       <Table.Td><StatusCell row={invoice} /></Table.Td>
       <Table.Td maw={200}><RecordedBy row={invoice} /></Table.Td>

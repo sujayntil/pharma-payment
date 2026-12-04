@@ -8,6 +8,7 @@ import { phonePayload } from '../../utils/phone';
 import { typeOptions } from '../../utils/customerTypes';
 import PhoneFields from './PhoneFields';
 import { autoFocusOnLaptop } from '../../utils/focus';
+import { nice } from '../../utils/displayName';
 
 /**
  * Admin "Add customer" / "Edit customer", one short card:
@@ -166,7 +167,7 @@ function NameWithMatches({ value, onChange, onPick }) {
           <Combobox.Options>
             {shown.map((customer) => (
               <Combobox.Option value={String(customer.id)} key={customer.id}>
-                <Text size="sm">{customer.name}</Text>
+                <Text size="sm">{nice(customer.name)}</Text>
                 <Text size="xs" c="dimmed">{[customer.mr_name || 'Not assigned', customer.type, displayPhone(customer.phone)].filter(Boolean).join(' · ')}</Text>
               </Combobox.Option>
             ))}

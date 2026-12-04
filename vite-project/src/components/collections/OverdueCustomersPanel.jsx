@@ -1,11 +1,13 @@
 import { useShowMore } from '../insights/useShowMore';
 import { useEffect, useState } from 'react';
-import { Alert, Badge, Group, Loader, Paper, Stack, Table, Text, ThemeIcon, Title, UnstyledButton } from '@mantine/core';
+import { Alert, Badge, Group, Paper, Stack, Table, Text, ThemeIcon, Title, UnstyledButton } from '@mantine/core';
 import { IconCheck } from '@tabler/icons-react';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { useAppRefresh } from '../../hooks/useAppRefresh';
 import { errorText, money, shortDate } from '../../utils/formatters';
 import TableScroll from '../common/TableScroll';
+import { nice } from '../../utils/displayName';
+import LoadingRows from '../common/LoadingRows';
 
 /**
  * "Overdue" panel (unpaid past 30 days' credit; 45 for distributors) shared by the Admin dashboard (all
@@ -68,12 +70,12 @@ export default function OverdueCustomersPanel({ load, showMr = false, descriptio
         </Group>
         {error && <Alert color="red" mt="sm">{error}</Alert>}
         {more.anchor}
-        {loading ? <Group justify="center" p="md"><Loader size="sm" /></Group> : !rows.length ? null : isMobile ? (
+        {loading ? <LoadingRows /> : !rows.length ? null : isMobile ? (
           <Stack gap={0}>
             {more.visible.map((item) => (
-              <Group key={item.customer_id} justify="space-between" align="flex-start" wrap="nowrap" gap="sm" py="xs" style={{ borderTop: '1px solid var(--app-line)', cursor: onSelect ? 'pointer' : undefined }} {...(onSelect && { component: UnstyledButton, onClick: () => onSelect(item), w: '100%', 'aria-label': `Open ${item.customer}` })}>
+              <Group key={item.customer_id} justify="space-between" align="flex-start" wrap="nowrap" gap="sm" py="xs" style={{ borderTop: '1px solid var(--app-line)', cursor: onSelect ? 'pointer' : undefined }} {...(onSelect && { component: UnstyledButton, onClick: () => onSelect(item), w: '100%', 'aria-label': `Open ${nice(item.customer)}` })}>
                 <div style={{ minWidth: 0 }}>
-                  <Text size="sm" fw={600} style={{ overflowWrap: 'anywhere' }}>{item.customer}</Text>
+                  <Text size="sm" fw={600} style={{ overflowWrap: 'anywhere' }}>{nice(item.customer)}</Text>
                   <Text size="xs" c="dimmed">Oldest {item.oldest_invoice_number} · {shortDate(item.oldest_invoice_date)}</Text>
                   <Text size="xs" c="dimmed">{item.invoice_count} {item.invoice_count === 1 ? 'invoice' : 'invoices'}{showMr ? ` · ${item.mr || 'Unassigned'}` : ''}</Text>
                 </div>
@@ -94,7 +96,7 @@ export default function OverdueCustomersPanel({ load, showMr = false, descriptio
             <Table.Tbody>{more.visible.map((item) => (
               <Table.Tr key={item.customer_id} onClick={onSelect ? () => onSelect(item) : undefined} style={onSelect ? { cursor: 'pointer' } : undefined}>
                 <Table.Td>
-                  <Text size="sm" fw={600} truncate title={item.customer}>{item.customer}</Text>
+                  <Text size="sm" fw={600} truncate title={nice(item.customer)}>{nice(item.customer)}</Text>
                   <Text size="xs" c="dimmed" truncate>{showMr ? `${item.mr || 'Unassigned'} · ` : ''}{item.invoice_count} {item.invoice_count === 1 ? 'invoice' : 'invoices'}</Text>
                 </Table.Td>
                 <Table.Td>
@@ -124,12 +126,12 @@ export default function OverdueCustomersPanel({ load, showMr = false, descriptio
       </Group>
       {rows.length > 0 && !refined && <Text size="sm" mb="sm">Total overdue: <Text span fw={700} c="red">{money(total)}</Text></Text>}
       {error && <Alert color="red" mb="sm">{error}</Alert>}
-      {loading ? <Group justify="center" p="lg"><Loader /></Group> : !rows.length ? <Text c="dimmed" py="md">{emptyText}</Text> : isMobile ? (
+      {loading ? <LoadingRows /> : !rows.length ? <Text c="dimmed" py="md">{emptyText}</Text> : isMobile ? (
         <Stack gap={0}>
           {rows.map((item) => (
-            <Group key={item.customer_id} justify="space-between" align="flex-start" wrap="nowrap" gap="sm" py="xs" style={{ borderTop: '1px solid var(--app-line)', cursor: onSelect ? 'pointer' : undefined }} {...(onSelect && { component: UnstyledButton, onClick: () => onSelect(item), w: '100%', 'aria-label': `Open ${item.customer}` })}>
+            <Group key={item.customer_id} justify="space-between" align="flex-start" wrap="nowrap" gap="sm" py="xs" style={{ borderTop: '1px solid var(--app-line)', cursor: onSelect ? 'pointer' : undefined }} {...(onSelect && { component: UnstyledButton, onClick: () => onSelect(item), w: '100%', 'aria-label': `Open ${nice(item.customer)}` })}>
               <div style={{ minWidth: 0 }}>
-                <Text size="sm" fw={600} style={{ overflowWrap: 'anywhere' }}>{item.customer}</Text>
+                <Text size="sm" fw={600} style={{ overflowWrap: 'anywhere' }}>{nice(item.customer)}</Text>
                 <Text size="xs" c="dimmed">Oldest {item.oldest_invoice_number} · {shortDate(item.oldest_invoice_date)}</Text>
                 <Text size="xs" c="dimmed">{item.invoice_count} {item.invoice_count === 1 ? 'invoice' : 'invoices'}{showMr ? ` · ${item.mr || 'Unassigned'}` : ''}</Text>
               </div>
@@ -152,7 +154,7 @@ export default function OverdueCustomersPanel({ load, showMr = false, descriptio
             </Table.Thead>
             <Table.Tbody>{rows.map((item) => (
               <Table.Tr key={item.customer_id} onClick={onSelect ? () => onSelect(item) : undefined} style={onSelect ? { cursor: 'pointer' } : undefined}>
-                <Table.Td fw={600}>{item.customer}</Table.Td>
+                <Table.Td fw={600}>{nice(item.customer)}</Table.Td>
                 <Table.Td>{refined ? <Text size="sm">{item.oldest_invoice_number} <Text span size="xs" c="dimmed">· {shortDate(item.oldest_invoice_date)}</Text></Text> : <>{item.oldest_invoice_number}<Text size="xs" c="dimmed">{shortDate(item.oldest_invoice_date)}</Text></>}</Table.Td>
                 <Table.Td><Badge {...badgeFor(item.days_overdue, item.credit_days)} style={{ minWidth: 'max-content' }}>{item.days_overdue} days old</Badge></Table.Td>
                 {showMr && <Table.Td>{item.mr || '—'}</Table.Td>}

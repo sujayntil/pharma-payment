@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, Anchor, Box, Button, FileInput, Group, Loader, Modal, Paper, Select, Stack, Table, Text, TextInput, Title } from '@mantine/core';
+import { Alert, Anchor, Box, Button, FileInput, Group, Modal, Paper, Select, Stack, Table, Text, TextInput, Title } from '@mantine/core';
 import { IconFileSpreadsheet, IconPlus, IconSearch, IconUser } from '@tabler/icons-react';
 import { FilterSelect } from '../../components/filters/FilterBar';
 import { adminApi } from '../../api/adminApi';
@@ -14,6 +14,8 @@ import EmptyResults from '../../components/common/EmptyResults';
 import TableScroll from '../../components/common/TableScroll';
 import TitleBar from '../../components/common/TitleBar';
 import StickyFilters from '../../components/common/StickyFilters';
+import { nice } from '../../utils/displayName';
+import LoadingRows from '../../components/common/LoadingRows';
 
 
 export default function AdminImport() {
@@ -71,14 +73,14 @@ export default function AdminImport() {
     <Modal opened={detailsOpen && Boolean(result)} onClose={() => setDetailsOpen(false)} title="Import details" size="lg" centered>
       {result && <Stack gap="sm">{(result.conflicts || []).length > 0 && <Alert color="yellow" title="Bill number conflicts"><Stack gap={4}>{result.conflicts.map((item, index) => <Text size="sm" key={`${item.invoice_number}-${index}`}>Row {item.row} · {item.invoice_number}: {item.message}</Text>)}</Stack></Alert>}{(result.row_errors || []).length > 0 && <Alert color="red" title="Rows not imported"><Stack gap={4}>{result.row_errors.map((item, index) => <Text size="sm" key={`${item.row}-${index}`}>Row {item.row}: {item.message}</Text>)}</Stack></Alert>}</Stack>}
     </Modal>
-    <Paper withBorder p="md">{isMobile && <Box mb="md">{mappingHead}</Box>}{customerLoading ? <Group justify="center" p="xl"><Loader /></Group> : !customers.length ? (search.trim() || mrFilter ? <EmptyResults search={search} noun="customers" onClear={() => { setSearch(''); setMrFilter(''); setPage(1); }} /> : <Text ta="center" c="dimmed" py="xl">No customers yet. They are added when you import a sales book or add an invoice.</Text>) : isMobile ? <CardList>{customers.map((customer) => (
+    <Paper withBorder p="md">{isMobile && <Box mb="md">{mappingHead}</Box>}{customerLoading ? <LoadingRows /> : !customers.length ? (search.trim() || mrFilter ? <EmptyResults search={search} noun="customers" onClear={() => { setSearch(''); setMrFilter(''); setPage(1); }} /> : <Text ta="center" c="dimmed" py="xl">No customers yet. They are added when you import a sales book or add an invoice.</Text>) : isMobile ? <CardList>{customers.map((customer) => (
       <RowCard
         key={customer.id}
-        title={customer.name}
+        title={nice(customer.name)}
         subtitle={`${customer.type || 'No type'} · ${customer.invoice_count || 0} invoices`}
-        details={[{ label: 'Assigned MR', full: true, value: <Select size="sm" clearable placeholder="Unassigned" aria-label={`Assign MR for ${customer.name}`} data={mrs.map((mr) => ({ value: String(mr.id), label: mr.name }))} value={customer.mr_id ? String(customer.mr_id) : null} onChange={(value) => askMap(customer, value)} /> }]}
+        details={[{ label: 'Assigned MR', full: true, value: <Select size="sm" clearable placeholder="Unassigned" aria-label={`Assign MR for ${nice(customer.name)}`} data={mrs.map((mr) => ({ value: String(mr.id), label: mr.name }))} value={customer.mr_id ? String(customer.mr_id) : null} onChange={(value) => askMap(customer, value)} /> }]}
       />
-    ))}</CardList> : <TableScroll minWidth={680}><Table striped highlightOnHover><Table.Thead><Table.Tr><Table.Th>Customer</Table.Th><Table.Th>Type</Table.Th><Table.Th>Invoices</Table.Th><Table.Th>Assigned MR</Table.Th></Table.Tr></Table.Thead><Table.Tbody>{customers.map((customer) => <Table.Tr key={customer.id}><Table.Td fw={600}>{customer.name}</Table.Td><Table.Td>{customer.type || '—'}</Table.Td><Table.Td>{customer.invoice_count || 0}</Table.Td><Table.Td><Select size="xs" clearable placeholder="Unassigned" data={mrs.map((mr) => ({ value: String(mr.id), label: mr.name }))} value={customer.mr_id ? String(customer.mr_id) : null} onChange={(value) => askMap(customer, value)} /></Table.Td></Table.Tr>)}</Table.Tbody></Table></TableScroll>}
+    ))}</CardList> : <TableScroll minWidth={680}><Table striped highlightOnHover><Table.Thead><Table.Tr><Table.Th>Customer</Table.Th><Table.Th>Type</Table.Th><Table.Th>Invoices</Table.Th><Table.Th>Assigned MR</Table.Th></Table.Tr></Table.Thead><Table.Tbody>{customers.map((customer) => <Table.Tr key={customer.id}><Table.Td fw={600}>{nice(customer.name)}</Table.Td><Table.Td>{customer.type || '—'}</Table.Td><Table.Td>{customer.invoice_count || 0}</Table.Td><Table.Td><Select size="xs" clearable placeholder="Unassigned" data={mrs.map((mr) => ({ value: String(mr.id), label: mr.name }))} value={customer.mr_id ? String(customer.mr_id) : null} onChange={(value) => askMap(customer, value)} /></Table.Td></Table.Tr>)}</Table.Tbody></Table></TableScroll>}
       <ListPagination total={customerTotal} page={page} onChange={setPage} searchActive={Boolean(search.trim())} label="customers" pageSize={pageSize} onPageSizeChange={setPageSize} />
     </Paper>
     <ManualInvoiceModal opened={manualOpen} onClose={() => setManualOpen(false)} mrOptions={mrs.map((mr) => ({ value: String(mr.id), label: mr.name }))} onSaved={(text) => { setMessage(text); setRefresh((value) => value + 1); }} />

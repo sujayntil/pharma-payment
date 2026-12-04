@@ -13,6 +13,7 @@ import { pickHeadline } from './celebrationText';
 import { lastPaymentMode, referenceFor, rememberPaymentMode } from './paymentModes';
 import { showUndoBar } from './undoBar';
 import { announceMonthsCleared } from './monthCleared';
+import { nice } from '../../utils/displayName';
 
 const round = (number) => Math.round(number * 100) / 100;
 
@@ -121,11 +122,11 @@ function MultiForm({ groups, onClose, onSaved, onCelebrate }) {
                 <Group justify="space-between" wrap="nowrap" gap="xs" align="flex-start">
                   {/* Long names wrap; the amount box never shrinks. */}
                   <div style={{ minWidth: 0, flex: 1 }}>
-                    <Text fw={700} style={{ overflowWrap: 'anywhere' }}>{row.customer}</Text>
+                    <Text fw={700} style={{ overflowWrap: 'anywhere' }}>{nice(row.customer)}</Text>
                     <Text size="xs" c="dimmed" style={{ overflowWrap: 'anywhere' }}>{row.invoices.map((item) => item.invoice_number).join(' · ')}</Text>
                   </div>
                   <NumberInput
-                    aria-label={`Amount from ${row.customer}`}
+                    aria-label={`Amount from ${nice(row.customer)}`}
                     w={130}
                     style={{ flexShrink: 0 }}
                     min={0}

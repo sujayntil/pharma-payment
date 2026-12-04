@@ -8,6 +8,7 @@ import TableScroll from '../common/TableScroll';
 import { TYPE_GROUPS } from '../../utils/customerTypes';
 import { calc, filled, marginTone, missing, pct, productName, rule, rupees, schemeName } from '../../utils/marginCalc';
 import classes from './Margin.module.css';
+import { nice } from '../../utils/displayName';
 
 const LIST_LIMIT = 200;
 const cx = (...names) => names.filter(Boolean).join(' ');
@@ -62,7 +63,7 @@ function ByCustomer({ customers, products, linkOf, countOf, onLink, onNewScheme 
               const n = countOf(c.id);
               return (
                 <button key={c.id} type="button" className={classes.citem} aria-current={customer?.id === c.id} onClick={() => setPicked(c.id)}>
-                  <span style={{ minWidth: 0 }}><Text span size="sm" fw={500} style={{ overflowWrap: 'anywhere' }}>{c.name}</Text><small>{c.type || 'Other'}</small></span>
+                  <span style={{ minWidth: 0 }}><Text span size="sm" fw={500} style={{ overflowWrap: 'anywhere' }}>{nice(c.name)}</Text><small>{c.type || 'Other'}</small></span>
                   {n > 0 && <Badge size="sm" variant="light" color="green">{n}</Badge>}
                 </button>
               );
@@ -77,7 +78,7 @@ function ByCustomer({ customers, products, linkOf, countOf, onLink, onNewScheme 
         {!customer ? <Text c="dimmed">Pick a customer.</Text> : (
           <>
             <Group justify="space-between" align="baseline" mb={4}>
-              <Title order={2} fz={18} style={{ overflowWrap: 'anywhere' }}>{customer.name}</Title>
+              <Title order={2} fz={18} style={{ overflowWrap: 'anywhere' }}>{nice(customer.name)}</Title>
               <Badge variant="default">{customer.type || 'Other'}</Badge>
             </Group>
             {!products.length && <Text c="dimmed" mt="sm">Add a product in Products &amp; schemes first.</Text>}
@@ -147,7 +148,7 @@ function Assigned({ rows }) {
           <Table.Tbody>
             {rows.map(({ c, p, s, ok, r }) => (
               <Table.Tr key={`${c.id}-${p.id}`}>
-                <Table.Td><Text size="sm" fw={500}>{c.name}</Text><Text size="xs" c="dimmed">{c.type || 'Other'}</Text></Table.Td>
+                <Table.Td><Text size="sm" fw={500}>{nice(c.name)}</Text><Text size="xs" c="dimmed">{c.type || 'Other'}</Text></Table.Td>
                 <Table.Td>{productName(p)}</Table.Td>
                 <Table.Td><Text size="sm">{schemeName(s)}</Text><Text size="xs" c="dimmed">{rule(s)}</Text></Table.Td>
                 <Table.Td ta="right" className={cx(classes.n, ok && tone(r.per))}>{ok ? rupees(r.per) : '—'}</Table.Td>

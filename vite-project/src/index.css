@@ -11,7 +11,7 @@
   --app-hover-solid: color-mix(in srgb, var(--app-surface) 93%, #059669);
   --app-soft: #faf7f0;
   --app-soft-2: #f1ece0;
-  --app-row-selected: #ecfdf5;
+  --app-row-selected: #f3fbf7;
   --app-select-line: #10b981;
   --app-line: #e8e2d4;
   --app-line-2: #ddd6c6;
@@ -49,8 +49,8 @@
   --app-hover-solid: color-mix(in srgb, var(--app-surface) 86%, #10b981);
   --app-soft: #20242a;
   --app-soft-2: #272b32;
-  --app-row-selected: rgba(16, 185, 129, 0.14);
-  --app-select-line: #34d399;
+  --app-row-selected: rgba(16, 185, 129, 0.07);
+  --app-select-line: #10b981;
   --app-line: #2b3038;
   --app-line-2: #3a404a;
   --app-faint: #565d68;
@@ -108,7 +108,9 @@ body {
   margin: 0;
   background: var(--app-page);
   color: var(--mantine-color-text);
-  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--app-font);
+  /* Every number the same width, so amounts line up in lists and tables. */
+  font-variant-numeric: tabular-nums;
 }
 
 button,
@@ -293,4 +295,18 @@ tr[style*='cursor: pointer']:active > td {
 [data-mantine-color-scheme='dark'] [style*='--text-color: var(--mantine-color-green-8)'],
 [data-mantine-color-scheme='dark'] [style*='--text-color: var(--mantine-color-green-9)'] {
   color: var(--app-green-ink) !important;
+}
+
+/* ---------- Premium finish (v2.18) ----------
+   Main (filled) buttons: a soft top-lit gradient and a glow in their own colour.
+   Light badges (Paid, Unpaid...): a fine outline in their colour (light mode only). */
+.mantine-Button-root[data-variant='filled']:not(:disabled):not([data-disabled]) {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 14px -6px var(--button-bg, var(--mantine-primary-color-filled));
+}
+.mantine-Button-root[data-variant='filled']:not(:disabled):not([data-disabled]):hover {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 18px -6px var(--button-bg, var(--mantine-primary-color-filled));
+}
+[data-mantine-color-scheme='light'] .mantine-Badge-root[data-variant='light'] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--badge-color) 24%, transparent);
 }

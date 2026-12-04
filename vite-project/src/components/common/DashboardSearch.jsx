@@ -8,6 +8,7 @@ import { StatusBadge } from '../collections/CollectionBadges';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { money, shortDate } from '../../utils/formatters';
 import classes from './DashboardSearch.module.css';
+import { nice } from '../../utils/displayName';
 
 /**
  * Dashboard search: type a customer, phone or invoice number; matches show
@@ -72,10 +73,10 @@ export default function DashboardSearch({ onCustomer, onInvoice }) {
           {data?.customers.length > 0 && (
             <Combobox.Group label={<Group gap={6}><IconUsers size={13} />Customers{data.customer_count > data.customers.length ? ` · ${data.customer_count}` : ''}</Group>}>
               {data.customers.map((c) => (
-                <Combobox.Option key={`c${c.id}`} value={`c:${c.id}:${c.name}`} className={classes.option}>
+                <Combobox.Option key={`c${c.id}`} value={`c:${c.id}:${nice(c.name)}`} className={classes.option}>
                   <Group justify="space-between" wrap="nowrap" gap="sm">
                     <div style={{ minWidth: 0 }}>
-                      <Text size="sm" fw={600} truncate>{c.name}</Text>
+                      <Text size="sm" fw={600} truncate>{nice(c.name)}</Text>
                       <Text size="xs" c="dimmed" truncate>{[c.type, c.area, c.mr ? `MR ${c.mr}` : 'No MR'].filter(Boolean).join(' · ')}</Text>
                     </div>
                     {c.pending > 0 ? <Text size="sm" fw={700} c="red.7" style={{ whiteSpace: 'nowrap' }}>{money(c.pending)}</Text> : <Text size="xs" c="dimmed">Nothing due</Text>}
@@ -92,7 +93,7 @@ export default function DashboardSearch({ onCustomer, onInvoice }) {
                   <Group justify="space-between" wrap="nowrap" gap="sm">
                     <div style={{ minWidth: 0 }}>
                       <Text size="sm" fw={600} truncate>{i.invoice_number} <Text span size="xs" c="dimmed" fw={400}>· {shortDate(i.invoice_date)}</Text></Text>
-                      <Text size="xs" c="dimmed" truncate>{i.customer || '—'}</Text>
+                      <Text size="xs" c="dimmed" truncate>{nice(i.customer) || '—'}</Text>
                     </div>
                     <Group gap={8} wrap="nowrap">
                       <Text size="sm" fw={700} style={{ whiteSpace: 'nowrap' }}>{money(i.total)}</Text>

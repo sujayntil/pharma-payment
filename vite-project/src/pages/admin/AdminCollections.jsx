@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, Badge, Group, Loader, Menu, Paper, SimpleGrid, Stack, Table, Text, Title } from '@mantine/core';
+import { Alert, Badge, Group, Menu, Paper, SimpleGrid, Stack, Table, Text, Title } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import { IconArrowBackUp, IconCalendarEvent, IconCash, IconCategory, IconEdit, IconFileInvoice, /* IconHistory, */ IconUser, IconUserShield, IconWallet } from '@tabler/icons-react';
 import { adminApi } from '../../api/adminApi';
@@ -36,6 +36,8 @@ import { useRememberedState } from '../../hooks/useRememberedState';
 import { offerUndo } from '../../utils/undo';
 import MoreButton from '../../components/common/MoreButton';
 import CustomerHoverCard from '../../components/customers/CustomerHoverCard';
+import { nice } from '../../utils/displayName';
+import LoadingRows from '../../components/common/LoadingRows';
 
 /**
  * Second line of a phone collection card, kept to one short line:
@@ -210,11 +212,11 @@ export default function AdminCollections({ preset = null }) {
       </StickyFilters>
     )}
     {error && <Alert color="red" withCloseButton onClose={() => setError('')}>{error}</Alert>}
-    <Paper {...listPaperProps(isMobile)} {...reloadingStyle(loading && rows.length > 0)}>{loading && !rows.length ? <Group justify="center" p="xl"><Loader /></Group> : !rows.length ? (chips.some(Boolean) ? <EmptyResults search={search} noun="collections" onClear={reset} /> : <Text ta="center" c="dimmed" py="xl">No collections recorded yet.</Text>) : isMobile ? <CardList>{rows.map((row) => (
+    <Paper {...listPaperProps(isMobile)} {...reloadingStyle(loading && rows.length > 0)}>{loading && !rows.length ? <LoadingRows /> : !rows.length ? (chips.some(Boolean) ? <EmptyResults search={search} noun="collections" onClear={reset} /> : <Text ta="center" c="dimmed" py="xl">No collections recorded yet.</Text>) : isMobile ? <CardList>{rows.map((row) => (
       <RowCard
         key={row.payment_id}
         onClick={() => setHistoryId(row.invoice_id)}
-        title={`${row.invoice_number} · ${row.customer_name || '—'}`}
+        title={`${row.invoice_number} · ${nice(row.customer_name) || '—'}`}
         subtitle={<CardMeta row={row} />}
         amount={`${row.is_reversal ? '−' : ''}${money(Math.abs(row.amount))}`}
         amountColor={row.is_reversal ? 'orange.8' : undefined}
@@ -224,7 +226,7 @@ export default function AdminCollections({ preset = null }) {
     ))}</CardList> : <TableScroll minWidth={historyId ? 720 : 940}><Table className="pin-last" striped highlightOnHover verticalSpacing="sm"><Table.Thead><Table.Tr><Table.Th>Date</Table.Th><Table.Th>Invoice</Table.Th><Table.Th>Customer</Table.Th><Table.Th>Assigned MR</Table.Th><Table.Th ta="right">Amount</Table.Th><Table.Th>Mode</Table.Th><Table.Th>Recorded by</Table.Th><Table.Th>Invoice status</Table.Th><Table.Th /></Table.Tr></Table.Thead><Table.Tbody>{rows.map((row) => <Table.Tr key={row.payment_id} style={notCounted(row) ? { opacity: 0.6 } : undefined} onClick={() => setHistoryId(row.invoice_id)} style={{ cursor: 'pointer' }}  data-selected={historyId === row.invoice_id || undefined}>
       <Table.Td style={{ whiteSpace: 'nowrap' }}>{dayOf(row.payment_date)}<Text size="xs" c="dimmed">{timeOf(row.payment_date)}</Text></Table.Td>
       <Table.Td className="inv-no">{row.invoice_number}</Table.Td>
-      <Table.Td><CustomerHoverCard id={row.customer_id} name={row.customer_name || '—'} /></Table.Td>
+      <Table.Td><CustomerHoverCard id={row.customer_id} name={nice(row.customer_name) || '—'} /></Table.Td>
       <Table.Td>{row.mr_name || <Text span c="dimmed" size="sm">Unassigned</Text>}</Table.Td>
       <Table.Td ta="right" fw={700} c={row.is_reversal ? 'orange.8' : undefined} style={{ whiteSpace: 'nowrap' }}>{notCounted(row) ? <s>{row.is_reversal ? '−' : ''}{money(Math.abs(row.amount))}</s> : <>{row.is_reversal ? '−' : ''}{money(Math.abs(row.amount))}</>}{notCounted(row) && notCountedNote}</Table.Td>
       <Table.Td><Badge variant="light" color={row.is_reversal ? 'orange' : 'gray'}>{row.mode || '—'}</Badge>{row.transaction_reference && <Text size="xs" c="dimmed" lineClamp={1} maw={180} title={row.transaction_reference}>{row.transaction_reference}</Text>}</Table.Td>

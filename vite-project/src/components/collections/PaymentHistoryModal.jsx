@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Alert, Badge, Group, Loader, Modal, Paper, SimpleGrid, Stack, Text, Timeline } from '@mantine/core';
+import { Alert, Badge, Group, Modal, Paper, SimpleGrid, Stack, Text, Timeline } from '@mantine/core';
 import { IconArrowBackUp, IconCash } from '@tabler/icons-react';
 import { invoicesApi } from '../../api/invoicesApi';
 import { dateTime, errorText, money } from '../../utils/formatters';
 import { RecordedBy, StatusBadge } from './CollectionBadges';
+import { nice } from '../../utils/displayName';
+import LoadingRows from '../common/LoadingRows';
 
 /** Timeline of every collection entry on one invoice. */
 export default function PaymentHistoryModal({ invoiceId, onClose }) {
@@ -27,14 +29,14 @@ function History({ invoiceId }) {
   }, [invoiceId]);
 
   if (error) return <Alert color="red">{error}</Alert>;
-  if (!data) return <Group justify="center" p="xl"><Loader /></Group>;
+  if (!data) return <LoadingRows />;
   const { invoice, payments } = data;
 
   return (
     <Stack>
       <Paper withBorder p="sm" bg="var(--app-soft)">
         <Group justify="space-between" mb="xs">
-          <Text fw={700}>{invoice.invoice_number} · {invoice.customer_name || '—'}</Text>
+          <Text fw={700}>{invoice.invoice_number} · {nice(invoice.customer_name) || '—'}</Text>
           <StatusBadge status={invoice.status} />
         </Group>
         <SimpleGrid cols={3} spacing="xs">

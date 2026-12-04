@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, Button, Group, Loader, Menu, Modal, NumberInput, Paper, SegmentedControl, Select, Stack, Table, Text, TextInput, Title } from '@mantine/core';
+import { Alert, Button, Group, Menu, Modal, NumberInput, Paper, SegmentedControl, Select, Stack, Table, Text, TextInput, Title } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import { /* IconArrowBackUp, IconDots, IconHistory, */ IconArrowsSort, IconCash, IconCategory, IconCircleCheck, IconEdit, IconEye, IconPlus, IconTrash, IconUser } from '@tabler/icons-react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -47,6 +47,8 @@ import { useRememberedState } from '../../hooks/useRememberedState';
 import { offerUndo } from '../../utils/undo';
 import MoreButton from '../../components/common/MoreButton';
 import CustomerHoverCard from '../../components/customers/CustomerHoverCard';
+import { nice } from '../../utils/displayName';
+import LoadingRows from '../../components/common/LoadingRows';
 
 /*
  * Admin Invoices. Same pattern as the MR Invoices screen:
@@ -281,7 +283,7 @@ export default function AdminInvoices() {
     { label: 'Edit invoice', icon: <IconEdit size={15} />, onClick: openEdit },
     { label: 'Delete invoice', icon: <IconTrash size={15} />, color: 'red', onClick: setDeleting },
   ];
-  const contactFor = (invoice) => <ContactActions name={invoice.customer_name || 'customer'} phone={invoice.customer_phone} alternatePhone={invoice.customer_alternate_phone} whatsappOn={invoice.customer_whatsapp_on} />;
+  const contactFor = (invoice) => <ContactActions name={nice(invoice.customer_name) || 'customer'} phone={invoice.customer_phone} alternatePhone={invoice.customer_alternate_phone} whatsappOn={invoice.customer_whatsapp_on} />;
   // Laptop rows: [Collect] [⋯]. Paid rows keep an empty slot so ⋯ lines up.
   const recordButton = (invoice) => (Number(invoice.pending_amount) > 0 ? (
     <Button size="xs" variant="light" leftSection={<IconCash size={14} />} onClick={(event) => { event.stopPropagation(); setRecording(invoice); }}>Collect</Button>
@@ -338,7 +340,7 @@ export default function AdminInvoices() {
         </Stack>
       </StickyFilters>
     )}
-    <Paper {...listPaperProps(isMobile)} {...reloadingStyle(loading && invoices.length > 0)}>{loading && !shownInvoices.length ? <Group justify="center" p="xl"><Loader /></Group> : !shownInvoices.length ? (chips.some(Boolean) ? <EmptyResults search={search} noun="invoices" onClear={reset} /> : <Text ta="center" c="dimmed" py="xl">{tab === 'pending' ? 'Nothing pending. All invoices are settled.' : tab === 'paid' ? 'No paid invoices yet.' : 'No invoices yet.'}</Text>) : isMobile ? <CardList>{shownInvoices.map((invoice) => (
+    <Paper {...listPaperProps(isMobile)} {...reloadingStyle(loading && invoices.length > 0)}>{loading && !shownInvoices.length ? <LoadingRows /> : !shownInvoices.length ? (chips.some(Boolean) ? <EmptyResults search={search} noun="invoices" onClear={reset} /> : <Text ta="center" c="dimmed" py="xl">{tab === 'pending' ? 'Nothing pending. All invoices are settled.' : tab === 'paid' ? 'No paid invoices yet.' : 'No invoices yet.'}</Text>) : isMobile ? <CardList>{shownInvoices.map((invoice) => (
       <InvoiceCard
         key={invoice.id}
         invoice={invoice}
@@ -355,7 +357,7 @@ export default function AdminInvoices() {
       />
     ))}</CardList> : <TableScroll minWidth={panelOpen ? 640 : 960}><Table className="pin-last" striped highlightOnHover verticalSpacing="sm"><Table.Thead><Table.Tr><Table.Th w={36}><TickAllCell ticks={ticks} invoices={invoices} /></Table.Th><Table.Th>Invoice</Table.Th><Table.Th>Date</Table.Th><Table.Th>Customer</Table.Th><Table.Th>MR</Table.Th>{!panelOpen && <><Table.Th ta="right">Bill</Table.Th><Table.Th ta="right">Collected</Table.Th></>}<Table.Th ta="right">Pending</Table.Th><Table.Th>Status</Table.Th>{!panelOpen && <Table.Th>Recorded by</Table.Th>}<Table.Th /></Table.Tr></Table.Thead><Table.Tbody>{shownInvoices.map((invoice) => <Table.Tr key={invoice.id} onClick={() => setHistoryId(invoice.id)} style={{ cursor: 'pointer' }}  data-selected={historyId === invoice.id || undefined}>
       <Table.Td onClick={(event) => event.stopPropagation()}><TickCell ticks={ticks} invoice={invoice} /></Table.Td>
-      <Table.Td className="inv-no" style={{ whiteSpace: 'nowrap' }}>{invoice.invoice_number}</Table.Td><Table.Td style={{ whiteSpace: 'nowrap' }}>{shortDate(invoice.invoice_date)}</Table.Td><Table.Td><CustomerHoverCard id={invoice.customer_id} name={invoice.customer_name || '—'} /></Table.Td><Table.Td>{invoice.mr_name || <Text span c="dimmed" size="sm">Unassigned</Text>}</Table.Td>
+      <Table.Td className="inv-no" style={{ whiteSpace: 'nowrap' }}>{invoice.invoice_number}</Table.Td><Table.Td style={{ whiteSpace: 'nowrap' }}>{shortDate(invoice.invoice_date)}</Table.Td><Table.Td><CustomerHoverCard id={invoice.customer_id} name={nice(invoice.customer_name) || '—'} /></Table.Td><Table.Td>{invoice.mr_name || <Text span c="dimmed" size="sm">Unassigned</Text>}</Table.Td>
       {!panelOpen && <><Table.Td ta="right">{money(invoice.total_amount)}</Table.Td><Table.Td ta="right">{money(invoice.paid_amount)}</Table.Td></>}<Table.Td ta="right" fw={600} c={invoice.pending_amount ? 'red' : 'dimmed'}>{money(invoice.pending_amount)}</Table.Td>
       <Table.Td><StatusCell row={invoice} /></Table.Td>
       {!panelOpen && <Table.Td maw={170}><RecordedBy row={invoice} /></Table.Td>}

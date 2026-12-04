@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, Badge, Button, Group, Loader, Paper, SimpleGrid, Stack, Table, Text } from '@mantine/core';
+import { Alert, Badge, Button, Group, Paper, SimpleGrid, Stack, Table, Text } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
 import { IconArrowBackUp, IconFileInvoice, IconUser, IconUsers, IconCashOff } from '@tabler/icons-react';
@@ -19,6 +19,7 @@ import { useBackClose } from '../../hooks/useBackClose';
 import { dateTime, downloadErrorText, errorText, money, saveDownload, shortDate, timeOf } from '../../utils/formatters';
 import StickyFilters from '../common/StickyFilters';
 import ExportMenu from '../common/ExportMenu';
+import LoadingRows from '../common/LoadingRows';
 
 const istDay = (at) => new Date(at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
 
@@ -172,7 +173,7 @@ export default function DeletedItems({ preset, head = null }) {
       {!isMobile && error && <Alert color="red" variant="light">{error}</Alert>}
 
       <Paper {...listPaperProps(isMobile)} {...reloadingStyle(loading && rows.length > 0)}>
-        {!data ? <Group justify="center" p="xl"><Loader /></Group>
+        {!data ? <LoadingRows />
           : !rows.length ? (chips.some(Boolean) ? <EmptyResults search={search} noun="items" onClear={reset} /> : <Text ta="center" c="dimmed" py="xl">Nothing has been deleted.</Text>)
             : isMobile ? (
               <Stack gap={0}>
@@ -242,7 +243,7 @@ function DetailBody({ id, onRestored }) {
   }, [id]);
   const { item, error } = state;
   if (error) return <Alert color="red">{error}</Alert>;
-  if (!item) return <Group justify="center" p="lg"><Loader size="sm" /></Group>;
+  if (!item) return <LoadingRows />;
   const d = item.details || {};
   const restore = async () => {
     setBusy(true); setRestoreError('');

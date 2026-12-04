@@ -10,6 +10,7 @@ import { StatusBadge } from '../collections/CollectionBadges';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { money, shortDate } from '../../utils/formatters';
 import classes from './GlobalSearch.module.css';
+import { nice } from '../../utils/displayName';
 
 /** Results for the text (2+ letters), fetched 250 ms after typing stops. */
 function useResults(value) {
@@ -31,7 +32,7 @@ function CustomerLine({ c }) {
   return (
     <Group justify="space-between" wrap="nowrap" gap="sm">
       <div style={{ minWidth: 0 }}>
-        <Text size="sm" fw={600} truncate>{c.name}</Text>
+        <Text size="sm" fw={600} truncate>{nice(c.name)}</Text>
         <Text size="xs" c="dimmed" truncate>{[c.type, c.area, c.mr ? `MR ${c.mr}` : null].filter(Boolean).join(' · ')}</Text>
       </div>
       {c.pending > 0 ? <Text size="sm" fw={700} c="red.7" style={{ whiteSpace: 'nowrap' }}>{money(c.pending)}</Text> : <Text size="xs" c="dimmed">Nothing due</Text>}
@@ -44,7 +45,7 @@ function InvoiceLine({ i, badge }) {
     <Group justify="space-between" wrap="nowrap" gap="sm">
       <div style={{ minWidth: 0 }}>
         <Text size="sm" fw={600} truncate>{i.invoice_number} <Text span size="xs" c="dimmed" fw={400}>· {shortDate(i.invoice_date)}</Text></Text>
-        <Text size="xs" c="dimmed" truncate>{i.customer || '—'}</Text>
+        <Text size="xs" c="dimmed" truncate>{nice(i.customer) || '—'}</Text>
       </div>
       <Group gap={8} wrap="nowrap">
         <Text size="sm" fw={700} style={{ whiteSpace: 'nowrap' }}>{money(i.total)}</Text>
@@ -160,7 +161,7 @@ export default function GlobalSearch({ base }) {
           {empty && <Combobox.Empty>Nothing matches “{query}”.</Combobox.Empty>}
           {data?.customers.length > 0 && (
             <Combobox.Group label={groupLabel(IconUsers, 'Customers', data.customer_count, data.customers.length)}>
-              {data.customers.map((c) => <Combobox.Option key={`c${c.id}`} value={`c:${c.id}:${c.name}`} className={classes.option}><CustomerLine c={c} /></Combobox.Option>)}
+              {data.customers.map((c) => <Combobox.Option key={`c${c.id}`} value={`c:${c.id}:${nice(c.name)}`} className={classes.option}><CustomerLine c={c} /></Combobox.Option>)}
               {admin && data.customer_count > data.customers.length && <Combobox.Option value="all-c" className={classes.seeAll}>See all {data.customer_count} in Customers →</Combobox.Option>}
             </Combobox.Group>
           )}

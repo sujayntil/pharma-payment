@@ -7,6 +7,7 @@ import { lakh } from './insightsFormat';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import css from './CustomersToWatch.module.css';
 import MoreButton from '../common/MoreButton';
+import { nice } from '../../utils/displayName';
 
 /**
  * Insights > Customers to watch: two lists only.
@@ -193,9 +194,9 @@ export default function CustomersToWatch({ data, listKey, onCustomer, onOpenCust
     );
     const actions = (
       <Group gap={2} wrap="nowrap" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
-        <ContactActions size="sm" name={c.name} phone={c.phone} alternatePhone={c.alternate_phone} whatsappOn={c.whatsapp_on} />
+        <ContactActions size="sm" name={nice(c.name)} phone={c.phone} alternatePhone={c.alternate_phone} whatsappOn={c.whatsapp_on} />
         <Menu position="bottom-end" shadow="md" withinPortal>
-          <Menu.Target><MoreButton aria-label={`More actions for ${c.name}`} iconSize={16} /></Menu.Target>
+          <Menu.Target><MoreButton aria-label={`More actions for ${nice(c.name)}`} iconSize={16} /></Menu.Target>
           <Menu.Dropdown>
             <Menu.Item leftSection={<IconChartPie size={15} />} onClick={openIt}>Customer insights</Menu.Item>
             {onOpenCustomer && <Menu.Item leftSection={<IconBook2 size={15} />} onClick={() => onOpenCustomer({ id: c.customer_id, name: c.name })}>Open ledger</Menu.Item>}
@@ -209,7 +210,7 @@ export default function CustomersToWatch({ data, listKey, onCustomer, onOpenCust
       return (
         <div key={c.customer_id} className={css.card} {...keyProps}>
           <Group justify="space-between" wrap="nowrap" gap={8} align="flex-start">
-            <div style={{ minWidth: 0 }}><div className={css.nm}>{c.name}</div><div className={css.sub}>{who}</div></div>
+            <div style={{ minWidth: 0 }}><div className={css.nm}>{nice(c.name)}</div><div className={css.sub}>{who}</div></div>
             <Stake row={{ ...c, reasons }} />
           </Group>
           <div className={css.cardWhy}>{whys}</div>
@@ -222,7 +223,7 @@ export default function CustomersToWatch({ data, listKey, onCustomer, onOpenCust
     }
     return (
       <div key={c.customer_id} className={css.row} {...keyProps}>
-        <span style={{ minWidth: 0 }}><div className={css.nm}>{c.name}</div><div className={css.sub}>{who}</div></span>
+        <span style={{ minWidth: 0 }}><div className={css.nm}>{nice(c.name)}</div><div className={css.sub}>{who}</div></span>
         <span style={{ minWidth: 0 }} className={css.whys}>{whys}</span>
         {visual}
         <Stake row={{ ...c, reasons }} />

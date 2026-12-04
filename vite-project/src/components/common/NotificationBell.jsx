@@ -11,6 +11,8 @@ import { dayOf, money, timeOf } from '../../utils/formatters';
 import { BELL_REFRESH_EVENT } from '../../utils/appEvents';
 import PaymentAlerts from './PaymentAlerts';
 import BellRow from './BellRow';
+import { nice } from '../../utils/displayName';
+import LoadingRows from './LoadingRows';
 
 
 // The bell shows the 5 newest collections; "See all collections" has the rest.
@@ -106,7 +108,7 @@ export default function NotificationBell({ size = 38 }) {
   const list = (
     <Stack gap={0}>
       {monthLines}
-      {loading && !data.items.length ? <Group justify="center" p="lg"><Loader size="sm" /></Group>
+      {loading && !data.items.length ? <LoadingRows />
         : failed && !data.items.length ? <Text size="sm" c="dimmed" ta="center" p="lg">Couldn't load collections. Check your connection.</Text>
           : !data.items.length ? (months.length ? null : <Text size="sm" c="dimmed" ta="center" p="lg">No collections yet.</Text>)
             : data.items.map((item) => <BellItem key={item.payment_id} item={item} onOpen={() => go(`/admin/invoices?invoice=${item.invoice_id}`)} />)}
@@ -199,7 +201,7 @@ function BellItem({ item, onOpen }) {
     >
       <BellRow
         dot={item.is_new && 'green.6'}
-        title={item.customer_name || '—'}
+        title={nice(item.customer_name) || '—'}
         detail={[item.invoice_number, by, reversal ? null : item.mode].filter(Boolean).join(' · ')}
         badge={reversal && <Badge size="xs" color="orange" variant="light">Reversal</Badge>}
         amount={`${reversal ? '−' : '+'}${money(Math.abs(item.amount))}`}

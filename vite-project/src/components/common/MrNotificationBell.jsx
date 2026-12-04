@@ -11,6 +11,8 @@ import { dayOf, money, timeOf } from '../../utils/formatters';
 import { BELL_REFRESH_EVENT } from '../../utils/appEvents';
 import PaymentAlerts from './PaymentAlerts';
 import BellRow from './BellRow';
+import { nice } from '../../utils/displayName';
+import LoadingRows from './LoadingRows';
 
 const BELL_SIZE = 10;
 
@@ -95,7 +97,7 @@ export default function MrNotificationBell({ size = 36 }) {
   );
   const list = (
     <Stack gap={0}>
-      {loading && !data.items.length ? <Group justify="center" p="lg"><Loader size="sm" /></Group>
+      {loading && !data.items.length ? <LoadingRows />
         : failed && !data.items.length ? <Text size="sm" c="dimmed" ta="center" p="lg">Couldn't load updates. Check your connection.</Text>
           : !data.items.length ? (
             <Box p="lg" ta="center">
@@ -165,7 +167,7 @@ function UpdateItem({ item, onOpen }) {
     >
       <BellRow
         dot={item.is_new && 'green.6'}
-        title={item.customer_name || '—'}
+        title={nice(item.customer_name) || '—'}
         detail={detail.filter(Boolean).join(' · ')}
         badge={reversal && <Badge size="xs" color="orange" variant="light">Reversed</Badge>}
         amount={`${reversal ? '−' : '+'}${money(Math.abs(item.amount))}`}
@@ -193,7 +195,7 @@ function RemovedItem({ item }) {
           <Group justify="space-between" gap="xs" wrap="nowrap">
             <Text size="sm" fw={600} truncate c="dimmed">
               🗑️ {many ? `${item.invoice_count} invoices removed` : `${item.invoice_number} removed`}
-              <Text span size="sm" fw={400} c="var(--mantine-color-text)"> · {item.customer_name || '—'}</Text>
+              <Text span size="sm" fw={400} c="var(--mantine-color-text)"> · {nice(item.customer_name) || '—'}</Text>
             </Text>
             <Text size="xs" c="dimmed" style={{ whiteSpace: 'nowrap' }}>{when(item.at)}</Text>
           </Group>

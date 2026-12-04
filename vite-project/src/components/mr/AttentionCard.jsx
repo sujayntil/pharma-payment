@@ -6,6 +6,7 @@ import ContactActions from '../customers/ContactActions';
 import { useAppRefresh } from '../../hooks/useAppRefresh';
 import { money } from '../../utils/formatters';
 import css from './AttentionCard.module.css';
+import { nice } from '../../utils/displayName';
 
 const SHOW = 5;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -124,11 +125,11 @@ export default function AttentionCard({ onOpenCustomer }) {
         {loading ? <div className={css.empty}><Loader size="sm" /></div> : !rows.length ? (
           <Text className={css.empty}>{view === 'overdue' ? 'No overdue bills. Nice work.' : 'Everyone is buying as usual.'}</Text>
         ) : shown.map((r) => (view === 'overdue' ? (
-          <Row key={r.customer_id} name={r.customer} tone="red" onOpen={() => open(r)} contact={contact(r)}
+          <Row key={r.customer_id} name={nice(r.customer)} tone="red" onOpen={() => open(r)} contact={contact(r)}
             sub={<><b data-tone="red">{plural(r.days_overdue, 'day')}</b> · {plural(r.invoice_count, 'bill')}</>}
             amount={r.overdue_amount} />
         ) : (
-          <Row key={r.customer_id} name={r.customer} tone="blue" onOpen={() => open(r)} contact={contact(r)}
+          <Row key={r.customer_id} name={nice(r.customer)} tone="blue" onOpen={() => open(r)} contact={contact(r)}
             sub={r.reason} aside={<Spark months={r.months} />} />
         )))}
         {rows.length > SHOW && (

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, Button, Group, Loader, Menu, Modal, NumberInput, Paper, Progress, Select, SimpleGrid, Stack, Text, TextInput, Timeline } from '@mantine/core';
+import { Alert, Button, Group, Menu, Modal, NumberInput, Paper, Progress, Select, SimpleGrid, Stack, Text, TextInput, Timeline } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { IconArrowBackUp, IconCalendarEvent, IconCash, IconEdit, IconTrash } from '@tabler/icons-react';
 import { invoicesApi } from '../../api/invoicesApi';
@@ -21,6 +21,8 @@ import ContactActions from '../customers/ContactActions';
 import css from './InvoiceHistory.module.css';
 import { useAppRefresh } from '../../hooks/useAppRefresh';
 import MoreButton from '../common/MoreButton';
+import { nice } from '../../utils/displayName';
+import LoadingRows from '../common/LoadingRows';
 
 /**
  * The one invoice history view. Bottom sheet on phones, side panel on
@@ -186,7 +188,7 @@ function HistoryBody({ invoiceId, onChanged, onRecord, refreshKey, actions }) {
 
   // A failed background refresh keeps the invoice on screen.
   if (error && !data) return <Alert color="red">{error}</Alert>;
-  if (!data) return <Group justify="center" p="xl"><Loader /></Group>;
+  if (!data) return <LoadingRows />;
   const { invoice, events } = data;
   const due = dueText(invoice);
   const balance = Number(invoice.pending_amount);
@@ -230,10 +232,10 @@ function HistoryBody({ invoiceId, onChanged, onRecord, refreshKey, actions }) {
         <Text size="sm" c="dimmed">Invoice created on {shortDate(invoice.invoice_date || invoice.created_at)}</Text>
         {/* Customer, with call / WhatsApp icons on the right (MR and Admin). */}
         <Group justify="space-between" align="center" wrap="nowrap" gap="xs" mt={2}>
-          <Text size="sm" fw={600} style={{ overflowWrap: 'anywhere', minWidth: 0 }}>{invoice.customer_name || '—'}</Text>
+          <Text size="sm" fw={600} style={{ overflowWrap: 'anywhere', minWidth: 0 }}>{nice(invoice.customer_name) || '—'}</Text>
           <ContactActions
             size={isMobile ? 'md' : 'sm'}
-            name={invoice.customer_name || 'customer'}
+            name={nice(invoice.customer_name) || 'customer'}
             phone={invoice.customer_phone}
             alternatePhone={invoice.customer_alternate_phone}
             whatsappOn={invoice.customer_whatsapp_on}

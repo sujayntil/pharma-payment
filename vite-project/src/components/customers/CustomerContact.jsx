@@ -8,6 +8,7 @@ import { displayPhone, errorText } from '../../utils/formatters';
 import ContactActions from './ContactActions';
 import PhoneFields from './PhoneFields';
 import { phonePayload } from '../../utils/phone';
+import { nice } from '../../utils/displayName';
 
 /**
  * Contact line at the top of a customer's screen (MR):
@@ -51,7 +52,7 @@ export function CustomerContactModal({ customer, onClose, onSaved, admin = false
   useBackClose(opened, onClose);
   return (
     // zIndex 250: above the ledger drawer (200), like the collection form.
-    <Modal opened={opened} onClose={onClose} title={customer?.phone ? `Phone numbers · ${customer.name}` : `Add phone · ${customer?.name || ''}`} centered zIndex={250}>
+    <Modal opened={opened} onClose={onClose} title={customer?.phone ? `Phone numbers · ${nice(customer.name)}` : `Add phone · ${customer?.name || ''}`} centered zIndex={250}>
       {customer && <ContactForm key={customer.id} customer={customer} onClose={onClose} onSaved={onSaved} admin={admin} />}
     </Modal>
   );

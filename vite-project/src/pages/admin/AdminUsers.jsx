@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, Badge, Button, Group, Loader, Menu, Modal, Paper, Select, Stack, Table, Text, TextInput } from '@mantine/core';
+import { Alert, Badge, Button, Group, Menu, Modal, Paper, Select, Stack, Table, Text, TextInput } from '@mantine/core';
 import { IconBellOff, IconPlus } from '@tabler/icons-react';
 import { adminApi } from '../../api/adminApi';
 import { useAuth } from '../../hooks/useAppStore';
@@ -10,6 +10,7 @@ import TableScroll from '../../components/common/TableScroll';
 import TitleBar from '../../components/common/TitleBar';
 import StickyFilters from '../../components/common/StickyFilters';
 import MoreButton from '../../components/common/MoreButton';
+import LoadingRows from '../../components/common/LoadingRows';
 
 const emptyUser = { name: '', employee_code: '', role: 'MR', phone: '', password: '', title: 'KING' };
 const TITLES = [{ value: 'KING', label: '👑 King' }, { value: 'QUEEN', label: '👸 Queen' }];
@@ -44,7 +45,7 @@ export default function AdminUsers() {
         <Menu.Target><MoreButton variant="default" size="lg" aria-label="More user actions" iconSize={16} /></Menu.Target>
         <Menu.Dropdown><Menu.Item leftSection={<IconBellOff size={15} />} onClick={() => setClearing('all')}>Clear all MRs' bells</Menu.Item></Menu.Dropdown>
       </Menu>
-    )}</Group></TitleBar></StickyFilters>{error && <Alert color="red" onClose={() => setError('')} withCloseButton>{error}</Alert>}{notice && <Alert color="green" onClose={() => setNotice('')} withCloseButton>{notice}</Alert>}<Paper withBorder p="md">{loading ? <Group justify="center" p="xl"><Loader /></Group> : isMobile ? <CardList>{users.map((target) => (
+    )}</Group></TitleBar></StickyFilters>{error && <Alert color="red" onClose={() => setError('')} withCloseButton>{error}</Alert>}{notice && <Alert color="green" onClose={() => setNotice('')} withCloseButton>{notice}</Alert>}<Paper withBorder p="md">{loading ? <LoadingRows /> : isMobile ? <CardList>{users.map((target) => (
       <RowCard
         key={target.id}
         title={target.name}

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Tooltip, Alert, Badge, Button, Group, Loader, Menu, Paper, SimpleGrid, Stack, Table, Text, Title } from '@mantine/core';
+import { Tooltip, Alert, Badge, Button, Group, Menu, Paper, SimpleGrid, Stack, Table, Text, Title } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import { IconArrowsSort, IconBook, IconBrandWhatsapp, IconCash, IconCategory, IconEdit, IconTrash, IconUser } from '@tabler/icons-react';
 import { customersApi } from '../../api/customersApi';
@@ -46,6 +46,8 @@ import TitleBar, { MiniStat } from '../../components/common/TitleBar';
 import { useRememberedState } from '../../hooks/useRememberedState';
 import { offerUndo } from '../../utils/undo';
 import MoreButton from '../../components/common/MoreButton';
+import { nice } from '../../utils/displayName';
+import LoadingRows from '../../components/common/LoadingRows';
 const BLANK_LEDGER = { range: EMPTY_RANGE, status: '', due: '', overdueDays: '' };
 
 /** openCustomer: optional { id, name } to open straight into that ledger (from the Dashboard). */
@@ -149,12 +151,12 @@ export default function AdminCustomers({ openCustomer = null }) {
   const reloadLedger = () => setLedgerRefresh((value) => value + 1);
   // Clicking the row opens the ledger; Edit/Delete stop the click so they don't also open it.
   const customerActions = (customer) => <Group gap="xs" wrap="nowrap" justify="flex-end" onClick={(event) => event.stopPropagation()}>{/* Disabled: replaced by clicking the row. Re-enable if needed.
-  <Button size="xs" variant="light" onClick={() => openLedger(customer)}>Ledger</Button> */}{/* Laptop rows: [Collect all] [⋯]; settled rows keep an empty slot so ⋯ lines up. */}{Number(customer.pending_amount) > 0 ? <Button size="xs" leftSection={<IconCash size={14} />} onClick={collectAll(customer)} aria-label={`Collect all from ${customer.name}`}>Collect all</Button> : <div style={{ width: 98 }} />}{customerMenu(customer)}</Group>;
+  <Button size="xs" variant="light" onClick={() => openLedger(customer)}>Ledger</Button> */}{/* Laptop rows: [Collect all] [⋯]; settled rows keep an empty slot so ⋯ lines up. */}{Number(customer.pending_amount) > 0 ? <Button size="xs" leftSection={<IconCash size={14} />} onClick={collectAll(customer)} aria-label={`Collect all from ${nice(customer.name)}`}>Collect all</Button> : <div style={{ width: 98 }} />}{customerMenu(customer)}</Group>;
   // Phones: Edit / Delete live in a ⋯ menu so Delete is not one slip away.
   const customerMenu = (customer) => (
     <div onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
       <Menu position="bottom-end" shadow="md" withinPortal>
-        <Menu.Target><MoreButton size="lg" aria-label={`More actions for ${customer.name}`} iconSize={18} /></Menu.Target>
+        <Menu.Target><MoreButton size="lg" aria-label={`More actions for ${nice(customer.name)}`} iconSize={18} /></Menu.Target>
         <Menu.Dropdown>
           <Menu.Item leftSection={<IconBook size={15} />} onClick={() => openLedger(customer)}>View ledger</Menu.Item>
           <Menu.Item leftSection={<IconEdit size={15} />} onClick={() => openEdit(customer)}>Edit customer</Menu.Item>
@@ -204,7 +206,7 @@ export default function AdminCustomers({ openCustomer = null }) {
   const setHidden = (id, hidden) => setHiddenIds((current) => { const next = new Set(current); if (hidden) next.add(id); else next.delete(id); return next; });
   const deleteCustomer = (customer) => deleteWithUndo({
     path: `/customers/${customer.id}`,
-    message: `${customer.name} deleted`,
+    message: `${nice(customer.name)} deleted`,
     onHide: () => setHidden(customer.id, true),
     onRestore: () => setHidden(customer.id, false),
     onDone: () => setRefresh((value) => value + 1),
@@ -238,7 +240,7 @@ export default function AdminCustomers({ openCustomer = null }) {
       <FilterSelect placeholder="Sort" icon={<IconArrowsSort size={16} />} data={SORTS} value={filters.sort || 'pending'} clearable={false} allowDeselect={false} onChange={(next) => update({ sort: next === 'pending' ? '' : next })} />
     </FilterBar>
     </Stack></StickyFilters>
-    <Paper {...listPaperProps(isMobile)} {...reloadingStyle(loading && customers.length > 0)}>{loading && !customers.length ? <Group justify="center" p="xl"><Loader /></Group> : !shownCustomers.length ? (chips.some(Boolean) ? <EmptyResults search={search} noun="customers" onClear={reset} /> : <Text ta="center" c="dimmed" py="xl">No customers yet.</Text>) : isMobile ? <CardList>{shownCustomers.map((customer) => (
+    <Paper {...listPaperProps(isMobile)} {...reloadingStyle(loading && customers.length > 0)}>{loading && !customers.length ? <LoadingRows /> : !shownCustomers.length ? (chips.some(Boolean) ? <EmptyResults search={search} noun="customers" onClear={reset} /> : <Text ta="center" c="dimmed" py="xl">No customers yet.</Text>) : isMobile ? <CardList>{shownCustomers.map((customer) => (
       <SelectableRowCard
         key={customer.id}
         onOpen={() => openLedger(customer)}
@@ -246,8 +248,8 @@ export default function AdminCustomers({ openCustomer = null }) {
         selecting={customerTicks.count > 0}
         selected={customerTicks.isTicked(customer)}
         onToggle={() => customerTicks.toggle(customer)}
-        label={customer.name}
-        title={customer.name}
+        label={nice(customer.name)}
+        title={nice(customer.name)}
         subtitle={[customer.type, displayPhone(customer.phone), displayPhone(customer.alternate_phone)].filter(Boolean).join(' · ') || undefined}
         amount={money(customer.pending_amount)}
         amountLabel={Number(customer.pending_amount) > 0 ? 'pending' : 'settled'}
@@ -260,13 +262,13 @@ export default function AdminCustomers({ openCustomer = null }) {
               {' · '}{customer.invoice_count} {Number(customer.invoice_count) === 1 ? 'invoice' : 'invoices'}
             </Text>
             <Group gap={4} wrap="nowrap" style={{ flexShrink: 0 }}>
-              {Number(customer.pending_amount) > 0 && <Button size="sm" leftSection={<IconCash size={15} />} onClick={collectAll(customer)} onKeyDown={(event) => event.stopPropagation()} aria-label={`Collect all from ${customer.name}`}>Collect all</Button>}
+              {Number(customer.pending_amount) > 0 && <Button size="sm" leftSection={<IconCash size={15} />} onClick={collectAll(customer)} onKeyDown={(event) => event.stopPropagation()} aria-label={`Collect all from ${nice(customer.name)}`}>Collect all</Button>}
               {customerMenu(customer)}
             </Group>
           </Group>
         )}
       />
-    ))}</CardList> : <TableScroll minWidth={900}><Table miw={900} highlightOnHover verticalSpacing="sm"><Table.Thead><Table.Tr><Table.Th w={36}><TickAllCell ticks={customerTicks} invoices={shownCustomers} /></Table.Th><Table.Th>Customer</Table.Th><Table.Th>Type</Table.Th><Table.Th>Phone</Table.Th><Table.Th>MR</Table.Th><Table.Th>Invoices</Table.Th><Table.Th ta="right">Pending</Table.Th><Table.Th>Last invoice</Table.Th><Table.Th /></Table.Tr></Table.Thead><Table.Tbody>{shownCustomers.map((customer) => <Table.Tr key={customer.id} onClick={() => openLedger(customer)} style={{ cursor: 'pointer' }}><Table.Td onClick={(event) => event.stopPropagation()}><TickCell ticks={customerTicks} invoice={customer} label={customer.name} /></Table.Td><Table.Td fw={600}>{customer.name}</Table.Td><Table.Td>{customer.type || '—'}</Table.Td><Table.Td style={{ whiteSpace: 'nowrap' }}>{displayPhone(customer.phone) || '—'}{customer.whatsapp_on === 'main' && <IconBrandWhatsapp size={14} color="#25D366" style={{ marginLeft: 4, verticalAlign: -2 }} aria-label="WhatsApp" />}{customer.alternate_phone && <Text size="xs" c="dimmed">Alt {displayPhone(customer.alternate_phone)}{customer.whatsapp_on === 'alternate' && <IconBrandWhatsapp size={13} color="#25D366" style={{ marginLeft: 4, verticalAlign: -2 }} aria-label="WhatsApp" />}</Text>}</Table.Td><Table.Td>{customer.mr_name || <Badge color="gray" variant="light">Unassigned</Badge>}</Table.Td><Table.Td>{customer.invoice_count}</Table.Td><Table.Td ta="right" fw={700} c={Number(customer.pending_amount) > 0 ? 'red' : 'dimmed'} style={{ whiteSpace: 'nowrap' }}>{money(customer.pending_amount)}</Table.Td><Table.Td style={{ whiteSpace: 'nowrap' }}>{customer.latest_invoice_date ? shortDate(customer.latest_invoice_date) : '—'}</Table.Td><Table.Td>{customerActions(customer)}</Table.Td></Table.Tr>)}</Table.Tbody></Table></TableScroll>}
+    ))}</CardList> : <TableScroll minWidth={900}><Table miw={900} highlightOnHover verticalSpacing="sm"><Table.Thead><Table.Tr><Table.Th w={36}><TickAllCell ticks={customerTicks} invoices={shownCustomers} /></Table.Th><Table.Th>Customer</Table.Th><Table.Th>Type</Table.Th><Table.Th>Phone</Table.Th><Table.Th>MR</Table.Th><Table.Th>Invoices</Table.Th><Table.Th ta="right">Pending</Table.Th><Table.Th>Last invoice</Table.Th><Table.Th /></Table.Tr></Table.Thead><Table.Tbody>{shownCustomers.map((customer) => <Table.Tr key={customer.id} onClick={() => openLedger(customer)} style={{ cursor: 'pointer' }}><Table.Td onClick={(event) => event.stopPropagation()}><TickCell ticks={customerTicks} invoice={customer} label={nice(customer.name)} /></Table.Td><Table.Td fw={600}>{nice(customer.name)}</Table.Td><Table.Td>{customer.type || '—'}</Table.Td><Table.Td style={{ whiteSpace: 'nowrap' }}>{displayPhone(customer.phone) || '—'}{customer.whatsapp_on === 'main' && <IconBrandWhatsapp size={14} color="#25D366" style={{ marginLeft: 4, verticalAlign: -2 }} aria-label="WhatsApp" />}{customer.alternate_phone && <Text size="xs" c="dimmed">Alt {displayPhone(customer.alternate_phone)}{customer.whatsapp_on === 'alternate' && <IconBrandWhatsapp size={13} color="#25D366" style={{ marginLeft: 4, verticalAlign: -2 }} aria-label="WhatsApp" />}</Text>}</Table.Td><Table.Td>{customer.mr_name || <Badge color="gray" variant="light">Unassigned</Badge>}</Table.Td><Table.Td>{customer.invoice_count}</Table.Td><Table.Td ta="right" fw={700} c={Number(customer.pending_amount) > 0 ? 'red' : 'dimmed'} style={{ whiteSpace: 'nowrap' }}>{money(customer.pending_amount)}</Table.Td><Table.Td style={{ whiteSpace: 'nowrap' }}>{customer.latest_invoice_date ? shortDate(customer.latest_invoice_date) : '—'}</Table.Td><Table.Td>{customerActions(customer)}</Table.Td></Table.Tr>)}</Table.Tbody></Table></TableScroll>}
       <ListPagination total={total} page={page} onChange={setPage} searchActive={Boolean(debouncedSearch.trim())} label="customers" pageSize={pageSize} onPageSizeChange={setPageSize} />
     </Paper>
     <TickedBar ticks={customerTicks} invoices={shownCustomers} showTotal={false} onDelete={deleteManyCustomers} deleteLabel="Delete customers" />
@@ -334,7 +336,7 @@ export default function AdminCustomers({ openCustomer = null }) {
         </FilterBar>
         </Stack>
         </StickyFilters>
-        {!ledger ? <Group justify="center" p="xl"><Loader /></Group> : <div {...reloadingStyle(ledgerLoading)}>{!ledger.invoices.length ? (ledgerChips.some(Boolean) ? <EmptyResults search={ledgerSearch} noun="invoices" onClear={resetLedger} /> : <Text ta="center" c="dimmed" py="xl">No invoices for this customer yet.</Text>) : <>{isMobile ? <CardList>{ledger.invoices.map((invoice) => (
+        {!ledger ? <LoadingRows /> : <div {...reloadingStyle(ledgerLoading)}>{!ledger.invoices.length ? (ledgerChips.some(Boolean) ? <EmptyResults search={ledgerSearch} noun="invoices" onClear={resetLedger} /> : <Text ta="center" c="dimmed" py="xl">No invoices for this customer yet.</Text>) : <>{isMobile ? <CardList>{ledger.invoices.map((invoice) => (
           <InvoiceCard key={invoice.invoice_id} invoice={invoice} customerType={ledger.customer?.type ?? selected?.type} showCustomer={false} onOpen={() => setHistoryId(invoice.invoice_id)} onCollect={setRecording} onSelect={ticks.toggle} selected={ticks.isTicked(invoice)} selecting={ticks.count > 0} />
         ))}</CardList> : <TableScroll minWidth={680}><Table miw={680} verticalSpacing="sm"><Table.Thead><Table.Tr><Table.Th w={36}>{ledger && <TickAllCell ticks={ticks} invoices={ledger.invoices} />}</Table.Th><Table.Th>Invoice</Table.Th><Table.Th>Date</Table.Th>{/* Disabled: MR is shown once in the header. Re-enable if needed. <Table.Th>MR</Table.Th> */}<Table.Th ta="right">Amount</Table.Th><Table.Th ta="right">Pending</Table.Th><Table.Th>Status</Table.Th><Table.Th>Recorded by</Table.Th><Table.Th /></Table.Tr></Table.Thead><Table.Tbody>{ledger.invoices.map((invoice) => <Table.Tr key={invoice.invoice_id} onClick={() => setHistoryId(invoice.invoice_id)} style={{ cursor: 'pointer' }}>
           <Table.Td onClick={(event) => event.stopPropagation()}><TickCell ticks={ticks} invoice={invoice} /></Table.Td>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Alert, Anchor, Badge, Box, Collapse, Group, Loader, Paper, SegmentedControl, Stack, Text, ThemeIcon, UnstyledButton, Tooltip } from '@mantine/core';
+import { Alert, Anchor, Badge, Box, Collapse, Group, Paper, SegmentedControl, Stack, Text, ThemeIcon, UnstyledButton, Tooltip } from '@mantine/core';
 import DeletedItems from '../../components/audit/DeletedItems';
 import { useDebouncedValue } from '@mantine/hooks';
 import {
@@ -23,6 +23,7 @@ import StickyFilters from '../../components/common/StickyFilters';
 import { useRememberedState } from '../../hooks/useRememberedState';
 import { offerUndo } from '../../utils/undo';
 import TitleBar from '../../components/common/TitleBar';
+import LoadingRows from '../../components/common/LoadingRows';
 
 const TYPES = [
   { value: 'collections', label: 'Collections' },
@@ -149,7 +150,7 @@ function ActivityLog({ head }) {
       </Stack></StickyFilters>
       {error && <Alert color="red" variant="light">{error}</Alert>}
       <Paper {...listPaperProps(isMobile)} {...reloadingStyle(loading && data.items.length > 0)}>
-        {loading && !data.items.length ? <Group justify="center" p="xl"><Loader /></Group>
+        {loading && !data.items.length ? <LoadingRows />
           : !data.items.length ? (chips.some(Boolean) ? <EmptyResults search={search} noun="entries" onClear={reset} /> : <Text ta="center" c="dimmed" py="xl">Nothing recorded yet.</Text>)
             : (
               <Stack gap={0}>

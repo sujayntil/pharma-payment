@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from './hooks/useAppStore';
 
@@ -30,6 +31,12 @@ function RootRedirect() {
 }
 
 export default function App() {
+  const { role } = useAuth();
+  // Font follows the signed-in role (fonts.css): Lexend for MRs, Inter otherwise.
+  useEffect(() => {
+    if (role) document.documentElement.dataset.role = role;
+    else delete document.documentElement.dataset.role;
+  }, [role]);
   return (
     <Routes>
       {/* Public routes */}

@@ -9,6 +9,7 @@ import { displayPhone, errorText } from '../../utils/formatters';
 import { phonePayload } from '../../utils/phone';
 import { CUSTOMER_TYPES } from '../../utils/customerTypes';
 import { autoFocusOnLaptop } from '../../utils/focus';
+import { nice } from '../../utils/displayName';
 
 const NEW = '__new__';
 const today = () => new Date().toISOString().slice(0, 10);
@@ -98,7 +99,7 @@ function ManualInvoiceForm({ onClose, onSaved, mrOptions }) {
 
   const options = matches.map((customer) => (
     <Combobox.Option value={String(customer.id)} key={customer.id}>
-      <Text size="sm">{customer.name}</Text>
+      <Text size="sm">{nice(customer.name)}</Text>
       <Text size="xs" c="dimmed">{[customer.mr_name || 'Not assigned', customer.type, displayPhone(customer.phone)].filter(Boolean).join(' · ')}</Text>
     </Combobox.Option>
   ));

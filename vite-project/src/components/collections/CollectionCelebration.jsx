@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { haptic } from '../../utils/haptic';
 import { Group, Portal, Text, ThemeIcon } from '@mantine/core';
 import { IconCheck } from '@tabler/icons-react';
 import '@fontsource/permanent-marker/400.css';
@@ -36,6 +37,7 @@ export default function CollectionCelebration({ celebration, onDone }) {
   useEffect(() => (celebration ? holdUpdate() : undefined), [celebration]);
   useEffect(() => {
     if (!celebration) return undefined;
+    haptic([18, 50, 18]);   // a double tap on the phone: payment recorded
     const reduced = prefersReducedMotion();
     const isAdmin = celebration.variant === 'admin';
     if (!reduced && !isAdmin) {

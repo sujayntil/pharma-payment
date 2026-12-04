@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { ActionIcon, Alert, Button, Group, Loader, Paper, SegmentedControl, Stack, Table, Text, Title, Tooltip } from '@mantine/core';
+import { ActionIcon, Alert, Button, Group, Paper, SegmentedControl, Stack, Table, Text, Title, Tooltip } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import { IconArrowsSort, IconCash, IconCategory, IconCircleCheck, IconHistory } from '@tabler/icons-react';
 import { mrApi } from '../../api/mrApi';
@@ -33,6 +33,8 @@ import { useFirstInvoiceDate } from '../../hooks/useFirstInvoiceDate';
 import TableScroll from '../../components/common/TableScroll';
 import { useRememberedState } from '../../hooks/useRememberedState';
 import { offerUndo } from '../../utils/undo';
+import { nice } from '../../utils/displayName';
+import LoadingRows from '../../components/common/LoadingRows';
 
 /*
  * MR "Invoices": one screen for what used to be "My Invoices" and "My
@@ -61,7 +63,7 @@ function tabParams(tab, only) {
 
 /** Collect is offered only while there is something to collect. */
 /** Call / WhatsApp icons for the invoice's customer. */
-const contactFor = (item, size) => <ContactActions size={size} fixedWidth={size === 'sm'} name={item.customer || 'customer'} phone={item.customer_phone} alternatePhone={item.customer_alternate_phone} whatsappOn={item.customer_whatsapp_on} />;
+const contactFor = (item, size) => <ContactActions size={size} fixedWidth={size === 'sm'} name={nice(item.customer) || 'customer'} phone={item.customer_phone} alternatePhone={item.customer_alternate_phone} whatsappOn={item.customer_whatsapp_on} />;
 
 const canRecord = (item) => Number(item.pending_amount) > 0 && (item.status === 'UNPAID' || item.status === 'PARTIAL');
 
@@ -209,7 +211,7 @@ export default function MrInvoiceList({ initialTab = 'pending' }) {
       <Text size="sm" c="dimmed">{money(data.filtered_outstanding)} pending</Text>
     </Group>
     <Paper {...listPaperProps(isMobile)} {...reloadingStyle(loading && items.length > 0)}>
-      {loading && !items.length ? <Group justify="center" p="xl"><Loader /></Group>
+      {loading && !items.length ? <LoadingRows />
         : !items.length ? (filtered ? <EmptyResults search={search} noun="invoices" onClear={reset} /> : <Text c="dimmed" ta="center" py="xl">{tab === 'pending' ? 'Nothing pending. All your invoices are settled.' : 'No invoices here yet.'}</Text>)
           : isMobile ? <CardList>{items.map((item) => <InvoiceCard
               key={item.invoice_id}
@@ -229,7 +231,7 @@ export default function MrInvoiceList({ initialTab = 'pending' }) {
                 <Table.Td onClick={(e) => e.stopPropagation()}><TickCell ticks={ticks} invoice={item} /></Table.Td>
                 <Table.Td className="inv-no">{item.invoice_number}</Table.Td>
                 <Table.Td style={{ whiteSpace: 'nowrap' }}>{shortDate(item.invoice_date)}<InvoiceAge date={item.invoice_date} pending={item.pending_amount} customerType={item.customer_type} prefix="" size="xs" block /></Table.Td>
-                <Table.Td>{item.customer || '—'}</Table.Td>
+                <Table.Td>{nice(item.customer) || '—'}</Table.Td>
                 {!panelOpen && <><Table.Td ta="right">{money(item.total_amount)}</Table.Td>
                 <Table.Td ta="right">{money(item.paid_amount)}</Table.Td></>}
                 <Table.Td ta="right" fw={700} c={Number(item.pending_amount) > 0 ? 'red' : 'green'}>{money(item.pending_amount)}</Table.Td>

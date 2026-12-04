@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, Anchor, Badge, Button, Group, Loader, Menu, Paper, SimpleGrid, Stack, Table, Tabs, Text } from '@mantine/core';
+import { Alert, Anchor, Badge, Button, Group, Menu, Paper, SimpleGrid, Stack, Table, Tabs, Text } from '@mantine/core';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { IconArrowLeft, IconCash, IconEdit } from '@tabler/icons-react';
 import { customersApi } from '../../api/customersApi';
@@ -22,6 +22,8 @@ import { useAppRefresh } from '../../hooks/useAppRefresh';
 import { errorText, money, shortDate } from '../../utils/formatters';
 import { rule } from '../../utils/marginCalc';
 import MoreButton from '../../components/common/MoreButton';
+import { nice } from '../../utils/displayName';
+import LoadingRows from '../../components/common/LoadingRows';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const monthYear = (iso) => { const [y, m] = String(iso).split('-').map(Number); return `${MONTHS[m - 1]} ${y}`; };
@@ -99,7 +101,7 @@ function InvoicesTab({ customerId, customerType, isMobile, refreshKey, onOpen, o
   }, [customerId, page, key]);
   const data = state.data;
   if (state.error) return <Alert color="red">{state.error}</Alert>;
-  if (!data) return <Group justify="center" p="xl"><Loader size="sm" /></Group>;
+  if (!data) return <LoadingRows />;
   if (!data.invoices.length) return <Text ta="center" c="dimmed" py="xl">No invoices yet.</Text>;
   return (
     <>
@@ -250,7 +252,7 @@ export default function CustomerProfile({ customerId, base }) {
   const changed = () => setReload((v) => v + 1);
 
   if (state.error) return <Stack><Anchor component="button" onClick={back}><Group gap={4}><IconArrowLeft size={15} />Back</Group></Anchor><Alert color="red">{state.error}</Alert></Stack>;
-  if (!data) return <Group justify="center" p="xl"><Loader /></Group>;
+  if (!data) return <LoadingRows />;
 
   const c = data.customer;
   const s = data.summary;
@@ -263,11 +265,11 @@ export default function CustomerProfile({ customerId, base }) {
   ];
   const actions = (
     <>
-      <ContactActions phone={c.phone} alternatePhone={c.alternate_phone} whatsappOn={c.whatsapp_on} name={c.name} size={isMobile ? 'md' : 'sm'} />
-      <LedgerShareButton customerId={c.id} customerName={c.name} params={{}} disabled={!s.bills} excel={admin} />
+      <ContactActions phone={c.phone} alternatePhone={c.alternate_phone} whatsappOn={c.whatsapp_on} name={nice(c.name)} size={isMobile ? 'md' : 'sm'} />
+      <LedgerShareButton customerId={c.id} customerName={nice(c.name)} params={{}} disabled={!s.bills} excel={admin} />
       {admin && (
         <Menu position="bottom-end" shadow="md" withinPortal>
-          <Menu.Target><MoreButton variant="default" size={36} radius="md" aria-label={`More actions for ${c.name}`} iconSize={17} /></Menu.Target>
+          <Menu.Target><MoreButton variant="default" size={36} radius="md" aria-label={`More actions for ${nice(c.name)}`} iconSize={17} /></Menu.Target>
           <Menu.Dropdown><Menu.Item leftSection={<IconEdit size={15} />} onClick={() => setEditing(c.id)}>Edit details</Menu.Item></Menu.Dropdown>
         </Menu>
       )}
@@ -279,7 +281,7 @@ export default function CustomerProfile({ customerId, base }) {
     <Stack gap="md">
       <Anchor component="button" size="sm" c="dimmed" onClick={back} style={{ alignSelf: 'flex-start' }}><Group gap={4}><IconArrowLeft size={15} />Customers</Group></Anchor>
       <div>
-        <TitleBar title={c.name} left={c.type && <Badge variant="light" color="gray" size="lg" radius="sm">{c.type}</Badge>}>{!isMobile && actions}</TitleBar>
+        <TitleBar title={nice(c.name)} left={c.type && <Badge variant="light" color="gray" size="lg" radius="sm">{c.type}</Badge>}>{!isMobile && actions}</TitleBar>
         <Text size="sm" c="dimmed" mt={4}>
           {[c.area, `MR ${c.mr_name || 'not assigned'}`, `Credit ${s.credit_days} days`, s.first_bill && `Customer since ${monthYear(s.first_bill)}`, admin && c.gstin && `GSTIN ${c.gstin}`].filter(Boolean).join(' · ')}
         </Text>

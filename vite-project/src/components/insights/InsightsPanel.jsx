@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Badge, Button, Group, Loader, Menu, NumberInput, SegmentedControl, Select, Stack, Table, Text, UnstyledButton } from '@mantine/core';
+import { Alert, Badge, Button, Group, Menu, NumberInput, SegmentedControl, Select, Stack, Table, Text, UnstyledButton } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { IconArrowLeft, IconArrowsSort, IconBook2, IconCash, IconEdit } from '@tabler/icons-react';
 import { useDebouncedValue } from '@mantine/hooks';
@@ -28,6 +28,8 @@ import { MonthBars } from './charts';
 import ModePayments from './ModePayments';
 import css from '../../pages/admin/AdminInsights.module.css';
 import MoreButton from '../common/MoreButton';
+import { nice } from '../../utils/displayName';
+import LoadingRows from '../common/LoadingRows';
 
 const STATUS_LABEL = { UNPAID: 'Unpaid', PARTIAL: 'Part paid', PAID: 'Paid' };
 
@@ -181,7 +183,7 @@ function CustomerChange({ item, filters, periodLabel, isMobile, onCustomer }) {
       </Stack>
       </StickyFilters>
       {error && <Alert color="red">{error}</Alert>}
-      {loading && !data ? <Group justify="center" p="lg"><Loader size="sm" /></Group> : (
+      {loading && !data ? <LoadingRows /> : (
         <Stack gap={0}>
           {!rows.length && <Text c="dimmed" size="sm" py="sm">{all.length ? 'Nobody matches.' : tab === 'stopped' ? 'No one stopped buying. 👍' : 'Nobody here.'}</Text>}
           {rows.map((r) => {
@@ -191,7 +193,7 @@ function CustomerChange({ item, filters, periodLabel, isMobile, onCustomer }) {
               <UnstyledButton key={r.customer_id} onClick={() => onCustomer({ id: r.customer_id, name: r.name })} py={10} style={{ borderTop: '1px solid var(--app-line)', display: 'block', width: '100%' }}>
                 <Group justify="space-between" wrap="nowrap" gap="sm" align="flex-start">
                   <div style={{ minWidth: 0 }}>
-                    <Text size="sm" fw={600} truncate>{r.name}</Text>
+                    <Text size="sm" fw={600} truncate>{nice(r.name)}</Text>
                     <Text size="xs" c="dimmed" truncate>{[r.type, r.mr || 'No MR'].join(' · ')}</Text>
                     {tab === 'stopped' && (
                       <Group gap={6} mt={4} wrap="nowrap">
@@ -333,7 +335,7 @@ function Records({ item, filters, periodLabel, scope = [], isMobile, onCustomer,
       </StickyFilters>
       {error && <Alert color="red">{error}</Alert>}
       {exportError && <Alert color="red" withCloseButton onClose={() => setExportError('')}>{exportError}</Alert>}
-      {loading && !data ? <Group justify="center" p="lg"><Loader size="sm" /></Group> : data && (
+      {loading && !data ? <LoadingRows /> : data && (
         <>
           {!items.length && <Text c="dimmed" size="sm">{narrowed ? 'Nothing matches.' : 'Nothing here.'}</Text>}
           {isMobile ? (
@@ -341,7 +343,7 @@ function Records({ item, filters, periodLabel, scope = [], isMobile, onCustomer,
               {items.map((r, index) => (
                 <Group key={`${r.invoice_id}-${index}`} justify="space-between" wrap="nowrap" py="xs" style={{ borderTop: '1px solid var(--app-line)', cursor: 'pointer', ...greyed(r) }} onClick={() => onInvoice(r.invoice_id)}>
                   <div style={{ minWidth: 0 }}>
-                    <Text size="sm" fw={600} truncate onClick={(e) => { e.stopPropagation(); onCustomer({ id: r.customer_id, name: r.customer }); }} c="green.8">{r.customer}</Text>
+                    <Text size="sm" fw={600} truncate onClick={(e) => { e.stopPropagation(); onCustomer({ id: r.customer_id, name: r.customer }); }} c="green.8">{nice(r.customer)}</Text>
                     <Text size="xs" c="dimmed">{r.invoice_number} · {shortDate(collected ? r.payment_date : r.invoice_date)}{collected && !r.not_counted ? ` · ${modeOf(r)}` : ''}</Text>
                     {collected && r.not_counted && modeCell(r)}
                     {age && <Text size="xs" fw={600} c={r.days_late >= 0 ? 'red.7' : 'dimmed'}>{dueText(r.days_late)}</Text>}
@@ -364,7 +366,7 @@ function Records({ item, filters, periodLabel, scope = [], isMobile, onCustomer,
                   <Table.Tr key={`${r.invoice_id}-${index}`} style={{ cursor: 'pointer', ...greyed(r) }} onClick={() => onInvoice(r.invoice_id)}>
                     <Table.Td fw={600}>{collected ? shortDate(r.payment_date) : r.invoice_number}</Table.Td>
                     <Table.Td c="dimmed">{collected ? r.invoice_number : shortDate(r.invoice_date)}{age && <Text size="xs" fw={600} c={r.days_late >= 0 ? 'red.7' : 'dimmed'}>{dueText(r.days_late)}</Text>}</Table.Td>
-                    <Table.Td><Text size="sm" c="green.8" style={{ cursor: 'pointer' }} onClick={(e) => { e.stopPropagation(); onCustomer({ id: r.customer_id, name: r.customer }); }}>{r.customer}</Text></Table.Td>
+                    <Table.Td><Text size="sm" c="green.8" style={{ cursor: 'pointer' }} onClick={(e) => { e.stopPropagation(); onCustomer({ id: r.customer_id, name: r.customer }); }}>{nice(r.customer)}</Text></Table.Td>
                     <Table.Td c="dimmed">{r.mr || '—'}</Table.Td>
                     <Table.Td ta="right" fw={700} className={css.num} c={collected && r.amount < 0 ? 'orange.8' : undefined}>{amountCell(r)}</Table.Td>
                     <Table.Td>{collected ? modeCell(r) : <StatusBadge status={r.status} />}</Table.Td>
@@ -382,7 +384,7 @@ function Records({ item, filters, periodLabel, scope = [], isMobile, onCustomer,
 
 function CustomerInsights({ id, isMobile, onInvoice, onCollect, onLedger, onEdit }) {
   const { loading, data: c, error } = useLoad(() => insightsApi.customer(id), String(id));
-  if (loading && !c) return <Group justify="center" p="lg"><Loader size="sm" /></Group>;
+  if (loading && !c) return <LoadingRows />;
   if (error) return <Alert color="red">{error}</Alert>;
   if (!c) return null;
   const color = TYPE_COLORS[c.type] || '#868e96';
@@ -408,14 +410,14 @@ function CustomerInsights({ id, isMobile, onInvoice, onCollect, onLedger, onEdit
       <Group gap={12} wrap="nowrap" align="flex-start">
         <span className={css.ini} style={{ width: 44, height: 44, fontSize: 14, background: `${color}22`, color }}>{ini}</span>
         <div style={{ minWidth: 0, flex: 1 }}>
-          <Text fw={700} fz={18} lh={1.25}>{c.name}</Text>
+          <Text fw={700} fz={18} lh={1.25}>{nice(c.name)}</Text>
           <Text size="sm" c="dimmed">Customer insights · {c.type}{c.mr ? ` · MR ${c.mr}` : ' · No MR'} · {c.area || 'Area not set'}</Text>
         </div>
         <Group gap={4} wrap="nowrap" style={{ flexShrink: 0 }}>
-          <ContactActions size={isMobile ? 'md' : 'sm'} name={c.name} phone={c.phone} alternatePhone={c.alternate_phone} whatsappOn={c.whatsapp_on} />
+          <ContactActions size={isMobile ? 'md' : 'sm'} name={nice(c.name)} phone={c.phone} alternatePhone={c.alternate_phone} whatsappOn={c.whatsapp_on} />
           {onEdit && (
             <Menu position="bottom-end" shadow="md" withinPortal>
-              <Menu.Target><MoreButton size={isMobile ? 'lg' : 'md'} aria-label={`More actions for ${c.name}`} iconSize={18} /></Menu.Target>
+              <Menu.Target><MoreButton size={isMobile ? 'lg' : 'md'} aria-label={`More actions for ${nice(c.name)}`} iconSize={18} /></Menu.Target>
               <Menu.Dropdown>
                 <Menu.Item leftSection={<IconEdit size={15} />} onClick={() => onEdit(c.customer_id)}>Edit details</Menu.Item>
               </Menu.Dropdown>
@@ -477,7 +479,7 @@ function CustomerInvoices({ c, onInvoice }) {
   return (
     <>
       {c.invoice_count > 0 && <SearchInput className="" value={search} onChange={setSearch} placeholder="Search this customer's invoices" mb={8} />}
-      {searching && !result && <Group justify="center" p="md"><Loader size="sm" /></Group>}
+      {searching && !result && <LoadingRows />}
       {result?.error && <Alert color="red">{result.error}</Alert>}
       {result && !result.error && !rows.length && <Text size="sm" c="dimmed" py="sm">No invoices match “{query}”.</Text>}
       <Stack gap={0}>
@@ -517,14 +519,14 @@ function Targets({ onSaved }) {
       <div><Text fw={700} fz={18}>Set targets</Text><Text size="sm" c="dimmed">{label} · next months keep these until you change them</Text></div>
       {error && <Alert color="red">{error}</Alert>}
       {saveError && <Alert color="red">{saveError}</Alert>}
-      {loading || !rows ? <Group justify="center" p="lg"><Loader size="sm" /></Group> : (
+      {loading || !rows ? <LoadingRows /> : (
         <>
           {!rows.length && <Text c="dimmed" size="sm">Add MRs in Users first.</Text>}
           {rows.map((r, index) => (
             <Group key={r.mr_id} align="flex-end" wrap="nowrap" gap="sm">
-              <Text fw={600} w={90} truncate pb={8}>{r.name}</Text>
-              <NumberInput label={index === 0 ? 'Sales target' : undefined} aria-label={`${r.name} sales target`} prefix="₹" thousandSeparator="," thousandsGroupStyle="lakh" min={0} allowNegative={false} decimalScale={0} value={r.sales_target ?? ''} onChange={(v) => set(index, 'sales_target', v)} style={{ flex: 1 }} />
-              <NumberInput label={index === 0 ? 'Collection target' : undefined} aria-label={`${r.name} collection target`} prefix="₹" thousandSeparator="," thousandsGroupStyle="lakh" min={0} allowNegative={false} decimalScale={0} value={r.collection_target ?? ''} onChange={(v) => set(index, 'collection_target', v)} style={{ flex: 1 }} />
+              <Text fw={600} w={90} truncate pb={8}>{nice(r.name)}</Text>
+              <NumberInput label={index === 0 ? 'Sales target' : undefined} aria-label={`${nice(r.name)} sales target`} prefix="₹" thousandSeparator="," thousandsGroupStyle="lakh" min={0} allowNegative={false} decimalScale={0} value={r.sales_target ?? ''} onChange={(v) => set(index, 'sales_target', v)} style={{ flex: 1 }} />
+              <NumberInput label={index === 0 ? 'Collection target' : undefined} aria-label={`${nice(r.name)} collection target`} prefix="₹" thousandSeparator="," thousandsGroupStyle="lakh" min={0} allowNegative={false} decimalScale={0} value={r.collection_target ?? ''} onChange={(v) => set(index, 'collection_target', v)} style={{ flex: 1 }} />
             </Group>
           ))}
           {rows.some((r) => r.carried) && <Badge variant="light" color="gray" style={{ alignSelf: 'flex-start' }}>Some targets are carried over from an earlier month</Badge>}

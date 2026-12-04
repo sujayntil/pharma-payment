@@ -7,6 +7,18 @@ Every version of the Portal, newest first. The version number shows in the app's
 
 Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
 
+## v2.18.0 — 2026-12-04
+
+Website only
+
+- Fonts by role: Admin uses Inter (clean, even numbers), MRs use Lexend (extra readable outdoors). Bold text is drawn a step lighter, so screens feel calmer. Invoice numbers stay in the typewriter font.
+- Customer names that arrive in ALL CAPS from Tally show in normal case ("Manal Pharma Care"). Display only: data, search and exports keep the original.
+- Premium finish: main buttons have a soft gradient and glow; light badges have a fine outline (light mode).
+- Ticked cards: one clear signal (emerald border, solid tick, faint tint); each card's Collect is hidden while ticking (collect from the bottom bar).
+- Numbers: every digit the same width so amounts line up; the MR Pending figure counts up with a lighter ₹.
+- A short vibration when ticking an invoice and when a payment is recorded (Android phones).
+- Lists show shimmering placeholder rows while loading instead of a spinner.
+
 ## v2.17.3 — 2026-12-04
 
 Website only

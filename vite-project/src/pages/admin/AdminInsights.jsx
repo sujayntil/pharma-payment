@@ -20,6 +20,7 @@ import { useRememberedState } from '../../hooks/useRememberedState';
 import { offerUndo } from '../../utils/undo';
 import TitleBar from '../../components/common/TitleBar';
 import StickyFilters from '../../components/common/StickyFilters';
+import { nice } from '../../utils/displayName';
 
 const TYPES = TYPE_GROUPS;
 const NOT_SET = '__none__';
@@ -138,7 +139,7 @@ export default function AdminInsights({ onOpenCustomer }) {
   const custRow = (c, right, sub) => (
     <button type="button" key={`${c.customer_id}-${sub || ''}`} className={css.row} onClick={() => open({ kind: 'customer', id: c.customer_id, name: c.name })}>
       <span className={css.ini} style={{ background: `${TYPE_COLORS[c.type] || '#868e96'}22`, color: TYPE_COLORS[c.type] || '#868e96' }}>{initials(c.name)}</span>
-      <span style={{ flex: 1, minWidth: 0 }}><div className={css.nm}>{c.name}</div><div className={css.sub}>{sub || [c.type, c.mr].filter(Boolean).join(' · ')}</div></span>
+      <span style={{ flex: 1, minWidth: 0 }}><div className={css.nm}>{nice(c.name)}</div><div className={css.sub}>{sub || [c.type, c.mr].filter(Boolean).join(' · ')}</div></span>
       {right}
     </button>
   );
@@ -304,7 +305,7 @@ export default function AdminInsights({ onOpenCustomer }) {
                   {data.by_mr.rows.map((r) => {
                     return (
                       <tr key={r.mr_id} onClick={() => toggle(setMrId, mrId, r.mr_id)} style={mrId !== null && mrId !== r.mr_id ? { opacity: 0.45 } : undefined}>
-                        <td className={css.left}><b>{r.name}</b></td>
+                        <td className={css.left}><b>{nice(r.name)}</b></td>
                         <td><b>{lakh(r.sales)}</b></td>
                         <td>{lakh(r.collected)}</td>
                         <td>{lakh(r.owed)}</td>

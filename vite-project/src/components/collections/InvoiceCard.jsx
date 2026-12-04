@@ -68,7 +68,7 @@ export default function InvoiceCard({ invoice, customerType, showCustomer = true
         {onCollect && !settled ? (
           <>
             {recorder && <Text size="xs" c="dimmed" style={{ minWidth: 0 }} truncate>by <Text span size="xs" fw={600} c="var(--mantine-color-text)">{label(recorder)}</Text></Text>}
-            <Button size="compact-sm" variant="light" ml="auto" leftSection={<IconCash size={14} />} disabled={selecting} style={{ flexShrink: 0 }}
+            <Button size="compact-sm" variant="light" ml="auto" leftSection={<IconCash size={14} />} disabled={selecting} style={{ flexShrink: 0, visibility: selecting ? 'hidden' : undefined }}
               onClick={(event) => { event.stopPropagation(); onCollect(invoice); }} onPointerDown={(event) => event.stopPropagation()}>Collect</Button>
           </>
         ) : (recorder || !settled) && (
@@ -77,7 +77,7 @@ export default function InvoiceCard({ invoice, customerType, showCustomer = true
           </Text>
         )}
       </>}
-      // While selecting, Collect greys out in place (nothing moves); call / WhatsApp stay.
+      // While selecting, Collect is hidden in place (nothing moves); call / WhatsApp stay.
       actions={actions && <div data-selecting={selecting || undefined} className={classes.actionsWrap}>{actions}</div>}
     />
   );

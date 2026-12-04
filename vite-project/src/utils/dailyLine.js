@@ -26,7 +26,6 @@ const LINES = [
   'Ek ek visit se banta hai mahina.',
   'You are the face of the company.',
   'Shuruaat achhi, toh din achha.',
-  'Steady hands, strong results.',
   'Aapka kaam, aapki pehchaan.',
   'Make today count.',
   'Small wins add up.',

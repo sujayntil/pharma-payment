@@ -1,4 +1,4 @@
-import { Text } from '@mantine/core';
+import { Text, Tooltip } from '@mantine/core';
 import { daysSince } from '../../utils/formatters';
 import { creditDaysFor } from '../../utils/credit';
 
@@ -17,10 +17,18 @@ function ageColor(days, credit) {
 export default function InvoiceAge({ date, pending, customerType, size = 'xs', prefix = ' · ', block = false }) {
   const days = daysSince(date);
   if (days == null || !(Number(pending) > 0)) return null;
-  const color = ageColor(days, creditDaysFor(customerType));
+  const credit = creditDaysFor(customerType);
+  const color = ageColor(days, credit);
+  const left = credit - days;
+  const why = left > 0
+    ? `Bill is ${days} ${days === 1 ? 'day' : 'days'} old · ${credit} days' credit · due in ${left} ${left === 1 ? 'day' : 'days'}`
+    : left === 0 ? `Bill is ${days} days old · ${credit} days' credit ends today`
+      : `Bill is ${days} days old · ${credit} days' credit · ${-left} ${left === -1 ? 'day' : 'days'} past credit`;
   return (
-    <Text span size={size} c={color} fw={color === 'dimmed' ? 400 : 600} style={{ whiteSpace: 'nowrap', ...(block && { display: 'block' }) }}>
-      {prefix}{days === 0 ? 'Today' : days === 1 ? '1 day' : `${days} days`}
-    </Text>
+    <Tooltip label={why} withArrow openDelay={300} events={{ hover: true, focus: true, touch: true }}>
+      <Text span size={size} c={color} fw={color === 'dimmed' ? 400 : 600} style={{ whiteSpace: 'nowrap', cursor: 'help', ...(block && { display: 'block' }) }}>
+        {prefix}{days === 0 ? 'Today' : days === 1 ? '1 day' : `${days} days`}
+      </Text>
+    </Tooltip>
   );
 }

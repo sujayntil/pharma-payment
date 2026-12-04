@@ -7,6 +7,13 @@ Every version of the Portal, newest first. The version number shows in the app's
 
 Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
 
+## v2.15.0 — 2026-12-04
+
+Website only
+
+- Hover a customer's name in Invoices or Collections (laptop) to see a small card: type · MR · area, owed now, overdue, usual buying, last order, paid on time and phone. Loaded once per customer.
+- Hover a bill's age ("58 days") to see why it is coloured: its credit period and how many days are left or past.
+
 ## v2.14.0 — 2026-12-04
 
 Website only

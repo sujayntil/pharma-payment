@@ -120,7 +120,8 @@ function RhythmDetail({ why, compact = false }) {
           {orders.map((o) => <i key={o.date} className={css.dot} data-small={o.small || undefined} title={`${short(o.date)} · ${lakh(o.amount)}`} style={{ left: pct(at(o.date)), width: size(o), height: size(o) }} />)}
           <i className={css.today} style={{ left: pct(at(today)) }} />
           {gaps.map((g, k) => g.room >= (24 / width) * 100 && <span key={k} className={css.gapLbl} style={{ left: pct(g.mid) }}>{g.days}d</span>)}
-          <span className={css.gapLbl} data-late style={{ left: pct((at(today) + lastAt) / 2) }}>{why.days_since}d</span>
+          <span className={css.gapLbl} style={{ left: pct((at(today) + lastAt) / 2) }}>{why.days_since}d</span>
+          {exp !== null && why.days_late > 0 && <span className={css.lateLbl} style={{ left: pct((at(today) + exp) / 2) }}>{why.days_late}d late</span>}
           {months.map((m) => <span key={m.left} className={css.month} style={{ left: pct(m.left) }}>{m.label}</span>)}
           <span className={css.month} style={{ left: pct(at(today)) }}>Today</span>
         </div>

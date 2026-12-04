@@ -73,6 +73,9 @@
 .gapLbl[data-late] { color: var(--mantine-color-yellow-8); font-weight: 600; }
 [data-stage="due"] .gapLbl[data-late] { color: var(--mantine-color-blue-7); }
 [data-stage="other"] .gapLbl[data-late] { color: var(--app-muted); }
+.lateLbl { position: absolute; top: 52px; transform: translateX(-50%); font-size: 11px; font-weight: 600; white-space: nowrap; color: var(--mantine-color-yellow-8); }
+[data-stage="due"] .lateLbl { color: var(--mantine-color-blue-7); }
+[data-stage="other"] .lateLbl { color: var(--app-muted); }
 .month { position: absolute; bottom: 0; transform: translateX(-50%); font-size: 11px; color: var(--app-muted); white-space: nowrap; }
 .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 11.5px; color: var(--app-muted); margin: 10px 0 8px; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }

@@ -7,6 +7,12 @@ Every version of the Portal, newest first. The version number shows in the app's
 
 Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
 
+## v2.15.1 — 2026-12-04
+
+Website only
+
+- Order rhythm box: the days since the last order (e.g. "38d") now sit over the whole gap in grey, and the yellow (or blue) part gets its own label, e.g. "15d late", so it's clear which number is which.
+
 ## v2.15.0 — 2026-12-04
 
 Website only

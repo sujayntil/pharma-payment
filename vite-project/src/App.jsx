@@ -32,7 +32,7 @@ function RootRedirect() {
 
 export default function App() {
   const { role } = useAuth();
-  // Font follows the signed-in role (fonts.css): Lexend for MRs, Inter otherwise.
+  // Font follows the signed-in role (fonts.css): Lexend for MRs, IBM Plex Sans otherwise.
   useEffect(() => {
     if (role) document.documentElement.dataset.role = role;
     else delete document.documentElement.dataset.role;

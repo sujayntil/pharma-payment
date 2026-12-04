@@ -4,7 +4,7 @@ import { Provider } from 'react-redux';
 import { HashRouter } from 'react-router-dom';
 import { MantineProvider } from '@mantine/core';
 import { Notifications } from '@mantine/notifications';
-// Fonts, bundled (no calls to Google Fonts): Inter (Admin), Lexend (MRs), Plex Mono (invoice numbers).
+// Fonts, bundled (no calls to Google Fonts): IBM Plex Sans (Admin), Lexend (MRs), Plex Mono (invoice numbers).
 import './fonts.css';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';

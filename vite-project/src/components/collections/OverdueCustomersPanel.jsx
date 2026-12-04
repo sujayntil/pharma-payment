@@ -8,7 +8,7 @@ import { errorText, money, shortDate } from '../../utils/formatters';
 import TableScroll from '../common/TableScroll';
 
 /**
- * "Overdue" panel (unpaid past 40 days' credit; 60 for distributors) shared by the Admin dashboard (all
+ * "Overdue" panel (unpaid past 30 days' credit; 45 for distributors) shared by the Admin dashboard (all
  * customers, with an MR column) and the MR dashboard (only their own
  * customers -- the server filters, see GET /mr/overdue-alerts).
  *
@@ -24,7 +24,7 @@ const ageBadge = (days, credit = 40) => {
   const late = days - credit;
   return late >= 50 ? { color: 'red', variant: 'filled' } : late >= 10 ? { color: 'red', variant: 'light' } : { color: 'orange', variant: 'light' };
 };
-export default function OverdueCustomersPanel({ load, showMr = false, description, emptyText = 'No overdue bills. Nothing is unpaid past 40 days (60 for distributors).', onSelect, tableMinWidth, refined = false, headerClass, cardClass, initial = 0 }) {
+export default function OverdueCustomersPanel({ load, showMr = false, description, emptyText = 'No overdue bills. Nothing is unpaid past 30 days (45 for distributors).', onSelect, tableMinWidth, refined = false, headerClass, cardClass, initial = 0 }) {
   const isMobile = useIsMobile();
   const appRefresh = useAppRefresh(); // top-bar ⟳ / pull-to-refresh reloads this
   const [rows, setRows] = useState([]);
@@ -51,7 +51,7 @@ export default function OverdueCustomersPanel({ load, showMr = false, descriptio
       <Paper p="md" className={cardClass}>
         <Group gap="sm" wrap="nowrap">
           <ThemeIcon color="green" variant="light" radius="xl" size={34}><IconCheck size={19} /></ThemeIcon>
-          <div><Text fw={600} fz={15}>All clear</Text><Text size="sm" c="dimmed">Nothing unpaid past 40 days (60 for distributors).</Text></div>
+          <div><Text fw={600} fz={15}>All clear</Text><Text size="sm" c="dimmed">Nothing unpaid past 30 days (45 for distributors).</Text></div>
         </Group>
       </Paper>
     );
@@ -63,7 +63,7 @@ export default function OverdueCustomersPanel({ load, showMr = false, descriptio
     return (
       <Paper p="md" className={cardClass}>
         <Group justify="space-between" align="baseline" wrap="nowrap" gap="sm" mb={rows.length ? 'sm' : 0}>
-          <div><Text fw={600} fz={14} c="var(--app-text-2)">Overdue</Text><Text fz={12} c="dimmed">Unpaid past 40 days · distributors 60</Text></div>
+          <div><Text fw={600} fz={14} c="var(--app-text-2)">Overdue</Text><Text fz={12} c="dimmed">Unpaid past 30 days · distributors 45</Text></div>
           {rows.length > 0 && <Text size="sm" c="dimmed" style={{ whiteSpace: 'nowrap' }}><Text span fw={700} c="red.7" style={{ fontVariantNumeric: 'tabular-nums' }}>{money(total)}</Text> · {count}</Text>}
         </Group>
         {error && <Alert color="red" mt="sm">{error}</Alert>}

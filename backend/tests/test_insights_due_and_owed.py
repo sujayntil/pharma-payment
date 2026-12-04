@@ -28,11 +28,11 @@ class InsightsDueAndOwedTests(unittest.TestCase):
             self.db.add(models.Invoice(invoice_number=no, customer_id=cust.id, mr_id=mr.id, total_amount=total,
                                        paid_amount=0, pending_amount=total,
                                        invoice_date=today - timedelta(days=days_ago), status="UNPAID"))
-        bill("C-NEW", chem, 10, 1000)    # chemist, 40-day credit: not due
-        bill("C-LATE", chem, 50, 2000)   # 10 days overdue
-        bill("C-OLD", chem, 120, 3000)   # 80 days overdue
-        bill("D-45", dist, 45, 4000)     # distributor, 60-day credit: not due
-        bill("D-95", dist, 95, 5000)     # 35 days overdue
+        bill("C-NEW", chem, 10, 1000)    # chemist, 30-day credit: not due
+        bill("C-LATE", chem, 40, 2000)   # 10 days overdue
+        bill("C-OLD", chem, 110, 3000)   # 80 days overdue
+        bill("D-40", dist, 40, 4000)     # distributor, 45-day credit: not due
+        bill("D-80", dist, 80, 5000)     # 35 days overdue
         self.db.commit()
 
     def tearDown(self):

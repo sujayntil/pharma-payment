@@ -7,6 +7,14 @@ Every version of the Portal, newest first. The version number shows in the app's
 
 Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
 
+## v2.16.0 — 2026-12-04
+
+Backend redeploy needed
+
+- Credit period is now **30 days** for doctors, chemists, hospitals and others, and **45 days** for distributors (was 40 and 60). Overdue amounts, lists, reminders, exports, colours (amber 10 days before due), Customers to watch and the MR screens all follow it. Bills aged 30–39 days (45–59 for distributors) become overdue right away.
+- Insights "Money owed by age" bands: under 30, 30–60, 60–90, over 90 days.
+- "Paid on time" for a cleared month now means paid within 30 days.
+
 ## v2.15.1 — 2026-12-04
 
 Website only

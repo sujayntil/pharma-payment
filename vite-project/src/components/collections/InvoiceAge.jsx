@@ -2,7 +2,7 @@ import { Text, Tooltip } from '@mantine/core';
 import { daysSince } from '../../utils/formatters';
 import { creditDaysFor } from '../../utils/credit';
 
-/** Age colours: red once overdue (40 days; 60 for distributors), amber in the 10 days before. */
+/** Age colours: red once overdue (30 days; 45 for distributors), amber in the 10 days before. */
 function ageColor(days, credit) {
   if (days >= credit) return 'red.7';
   if (days >= credit - 10) return 'orange.7';

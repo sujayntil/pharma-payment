@@ -74,7 +74,7 @@ const Stat = ({ label, value, dot, color, sales = false, loading = false, note, 
   </Paper>
 );
 
-/** What customers owe today: not yet due vs overdue (past 40 days' credit; 60 for distributors). */
+/** What customers owe today: not yet due vs overdue (past 30 days' credit; 45 for distributors). */
 const owedSplit = (d) => (d && d.owed !== undefined ? (
   <div className={css.split}>
     <div><span>Not yet due</span><b>{money(d.owed_not_due)}</b></div>
@@ -106,7 +106,7 @@ function OwedBar({ d, loading, onOpen }) {
             {/* The credit rule, on hover or tap. */}
             <Popover withArrow position="top" shadow="md" width={230}>
               <Popover.Target><ActionIcon variant="subtle" color="gray" size={18} radius="xl" aria-label="What counts as overdue"><IconInfoCircle size={14} /></ActionIcon></Popover.Target>
-              <Popover.Dropdown><Text fz={12}>Overdue = unpaid after 40 days of credit (60 for distributors).</Text></Popover.Dropdown>
+              <Popover.Dropdown><Text fz={12}>Overdue = unpaid after 30 days of credit (45 for distributors).</Text></Popover.Dropdown>
             </Popover>
           </Group>
         </Group>

@@ -1,4 +1,4 @@
-"""Customer-level overdue reminders (40 days; 60 for distributors, see credit.py)."""
+"""Customer-level overdue reminders (30 days; 45 for distributors, see credit.py)."""
 
 import logging
 import os

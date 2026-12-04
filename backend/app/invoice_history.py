@@ -234,7 +234,7 @@ def build_invoice_history(db: Session, invoice: models.Invoice) -> dict:
             "customer_alternate_phone": invoice.customer.alternate_phone if invoice.customer else None,
             "customer_whatsapp_on": invoice.customer.whatsapp_on if invoice.customer else None,
             "customer_type": invoice.customer.type if invoice.customer else None,
-            # Credit period (40 days; 60 for distributors): when it falls due and how late it is.
+            # Credit period (30 days; 45 for distributors): when it falls due and how late it is.
             "due_date": (invoice.invoice_date + timedelta(days=credit_days(invoice.customer.type if invoice.customer else None))) if invoice.invoice_date else None,
             "days_overdue": max(days_past_credit(invoice.invoice_date, invoice.customer.type if invoice.customer else None, today_ist()) or 0, 0)
             if (invoice.pending_amount or 0) > 0.009 and invoice.invoice_date else 0,

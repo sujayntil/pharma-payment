@@ -80,7 +80,7 @@ class MrAttentionTests(unittest.TestCase):
     def test_overdue_rows_have_phone_and_days_late(self):
         (row,) = overdue_customer_summaries(self.db, today=self.today, mr_id=self.mr.id)
         self.assertEqual((row["customer"], row["overdue_amount"]), ("Gupta Medicals", 5000))
-        self.assertEqual((row["days_overdue"], row["days_late"]), (100, 60))
+        self.assertEqual((row["days_overdue"], row["days_late"]), (100, 70))
         self.assertEqual(row["phone"], "9800000001")
 
 

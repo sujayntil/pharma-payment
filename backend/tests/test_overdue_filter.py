@@ -33,9 +33,9 @@ class OverdueFilterTests(unittest.TestCase):
             db.add_all([doc, dist]); db.flush()
             self.customer = doc.id
             # (number, customer, days ago, pending)
-            for num, cust, ago, pending in [("D-39", doc, 39, 100), ("D-40", doc, 40, 200), ("D-44", doc, 44, 400),
-                                            ("D-45", doc, 45, 800), ("D-PAID", doc, 90, 0),
-                                            ("B-59", dist, 59, 1000), ("B-60", dist, 60, 2000), ("B-64", dist, 64, 4000)]:
+            for num, cust, ago, pending in [("D-29", doc, 29, 100), ("D-30", doc, 30, 200), ("D-34", doc, 34, 400),
+                                            ("D-35", doc, 35, 800), ("D-PAID", doc, 90, 0),
+                                            ("B-44", dist, 44, 1000), ("B-45", dist, 45, 2000), ("B-49", dist, 49, 4000)]:
                 db.add(models.Invoice(invoice_number=num, invoice_date=today - timedelta(days=ago), customer_id=cust.id, mr_id=mr_id,
                                       total_amount=max(pending, 50), paid_amount=max(pending, 50) - pending, pending_amount=pending,
                                       status="PAID" if not pending else "UNPAID"))
@@ -71,16 +71,16 @@ class OverdueFilterTests(unittest.TestCase):
         return sorted(row["invoice_number"] for row in rows)
 
     def test_overdue_and_more_than_days(self):
-        self.assertEqual(self.numbers("/invoices", due="overdue"), ["B-60", "B-64", "D-40", "D-44", "D-45"])
-        # more than 4 days past due: due day + 5 or later (B-64 and D-44 are exactly 4)
-        self.assertEqual(self.numbers("/invoices", due="overdue", overdue_days=4), ["D-45"])
-        self.assertEqual(self.numbers("/invoices", due="overdue", overdue_days=3), ["B-64", "D-44", "D-45"])
-        self.assertEqual(self.numbers("/invoices", due="notdue"), ["B-59", "D-39"])
-        self.assertEqual(self.numbers("/invoices", due="overdue", customer_type="Doctor"), ["D-40", "D-44", "D-45"])
+        self.assertEqual(self.numbers("/invoices", due="overdue"), ["B-45", "B-49", "D-30", "D-34", "D-35"])
+        # more than 4 days past due: due day + 5 or later (B-49 and D-34 are exactly 4)
+        self.assertEqual(self.numbers("/invoices", due="overdue", overdue_days=4), ["D-35"])
+        self.assertEqual(self.numbers("/invoices", due="overdue", overdue_days=3), ["B-49", "D-34", "D-35"])
+        self.assertEqual(self.numbers("/invoices", due="notdue"), ["B-44", "D-29"])
+        self.assertEqual(self.numbers("/invoices", due="overdue", customer_type="Doctor"), ["D-30", "D-34", "D-35"])
 
     def test_same_on_mr_invoices_and_ledger(self):
-        self.assertEqual(self.numbers("/mr/outstanding", headers=self.mr, due="overdue", overdue_days=3), ["B-64", "D-44", "D-45"])
-        self.assertEqual(self.numbers(f"/customers/{self.customer}/ledger", due="overdue"), ["D-40", "D-44", "D-45"])
+        self.assertEqual(self.numbers("/mr/outstanding", headers=self.mr, due="overdue", overdue_days=3), ["B-49", "D-34", "D-35"])
+        self.assertEqual(self.numbers(f"/customers/{self.customer}/ledger", due="overdue"), ["D-30", "D-34", "D-35"])
 
     def test_total_matches_insights_overdue(self):
         r = self.client.get("/invoices", params={"limit": 100, "offset": 0, "due": "overdue"}, headers=self.admin).json()

@@ -42,7 +42,7 @@ class CustomerProfileTests(unittest.TestCase):
             return inv
 
         a = bill("G-1", self.cust, 100, 1000, paid=1000)   # paid 30 days after billing
-        bill("G-2", self.cust, 60, 2000, paid=500)          # 20 days overdue, 1500 owed
+        bill("G-2", self.cust, 50, 2000, paid=500)          # 20 days overdue, 1500 owed
         bill("G-3", self.cust, 5, 3000)                     # not due
         bill("P-1", self.theirs, 5, 9000)
         paid_on = datetime.combine(today - timedelta(days=70), datetime.min.time()).replace(tzinfo=timezone.utc).replace(tzinfo=None)
@@ -58,7 +58,7 @@ class CustomerProfileTests(unittest.TestCase):
         data = customer_profile(self.cust.id, self.db, self.admin)
         s = data["summary"]
         self.assertEqual((s["owed"], s["overdue"], s["overdue_bills"], s["oldest_overdue_days"]), (4500, 1500, 1, 20))
-        self.assertEqual((s["open_bills"], s["bills"], s["credit_days"]), (2, 3, 40))
+        self.assertEqual((s["open_bills"], s["bills"], s["credit_days"]), (2, 3, 30))
         self.assertEqual(s["billed_12m"], 6000)
         self.assertEqual(s["avg_days_to_pay"], 30)
         # Newest first; the top balance is what is owed now.

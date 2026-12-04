@@ -39,7 +39,7 @@ TYPE_GROUPS = ("Distributor", "Chemist", "Doctor", "Hospital", "Other")
 # Money owed today by how late it is: days past the credit period (credit.py).
 # "Money owed" by age of the bill (days since the bill date), one ruler for
 # everyone: 40 = chemists & doctors overdue, 60 = distributors overdue.
-DUE_BUCKETS = (("0-39", 0, 39), ("40-59", 40, 59), ("60-89", 60, 89), ("90+", 90, 10 ** 6))
+DUE_BUCKETS = (("0-29", 0, 29), ("30-59", 30, 59), ("60-89", 60, 89), ("90+", 90, 10 ** 6))
 DEPENDENCE_SHARE = 15       # % of sales from one customer that triggers the warning
 AREA_MIN_COVERAGE = 60      # % of customers with an area before "by area" shows
 NOT_SET = "__none__"        # area filter value for customers without an area
@@ -443,7 +443,7 @@ def summary(db: Session, start: date | None, end: date, filters: Filters, trend:
         ageing.append({"bucket": label, "amount": round(sum(i.pending for i in rows), 2),
                        "invoices": len(rows), "customers": len({i.customer_id for i in rows})})
 
-    # Owed by due date (credit 40 days, distributors 60): not due, then days overdue.
+    # Owed by due date (credit 30 days, distributors 45): not due, then days overdue.
     # "late" = days past the due date; 0 = due today (counts as overdue).
     due_bands = {key: [] for key in DUE_BANDS}
     for i in invs:

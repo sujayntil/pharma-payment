@@ -1,12 +1,12 @@
 """Credit period: how many days a customer gets before a bill counts as overdue.
 
 One place for the rule so the dashboard, reminders, exports and Insights agree.
-A bill is overdue once it is `credit_days` old (40 days; 60 for distributors).
+A bill is overdue once it is `credit_days` old (30 days; 45 for distributors).
 """
 from datetime import date
 
-DEFAULT_CREDIT_DAYS = 40
-CREDIT_DAYS_BY_TYPE = {"distributor": 60}
+DEFAULT_CREDIT_DAYS = 30
+CREDIT_DAYS_BY_TYPE = {"distributor": 45}
 
 
 def credit_days(customer_type: str | None) -> int:

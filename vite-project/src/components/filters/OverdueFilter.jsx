@@ -7,8 +7,8 @@ import { MoreFiltersContext, useInFilterSheet } from './filterSheetContext';
 
 /**
  * "All bills / Not yet due / Overdue", and with Overdue a "More than __ days"
- * box (blank = any overdue). Due date = bill date + credit period (40 days,
- * 60 for distributors). onChange({ due, days }); typing is debounced.
+ * box (blank = any overdue). Due date = bill date + credit period (30 days,
+ * 45 for distributors). onChange({ due, days }); typing is debounced.
  */
 export default function OverdueFilter({ due, days, onChange, size, compact = false, zIndex }) {
   const [typed, setTyped] = useState(days ?? '');

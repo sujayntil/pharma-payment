@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session
 from . import models
 
 IST = timezone(timedelta(hours=5, minutes=30))
-ON_TIME_DAYS = 40
+ON_TIME_DAYS = 30
 REDO_QUIET = timedelta(minutes=10)
 OPEN = 0.004  # anything above this is still pending
 
@@ -70,7 +70,7 @@ def _all_paid(rows) -> bool:
 
 
 def _on_time(db: Session, rows) -> bool:
-    """Every invoice paid within 40 days of its invoice date (kept for reports;
+    """Every invoice paid within 30 days of its invoice date (kept for reports;
     the celebration is the same either way)."""
     ids = [inv.id for inv in rows]
     paid = {}

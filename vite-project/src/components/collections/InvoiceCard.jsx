@@ -14,7 +14,7 @@ import { useLongPress } from '../../hooks/useLongPress';
  *   invoice number · date · 19 days   pending amount (red) / bill amount (grey)
  *   customer · MR                     pending / paid
  *   status badges                 Recorded by <who>
- * The age shows only while something is pending (red once overdue: 40 days, 60 for distributors).
+ * The age shows only while something is pending (red once overdue: 30 days, 45 for distributors).
  * A paid invoice with no collection in the app (e.g. older data) leaves the
  * "who" line blank rather than saying "No collection yet".
  * Tapping it opens the invoice sheet (summary, Collect, history).

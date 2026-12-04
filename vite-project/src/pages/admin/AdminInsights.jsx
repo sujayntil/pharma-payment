@@ -229,7 +229,7 @@ export default function AdminInsights({ onOpenCustomer }) {
                   </button>
                 ))}
               </div>
-              <div className={css.sub} style={{ marginTop: 8 }}>Due date = bill date + 40 days (60 for distributors).</div>
+              <div className={css.sub} style={{ marginTop: 8 }}>Due date = bill date + 30 days (45 for distributors).</div>
             </div>
           </Paper>
 

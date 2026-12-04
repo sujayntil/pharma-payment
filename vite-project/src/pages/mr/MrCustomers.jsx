@@ -168,7 +168,7 @@ export default function MrCustomers({ openCustomer = null }) {
           <Stack gap={8} w="100%">
             <Text size="sm" c="dimmed">
               <Text span size="sm" fw={600} c="var(--mantine-color-text)">{customer.invoice_count}</Text> {Number(customer.invoice_count) === 1 ? 'invoice' : 'invoices'}
-              {/* Pending: how long the oldest unpaid invoice has waited (red once overdue: 40 days, 60 for distributors); settled: last invoice date. */}
+              {/* Pending: how long the oldest unpaid invoice has waited (red once overdue: 30 days, 45 for distributors); settled: last invoice date. */}
               {Number(customer.outstanding) > 0 && customer.oldest_pending_date
                 ? <InvoiceAge date={customer.oldest_pending_date} pending={customer.outstanding} customerType={customer.type} size="sm" prefix=" · Oldest " />
                 : customer.latest_invoice_date && <> · Last <Text span size="sm" fw={600} c="var(--mantine-color-text)">{shortDate(customer.latest_invoice_date)}</Text></>}
@@ -186,7 +186,7 @@ export default function MrCustomers({ openCustomer = null }) {
           <Group justify="space-between" align="center" wrap="nowrap" gap="xs" w="100%">
             <Text size="sm" c="dimmed">
               <Text span size="sm" fw={600} c="var(--mantine-color-text)">{customer.invoice_count}</Text> {Number(customer.invoice_count) === 1 ? 'invoice' : 'invoices'}
-              {/* Pending: how long the oldest unpaid invoice has waited (red once overdue: 40 days, 60 for distributors); settled: last invoice date. */}
+              {/* Pending: how long the oldest unpaid invoice has waited (red once overdue: 30 days, 45 for distributors); settled: last invoice date. */}
               {Number(customer.outstanding) > 0 && customer.oldest_pending_date
                 ? <InvoiceAge date={customer.oldest_pending_date} pending={customer.outstanding} customerType={customer.type} size="sm" prefix=" · Oldest " />
                 : customer.latest_invoice_date && <> · Last <Text span size="sm" fw={600} c="var(--mantine-color-text)">{shortDate(customer.latest_invoice_date)}</Text></>}

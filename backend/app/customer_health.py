@@ -18,7 +18,7 @@ Rules (as of today):
   only when the usual month is at least Rs 2,000, the change is at least
   Rs 2,000 a month and below 60% (less) or above 140% (more) of usual.
 * Rows: buying problems first, then paying late only; biggest money first.
-* Paying late: money past the credit period (credit.py: 40 days, 60 for
+* Paying late: money past the credit period (credit.py: 30 days, 45 for
   distributors), or 2+ bounced / reversed payments in 6 months while owing.
 """
 from __future__ import annotations

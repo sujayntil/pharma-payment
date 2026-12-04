@@ -154,7 +154,7 @@ def dashboard(
         collected_current = current.scalar()
 
     # What customers owe today, whatever the dates: not yet due vs overdue
-    # (past 40 days' credit; 60 for distributors). Follows the type filter only.
+    # (past 30 days' credit; 45 for distributors). Follows the type filter only.
     today = datetime.now(_IST).date()
     owed_not_due = owed_overdue = 0.0
     owed_rows = apply_type_filter(
@@ -198,7 +198,7 @@ def overdue_alerts(
     db: Session = Depends(get_db),
     user: models.User = Depends(require_admin),
 ):
-    """Customers with overdue invoices (past 40 days' credit; 60 for distributors)."""
+    """Customers with overdue invoices (past 30 days' credit; 45 for distributors)."""
     return overdue_customer_summaries(db)
 
 

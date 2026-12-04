@@ -70,7 +70,7 @@ class MonthClearTests(unittest.TestCase):
         self.assertEqual(months[0]["month"], LAST_MONTH_END.strftime("%Y-%m"))
         self.assertEqual(months[0]["invoices"], 2)
         self.assertIn(LAST_MONTH_END.strftime("%B"), months[0]["label"])
-        self.assertEqual(months[0]["on_time"], (TODAY - LAST_MONTH_END.replace(day=1)).days <= 40)
+        self.assertEqual(months[0]["on_time"], (TODAY - LAST_MONTH_END.replace(day=1)).days <= 30)
 
     def test_invoice_paid_after_40_days_is_late(self):
         months = self.pay(self.invoice("OLD", OLD))["months_cleared"]

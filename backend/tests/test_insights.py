@@ -193,19 +193,19 @@ class InsightsTests(unittest.TestCase):
 
     def test_overdue_follows_credit_days(self):
         from app.overdue import overdue_customer_summaries
-        self.inv(self.dist, TODAY - timedelta(days=50), 1000)   # distributor, 50 d: not due
-        self.inv(self.chem, TODAY - timedelta(days=45), 400)    # chemist, 45 d: overdue
+        self.inv(self.dist, TODAY - timedelta(days=40), 1000)   # distributor, 40 d: not due (45)
+        self.inv(self.chem, TODAY - timedelta(days=35), 400)    # chemist, 35 d: overdue (30)
         self.inv(self.chem, TODAY - timedelta(days=5), 600)     # chemist, 5 d: not due
         names = {r["customer"]: r for r in overdue_customer_summaries(self.db, TODAY)}
         self.assertEqual(set(names), {"City Chemist"})
-        self.assertEqual((names["City Chemist"]["overdue_amount"], names["City Chemist"]["credit_days"]), (400, 40))
+        self.assertEqual((names["City Chemist"]["overdue_amount"], names["City Chemist"]["credit_days"]), (400, 30))
         self.inv(self.dist, TODAY - timedelta(days=61), 250)    # distributor, 61 d: overdue
         names = {r["customer"]: r for r in overdue_customer_summaries(self.db, TODAY)}
-        self.assertEqual((names["Big Distributor"]["overdue_amount"], names["Big Distributor"]["credit_days"]), (250, 60))
+        self.assertEqual((names["Big Distributor"]["overdue_amount"], names["Big Distributor"]["credit_days"]), (250, 45))
         d = dashboard(date_from=TODAY.replace(day=1), date_to=TODAY, customer_type=None, db=self.db, user=self.admin)
         self.assertEqual((d["owed"], d["owed_overdue"], d["owed_not_due"]), (2250, 650, 1600))
         c = customer_insights(self.db, self.chem.id)
-        self.assertEqual((c["overdue"], c["credit_days"], c["oldest_overdue_late"]), (400, 40, 5))
+        self.assertEqual((c["overdue"], c["credit_days"], c["oldest_overdue_late"]), (400, 30, 5))
 
     # ---------- customer health (each against their own history) ----------
     def health(self):
@@ -305,13 +305,13 @@ class InsightsTests(unittest.TestCase):
         self.assertNotIn(self.hosp.name, self.health()[0])
 
     def test_overdue_uses_credit_days(self):
-        self.inv(self.chem, TODAY - timedelta(days=45), 400)     # chemist 45 d: overdue
-        self.inv(self.chem, TODAY - timedelta(days=41), 100)
-        self.inv(self.dist, TODAY - timedelta(days=50), 900)     # distributor 50 d: within 60
+        self.inv(self.chem, TODAY - timedelta(days=35), 400)     # chemist 35 d: overdue (30)
+        self.inv(self.chem, TODAY - timedelta(days=31), 100)
+        self.inv(self.dist, TODAY - timedelta(days=40), 900)     # distributor 40 d: within 45
         rows, s = self.health()
         why = rows["City Chemist"]["reasons"][0]
         self.assertEqual((why["kind"], why["amount"], why["text"]), ("overdue", 500, "5 days past credit"))
-        self.assertEqual(why["sub"], "Oldest bill 45 days · 2 bills unpaid")
+        self.assertEqual(why["sub"], "Oldest bill 35 days · 2 bills unpaid")
         self.assertNotIn("Big Distributor", rows)
         self.assertEqual((s["follow_up"]["counts"]["overdue"], s["follow_up"]["totals"]["overdue"]), (1, 500))
 
@@ -341,11 +341,11 @@ class InsightsTests(unittest.TestCase):
         self.inv(self.doc, TODAY - timedelta(days=75), 300, [(100, TODAY, "UPI")])
         self.inv(self.doc, TODAY - timedelta(days=200), 400)
         self.inv(self.doc, TODAY - timedelta(days=95), 50, [(50, TODAY, "UPI")])   # paid: not in ageing
-        self.inv(self.dist, TODAY - timedelta(days=50), 70)    # distributor: 60 days' credit, not due yet
-        self.inv(self.dist, TODAY - timedelta(days=65), 30)    # 5 days past 60
+        self.inv(self.dist, TODAY - timedelta(days=40), 70)    # distributor: 45 days' credit, not due yet
+        self.inv(self.dist, TODAY - timedelta(days=65), 30)    # 20 days past 45
         ages = {a["bucket"]: a["amount"] for a in self.S()["ageing"]}
-        # by bill age: 10 d | 45 d + dist 50 d | 75 d (200 left) + dist 65 d | 200 d
-        self.assertEqual(ages, {"0-39": 100, "40-59": 270, "60-89": 230, "90+": 400})
+        # by bill age: 10 d | 45 d + dist 40 d | 75 d (200 left) + dist 65 d | 200 d
+        self.assertEqual(ages, {"0-29": 100, "30-59": 270, "60-89": 230, "90+": 400})
         k = self.S()["kpis"]["outstanding"]
         self.assertEqual((k["value"], k["overdue"], k["not_due"]), (1000, 830, 170))
 

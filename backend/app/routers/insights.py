@@ -86,7 +86,7 @@ def insights_records(
     all_time: bool = False,
 ):
     if kind == "age" and bucket not in {label for label, _lo, _hi in DUE_BUCKETS}:
-        raise HTTPException(422, "bucket must be 0-39, 40-59, 60-89 or 90+")
+        raise HTTPException(422, "bucket must be 0-29, 30-59, 60-89 or 90+")
     start, end = (date(2000, 1, 1), today_ist()) if all_time else _range(date_from, date_to)
     return invoice_list(db, kind, start, end, _filters(customer_type, mr_id, area), bucket)
 

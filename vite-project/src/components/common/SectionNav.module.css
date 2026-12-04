@@ -21,7 +21,7 @@
 .chips::-webkit-scrollbar { display: none; }
 .chips[data-shown] { transform: none; opacity: 1; pointer-events: auto; }
 .chip { flex-shrink: 0; font-size: 13px; padding: 5px 12px; border-radius: 99px; border: 1px solid var(--app-line-2); color: var(--app-ink); white-space: nowrap; }
-.chip[data-on] { background: var(--mantine-color-green-light); border-color: var(--mantine-color-green-6); color: var(--mantine-color-green-9); font-weight: 600; }
+.chip[data-on] { background: var(--mantine-color-green-light); border-color: var(--mantine-color-green-6); color: var(--app-green-ink); font-weight: 600; }
 
 /* Back to top. */
 .top {

@@ -3,7 +3,7 @@
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; padding: 5px 11px; border-radius: 99px; border: 1px solid var(--app-line-2); color: var(--app-ink); }
 .chip b { font-weight: 600; }
-.chip[data-on] { background: var(--mantine-color-green-light); border-color: var(--mantine-color-green-6); color: var(--mantine-color-green-9); }
+.chip[data-on] { background: var(--mantine-color-green-light); border-color: var(--mantine-color-green-6); color: var(--app-green-ink); }
 .totals { display: flex; gap: 8px; }
 .totals > div { background: var(--app-soft); border-radius: 8px; padding: 6px 12px; min-width: 150px; }
 .totals span { display: block; font-size: 11.5px; color: var(--app-muted); }
@@ -11,7 +11,7 @@
 
 .row { display: grid; grid-template-columns: minmax(160px, 1fr) minmax(0, 1.35fr) minmax(0, 1.25fr) 112px 92px; align-items: center; gap: 16px; padding: 11px 6px; border-top: 1px solid var(--app-soft-2); cursor: pointer; border-radius: 6px; }
 .row:hover { background: var(--app-soft); }
-.row:hover .nm { color: var(--mantine-color-green-8); }
+.row:hover .nm { color: var(--app-green-ink); }
 .head { cursor: default; border-top: 0; padding-block: 6px; font-size: 11.5px; font-weight: 600; color: var(--app-muted); position: sticky; top: var(--sticky-top, 0px); z-index: 2; background: var(--mantine-color-body); border-radius: 0; }
 .head:hover { background: none; }
 .num { text-align: right; }

@@ -59,7 +59,7 @@
 /* Sunset: a big soft sun sinking behind the hills, pink clouds drifting. */
 .setSun { position: absolute; right: 70px; bottom: 4px; width: 70px; height: 70px; border-radius: 50%; background: radial-gradient(circle, #ffd59a 0%, #f7a95c 70%, #f08a4b 100%); box-shadow: 0 0 34px 12px rgba(247, 169, 92, .45); }
 .duskCloud { background: rgba(255, 196, 196, .35); }
-.hills { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 34px; }
+.hills { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 22px; z-index: 0; pointer-events: none; }
 @media (min-width: 768px) { .setSun { right: 110px; width: 84px; height: 84px; } }
 
 /* Night: a shooting star every ~9 s. */

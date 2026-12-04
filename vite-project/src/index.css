@@ -18,6 +18,7 @@
   --app-muted: #857f71;
   --app-text-2: #55514a;
   --app-ink: #24231f;
+  --app-green-ink: var(--mantine-color-green-8);
   --app-chart-grid: #efe9dc;
   --app-axis: #8b8678;
   --app-pending: #d3f9d8;
@@ -54,6 +55,7 @@
   --app-muted: #9aa1ab;
   --app-text-2: #c9ced5;
   --app-ink: #e7e9ec;
+  --app-green-ink: #8fc4a5;
   --app-chart-grid: #272b32;
   --app-axis: #9aa1ab;
   --app-pending: rgba(64, 192, 87, 0.22);
@@ -91,12 +93,6 @@
   --mantine-color-default-border: #2b3038;
   --mantine-color-text: #e7e9ec;
   --mantine-color-dimmed: #9aa1ab;
-  /* Deep ink greens are for light paper; as text on charcoal they turn
-     lighter so amounts and the active menu stay readable. */
-  --mantine-color-green-6: #5fa87d;
-  --mantine-color-green-7: #74b590;
-  --mantine-color-green-8: #8fc4a5;
-  --mantine-color-green-9: #afd3bd;
   --mantine-color-green-text: #8fc4a5;
 }
 
@@ -221,7 +217,7 @@ html, body { overscroll-behavior-y: contain; }
   color: var(--app-ink);
 }
 .app-topbar .mantine-Input-input { background: var(--app-soft) !important; border-color: var(--app-line) !important; }
-.app-topbar .mantine-Avatar-placeholder { background: var(--mantine-color-green-light); color: var(--mantine-color-green-8); }
+.app-topbar .mantine-Avatar-placeholder { background: var(--mantine-color-green-light); color: var(--app-green-ink); }
 
 /* "Jump to section" lands just below a pinned page header, not under it. */
 [data-section] { scroll-margin-top: calc(var(--sticky-top, 64px) + 8px); }
@@ -285,3 +281,14 @@ tr[style*='cursor: pointer']:active > td {
 
 /* Striped table rows: warm paper, not cool grey. */
 .mantine-Table-table { --table-striped-color: var(--app-soft); }
+
+/* Dark mode: deep ink-green TEXT (amounts, active menu, links) turns a lighter
+   green so it stays readable on slate. Green BACKGROUNDS keep their colour. */
+[data-mantine-color-scheme='dark'] [style*='color: var(--mantine-color-green-7)'],
+[data-mantine-color-scheme='dark'] [style*='color: var(--mantine-color-green-8)'],
+[data-mantine-color-scheme='dark'] [style*='color: var(--mantine-color-green-9)'],
+[data-mantine-color-scheme='dark'] [style*='--text-color: var(--mantine-color-green-7)'],
+[data-mantine-color-scheme='dark'] [style*='--text-color: var(--mantine-color-green-8)'],
+[data-mantine-color-scheme='dark'] [style*='--text-color: var(--mantine-color-green-9)'] {
+  color: var(--app-green-ink) !important;
+}

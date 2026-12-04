@@ -49,14 +49,14 @@
 .lines > div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; font-size: 14px; border-top: 1px solid var(--mantine-color-default-border); }
 .lines > div:first-child { border-top: 0; }
 .lines .total { font-weight: 700; font-size: 15px; }
-.lines .total .n { color: var(--mantine-color-green-8); }
+.lines .total .n { color: var(--app-green-ink); }
 :global([data-mantine-color-scheme='dark']) .lines .total .n { color: var(--mantine-color-green-4); }
 .n { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* Light-panel tones (tables, customer rows). */
 .neg { color: var(--mantine-color-red-7) !important; }
 .warn { color: #a35a00 !important; }
-.keep { color: var(--mantine-color-green-8); }
+.keep { color: var(--app-green-ink); }
 :global([data-mantine-color-scheme='dark']) .neg { color: #ff7a6e !important; }
 :global([data-mantine-color-scheme='dark']) .warn { color: #f2b84b !important; }
 :global([data-mantine-color-scheme='dark']) .keep { color: var(--mantine-color-green-4); }

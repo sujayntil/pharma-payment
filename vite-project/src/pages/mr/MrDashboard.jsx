@@ -63,7 +63,7 @@ export default function MrDashboard({ onOpenPending, onOpenCustomer } /* Disable
               <Text size="sm" c="green.1">Pending</Text>
               <Text fw={800} fz={{ base: 28, sm: 32 }} lh={1.15} style={{ whiteSpace: 'nowrap' }}>{money(totalOutstanding)}</Text>
             </div>
-            {onOpenPending && <Button variant="white" color="green.9" size="md" fullWidth={isMobile} rightSection={<IconArrowRight size={16} />} onClick={onOpenPending}>See pending invoices</Button>}
+            {onOpenPending && <Button variant="white" color="green.9" size="md" fullWidth={isMobile} style={{ '--button-color': '#1f6b45' }} rightSection={<IconArrowRight size={16} />} onClick={onOpenPending}>See pending invoices</Button>}
           </Group>
         </Paper>
       </Grid.Col>

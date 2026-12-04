@@ -49,7 +49,6 @@ export default function GreetingBanner({ name }) {
             <div key={cloud.top} className={`${classes.cloud} ${classes.duskCloud}`}
               style={{ top: cloud.top + 8, width: cloud.width, animationDuration: `${cloud.duration * 1.4}s`, animationDelay: `${cloud.delay}s` }} />
           ))}
-          <svg className={classes.hills} viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 40 Q70 18 150 34 T300 30 T400 34 V60 H0Z" fill="#3b2442" /></svg>
           <Birds color="#2b1630" />
         </>}
         {scene === 'night' && <>
@@ -61,6 +60,13 @@ export default function GreetingBanner({ name }) {
         </>}
       </div>
 
+      {/* Sunset: soft low hills along the whole bottom edge, behind the words. */}
+      {scene === 'evening' && (
+        <svg className={classes.hills} viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden>
+          <path d="M0 30 C120 18 240 26 360 22 C500 17 620 28 760 21 C860 16 940 22 1000 20 V40 H0Z" fill="#5a3456" opacity=".55" />
+          <path d="M0 36 C160 28 300 34 460 30 C620 26 780 34 1000 29 V40 H0Z" fill="#3e2445" opacity=".75" />
+        </svg>
+      )}
       <div className={classes.text}>
         <p className={classes.date}>{today}</p>
         <h1 className={classes.hello}>

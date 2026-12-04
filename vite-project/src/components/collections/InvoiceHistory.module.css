@@ -6,7 +6,7 @@
 .dot[data-tone='blue'] { background: var(--mantine-color-blue-6); }
 .title { line-height: 1.35; min-width: 0; overflow-wrap: anywhere; }
 .title b { font-weight: 600; }
-.green { color: var(--mantine-color-green-8); font-weight: 600; }
+.green { color: var(--app-green-ink); font-weight: 600; }
 .orange { color: var(--mantine-color-orange-8); font-weight: 600; }
 .struck { text-decoration: line-through; color: var(--mantine-color-dimmed); font-weight: 600; }
 .reason { margin-top: 2px; color: var(--mantine-color-text); font-style: italic; }

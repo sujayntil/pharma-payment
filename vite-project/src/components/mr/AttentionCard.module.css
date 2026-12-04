@@ -38,6 +38,6 @@
 .barBefore { fill: var(--mantine-color-gray-4); }
 .barNow { fill: var(--mantine-color-blue-6); }
 .empty { display: flex; justify-content: center; padding: 20px 0 8px; font-size: 14px; color: var(--app-muted); }
-.more { display: block; width: 100%; padding: 10px 0 2px; text-align: center; font-size: 13px; font-weight: 600; color: var(--mantine-color-green-8); }
+.more { display: block; width: 100%; padding: 10px 0 2px; text-align: center; font-size: 13px; font-weight: 600; color: var(--app-green-ink); }
 [data-mantine-color-scheme='dark'] .barBefore { fill: var(--mantine-color-dark-3); }
 .tile:disabled { cursor: default; }

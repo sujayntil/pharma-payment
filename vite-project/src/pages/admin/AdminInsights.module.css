@@ -22,7 +22,7 @@
 .note span { white-space: nowrap; }
 .note b { color: var(--app-ink); }
 .kf { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 4px; font-size: 12px; color: var(--app-muted); }
-.up { color: var(--mantine-color-green-8); font-weight: 600; }
+.up { color: var(--app-green-ink); font-weight: 600; }
 .down { color: var(--mantine-color-red-7); font-weight: 600; }
 
 .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; }
@@ -34,7 +34,7 @@
 
 .row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--app-soft-2); width: 100%; text-align: left; background: none; border-left: 0; border-right: 0; border-bottom: 0; cursor: pointer; font: inherit; color: inherit; }
 .row:first-of-type { border-top: 0; }
-.row:hover .nm { color: var(--mantine-color-green-8); }
+.row:hover .nm { color: var(--app-green-ink); }
 .nm { font-weight: 600; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sub { font-size: 11.5px; color: var(--app-muted); }
 .ini { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 11.5px; font-weight: 700; flex-shrink: 0; }
@@ -78,7 +78,7 @@
 .recovery span::first-letter { text-transform: uppercase; }
 .recovery b { font-size: 17px; font-weight: 700; color: var(--app-ink); font-variant-numeric: tabular-nums; }
 .recovery small { font-size: 12px; font-weight: 500; color: var(--app-muted); }
-.recovery .green { color: var(--mantine-color-green-8); }
+.recovery .green { color: var(--app-green-ink); }
 .recovery .red { color: var(--mantine-color-red-7); }
 @media (max-width: 600px) {
   .recovery { grid-template-columns: 1fr; gap: 6px; }
@@ -89,7 +89,7 @@
 .move { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; line-height: 1.25; }
 .move b { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .move small { font-size: 11.5px; color: var(--app-muted); white-space: nowrap; }
-.move .green { color: var(--mantine-color-green-8); }
+.move .green { color: var(--app-green-ink); }
 .move .red { color: var(--mantine-color-red-7); }
 .vs { font-size: 11.5px; color: var(--app-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kf > span { white-space: nowrap; flex-shrink: 0; }

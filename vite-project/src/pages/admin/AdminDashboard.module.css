@@ -80,7 +80,7 @@
 .deletedNote b { color: var(--mantine-color-red-7); }
 
 /* "See all in Collections →" under a list. */
-.seeAll { font-size: 13px; font-weight: 600; color: var(--mantine-color-green-8); white-space: nowrap; }
+.seeAll { font-size: 13px; font-weight: 600; color: var(--app-green-ink); white-space: nowrap; }
 .seeAll:hover { text-decoration: underline; }
 
 /* Number cards you can tap: a small › and a soft lift on hover. */

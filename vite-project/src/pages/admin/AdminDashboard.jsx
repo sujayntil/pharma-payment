@@ -312,11 +312,14 @@ export default function AdminDashboard({ onOpenCustomer, onOpenDeleted }) {
           {recentLoading && !recent.length ? (
             <Stack gap={10}>{[0, 1, 2, 3].map((i) => <Skeleton key={i} height={22} radius="sm" />)}</Stack>
           ) : recent.length && isMobile ? (
-            <Stack gap={0}>{recentByDay.map((group) => (
+            <Stack gap={0}>{recentByDay.map((group, g) => {
+              // Day band (like the Audit log): each day's rows sit under one clear heading, no loose gaps.
+              return (
               <div key={group.day}>
-                <Text fz={12} c="dimmed" pt={8} pb={2}>{group.day}</Text>
-                {group.items.map((item) => (
-                  <Group key={item.payment_id} justify="space-between" wrap="nowrap" gap="sm" py="xs" style={{ borderTop: '1px solid var(--app-line)', cursor: 'pointer' }} onClick={() => setOpenId(item.invoice_id)}>
+                <Text fz={11.5} fw={700} c="dimmed" tt="uppercase" px={10} py={6} mt={g ? 12 : 4} mb={2}
+                  style={{ background: 'var(--app-soft-2)', borderRadius: 6, letterSpacing: 0.4 }}>{group.day}</Text>
+                {group.items.map((item, k) => (
+                  <Group key={item.payment_id} justify="space-between" wrap="nowrap" gap="sm" py="xs" style={{ borderTop: k ? '1px solid var(--app-line)' : 0, cursor: 'pointer' }} onClick={() => setOpenId(item.invoice_id)}>
                     {/* No avatar on phones: the second line (invoice · who · mode · time) needs the room. */}
                     <div style={{ minWidth: 0 }}>
                       <Text size="sm" fw={600} truncate>{nice(item.customer_name) || '—'}</Text>
@@ -326,7 +329,8 @@ export default function AdminDashboard({ onOpenCustomer, onOpenDeleted }) {
                   </Group>
                 ))}
               </div>
-            ))}</Stack>
+              );
+            })}</Stack>
           ) : recent.length ? (
             <TableScroll minWidth={600}>
               <Table highlightOnHover verticalSpacing="xs">

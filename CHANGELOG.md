@@ -7,6 +7,12 @@ Every version of the Portal, newest first. The version number shows in the app's
 
 Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
 
+## v2.18.8 — 2026-12-07
+
+Website only
+
+- Phones: the slide-out menu now covers the pinned section chips (Overview / Recent collections / Needs attention), the side dots and the back-to-top button, instead of those showing on top of it.
+
 ## v2.18.7 — 2026-12-07
 
 Website only

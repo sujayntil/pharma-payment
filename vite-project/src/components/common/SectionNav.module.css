@@ -1,6 +1,8 @@
+/* Layers: 99 keeps these pinned bits above the page but below the top bar and the
+   slide-out menu (Mantine AppShell: 100+), so the open menu covers them. */
 /* Laptop: slim dot rail on the right edge, next to the scrollbar. */
 .rail {
-  position: fixed; right: 10px; top: 50%; transform: translateY(-50%); z-index: 150;
+  position: fixed; right: 10px; top: 50%; transform: translateY(-50%); z-index: 99;
   display: flex; flex-direction: column; gap: 4px; padding: 8px 5px;
   border-radius: 99px; background: var(--app-surface); border: 1px solid var(--app-line);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
@@ -12,7 +14,7 @@
 
 /* Phone: chip row that slides in under the top bar once you scroll. */
 .chips {
-  position: fixed; left: 0; right: 0; top: 52px; z-index: 150;
+  position: fixed; left: 0; right: 0; top: 52px; z-index: 99;
   display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
   padding: 8px 12px; background: var(--app-surface); border-bottom: 1px solid var(--app-line);
   transform: translateY(-110%); opacity: 0; pointer-events: none;
@@ -25,7 +27,7 @@
 
 /* Back to top. */
 .top {
-  position: fixed; right: 18px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 150;
+  position: fixed; right: 18px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 99;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
   opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity 180ms ease, transform 180ms ease;
 }

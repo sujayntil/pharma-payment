@@ -1,96 +1,41 @@
-import { useRef, useState } from 'react';
-import { Button, Collapse, Divider, Popover, SimpleGrid, Stack, Text, UnstyledButton } from '@mantine/core';
-import { IconCalendar, IconChevronDown, IconChevronLeft, IconChevronRight, IconX } from '@tabler/icons-react';
-import { datePresets, describeRange, EMPTY_RANGE, isCustomRange, last15Range } from './dateRanges';
-import { formatDateLocal } from '../../utils/formatters';
-import PeriodGrid from './PeriodGrid';
-import RangeCalendar from './RangeCalendar';
+import { useState } from 'react';
+import { Button, Collapse, Popover, Text } from '@mantine/core';
+import { useMediaQuery } from '@mantine/hooks';
+import { IconCalendar, IconChevronDown, IconX } from '@tabler/icons-react';
+import { describeRange, EMPTY_RANGE } from './dateRanges';
+import DatePanel from './DatePanel';
 import DayStepper from './DayStepper';
 import classes from './filters.module.css';
 import { useInFilterSheet } from './filterSheetContext';
 
 /**
- * Compact date-range control: a button that opens quick presets plus a
- * custom From/To. Presets apply immediately; custom ranges apply on "Apply".
- *
- * months: show the month grid (year, 12 month tiles, FY quarters, full FY)
- *   instead of the quick ranges. firstDate: first invoice date, so months
- *   before it are faded. quick: chips next to "All": 'today', 'yesterday'.
+ * Date filter button: opens the date picker (quick ranges, From/To you can
+ * type, one calendar that zooms out to months and FYs). On phones it shows
+ * the compact layout; in the filter sheet it opens in place.
+ * months: name whole months / quarters / FYs on the button ("October 2026").
  */
-export default function DateRangeFilter({ label = 'Date', value = EMPTY_RANGE, onChange, allLabel = 'Any date', months = false, firstDate, quick = ['today'] }) {
+export default function DateRangeFilter({ label = 'Date', value = EMPTY_RANGE, onChange, allLabel = 'Any date', months = false, firstDate }) {
   const inSheet = useInFilterSheet();
+  const compact = useMediaQuery('(max-width: 35.99em)', false, { getInitialValueInEffect: false }) || inSheet;
   const [opened, setOpened] = useState(false);
-  const [customOpen, setCustomOpen] = useState(false);
-  const presets = months ? [] : datePresets();
-  const activePreset = presets.find((p) => p.from === value.from && p.to === value.to);
   const summary = describeRange(value, { business: months });
 
-  const now = new Date();
-  const today = formatDateLocal(now);
-  const yesterday = formatDateLocal(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
-  const weekAgo = formatDateLocal(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6));
-  const QUICK = {
-    today: { id: 'today', label: 'Today', from: today, to: today },
-    yesterday: { id: 'yesterday', label: 'Yesterday', from: yesterday, to: yesterday },
-    last7: { id: 'last7', label: 'Last 7 days', from: weekAgo, to: today },
-    last15: { id: 'last15', label: 'Last 15 days', ...last15Range(now) },
-  };
-  // Month picker: the same chips everywhere (All · Today · Last 7 days · Last 15 days).
-  const chips = months
-    // Short chip names keep them on one line on phones; the button says "Last 7 days".
-    ? [{ id: 'all', label: allLabel, from: '', to: '' }, QUICK.today, { ...QUICK.last7, label: '7 days' }, { ...QUICK.last15, label: '15 days' }]
-    : [{ id: 'all', label: allLabel, from: '', to: '' }, ...quick.map((id) => QUICK[id]).filter(Boolean)];
+  const open = () => setOpened(true);
+  const close = () => setOpened(false);
+  const commit = (range) => { onChange({ from: range.from, to: range.to }); setOpened(false); };
 
-  const open = () => {
-    setOpened(true);
-    // Open Custom straight away when the dates in use are a custom range.
-    setCustomOpen(months && isCustomRange(value));
-  };
-  // One month tapped (a range's first tap), then the picker closed: use that month.
-  const pending = useRef(null);
-  const commit = (range) => { pending.current = null; onChange({ from: range.from, to: range.to }); setOpened(false); };
-  const close = () => { const r = pending.current; pending.current = null; if (r) onChange(r); setOpened(false); };
-
-  // One calendar: a day, or two taps for a range.
-  const custom = (
-    <RangeCalendar key={`${opened}-${value.from}-${value.to}`} value={value} minDate={firstDate ? String(firstDate).slice(0, 10) : undefined}
-      onApply={commit} applyText={inSheet ? 'Use these dates' : undefined} onCancel={inSheet ? undefined : () => { pending.current = null; setOpened(false); }} />
+  const panel = (
+    <DatePanel key={`${opened}-${value.from}-${value.to}`} value={value} firstDate={firstDate} allLabel={allLabel} compact={compact}
+      onApply={commit} applyText={inSheet ? 'Use these dates' : 'Apply'} />
   );
-
-  const panel = months ? (
-          <Stack gap={8}>
-            <PeriodGrid hideMonths={customOpen} value={value} firstDate={firstDate} chips={chips} onPick={commit} onPreview={(r) => { pending.current = null; onChange(r); }}
-              onClear={value.from || value.to ? () => commit(EMPTY_RANGE) : undefined}
-              footer={(
-                <UnstyledButton className={classes.customLink} onClick={() => setCustomOpen((o) => !o)} aria-expanded={customOpen}>
-                  {customOpen ? <><IconChevronLeft size={14} /> Months</> : <>Pick a day or dates <IconChevronRight size={14} /></>}
-                </UnstyledButton>
-              )} />
-            <Collapse expanded={customOpen}><Stack gap="xs" pt={4}>{custom}</Stack></Collapse>
-          </Stack>
-        ) : (
-          <Stack gap="xs">
-            <Text size="xs" fw={700} tt="uppercase" c="dimmed">Quick ranges</Text>
-            <SimpleGrid cols={2} spacing={6} verticalSpacing={6}>
-              <UnstyledButton className={classes.preset} data-active={!summary || undefined} onClick={() => commit(EMPTY_RANGE)}>{allLabel}</UnstyledButton>
-              {presets.map((preset) => (
-                <UnstyledButton key={preset.id} className={classes.preset} data-active={activePreset?.id === preset.id || undefined} onClick={() => commit({ from: preset.from, to: preset.to })}>
-                  {preset.label}
-                </UnstyledButton>
-              ))}
-            </SimpleGrid>
-            <Divider label="Pick a day or dates" labelPosition="left" my={4} />
-            {custom}
-          </Stack>
-        );
   const trigger = (
         <Button
           variant={summary ? 'light' : 'default'}
           leftSection={<IconCalendar size={16} />}
           // Dates set: a small × clears them in one tap (no need to open the picker).
           rightSection={summary ? <span role="button" tabIndex={0} aria-label="Clear dates" className={classes.clearX}
-              onClick={(e) => { e.stopPropagation(); pending.current = null; setOpened(false); onChange(EMPTY_RANGE); }}
-              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); pending.current = null; setOpened(false); onChange(EMPTY_RANGE); } }}><IconX size={14} /></span> : <IconChevronDown size={14} />}
+              onClick={(e) => { e.stopPropagation(); setOpened(false); onChange(EMPTY_RANGE); }}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); setOpened(false); onChange(EMPTY_RANGE); } }}><IconX size={14} /></span> : <IconChevronDown size={14} />}
           onClick={() => (opened ? close() : open())}
           className={classes.trigger}
         >
@@ -100,7 +45,7 @@ export default function DateRangeFilter({ label = 'Date', value = EMPTY_RANGE, o
   );
 
   // One day chosen: ‹ › step to the day before / after.
-  const stepped = (node) => <DayStepper value={value} firstDate={firstDate} onChange={(r) => { pending.current = null; setOpened(false); onChange(r); }}>{node}</DayStepper>;
+  const stepped = (node) => <DayStepper value={value} firstDate={firstDate} onChange={(r) => { setOpened(false); onChange(r); }}>{node}</DayStepper>;
 
   // Phone filter sheet: open in place under the Dates row (no second layer on top).
   if (inSheet) {
@@ -113,7 +58,7 @@ export default function DateRangeFilter({ label = 'Date', value = EMPTY_RANGE, o
   }
 
   return stepped(
-    <Popover opened={opened} onChange={(o) => (o ? setOpened(true) : close())} position="bottom-start" shadow="md" width={months ? 330 : 340} trapFocus middlewares={{ flip: true, shift: { padding: 12 } }}>
+    <Popover opened={opened} onChange={(o) => (o ? setOpened(true) : close())} position="bottom-start" shadow="md" width={compact ? 360 : 520} trapFocus middlewares={{ flip: true, shift: { padding: 12 } }}>
       <Popover.Target>{trigger}</Popover.Target>
       <Popover.Dropdown maw="calc(100vw - 24px)">{panel}</Popover.Dropdown>
     </Popover>

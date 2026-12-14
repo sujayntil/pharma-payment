@@ -7,6 +7,15 @@ Every version of the Portal, newest first. The version number shows in the app's
 
 Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
 
+## v2.19.0 — 2026-12-14
+
+Website only
+
+- New date picker on every date filter (Invoices, Collections, Dashboard, ledgers, MR Performance, Insights, Audit log, MR pages): quick ranges on the side (chips on phones), From / To boxes you can tap or type in (1/4/26), and one calendar that shades the range as you go.
+- Tap the calendar header to zoom out: months of the financial year (Apr–Mar, with Q1–Q4), then financial years. Tapping a month, quarter or FY picks the whole of it; a second tap makes a range.
+- New quick ranges: This quarter, This FY, Last FY (Admin). Quick ranges apply at once; picked dates apply on Apply.
+- Replaces the old month grid and the "Pick a day or dates" link.
+
 ## v2.18.8 — 2026-12-07
 
 Website only

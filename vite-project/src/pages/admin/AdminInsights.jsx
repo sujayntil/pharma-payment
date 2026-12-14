@@ -6,7 +6,7 @@ import { insightsApi } from '../../api/insightsApi';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { useAppRefresh } from '../../hooks/useAppRefresh';
 import PeriodPicker from '../../components/insights/PeriodPicker';
-import { businessPeriods, describeRange, isCustomRange, last15Range, shortRange } from '../../components/filters/dateRanges';
+import { businessPeriods, describeRange, isCustomRange, shortRange } from '../../components/filters/dateRanges';
 import { Donut, Spark, TrendChart } from '../../components/insights/charts';
 import { lakh, MODE_COLORS, TYPE_COLORS } from '../../components/insights/insightsFormat';
 import InsightsPanel from '../../components/insights/InsightsPanel';
@@ -15,7 +15,6 @@ import CustomersToWatch from '../../components/insights/CustomersToWatch';
 import css from './AdminInsights.module.css';
 import { FilterChecks } from '../../components/filters/FilterBar';
 import { TYPE_GROUPS, listLabel } from '../../utils/customerTypes';
-import { formatDateLocal } from '../../utils/formatters';
 import { useRememberedState } from '../../hooks/useRememberedState';
 import { offerUndo } from '../../utils/undo';
 import TitleBar from '../../components/common/TitleBar';
@@ -121,19 +120,9 @@ export default function AdminInsights({ onOpenCustomer }) {
       {swatch('var(--app-pending)', { border: '1px solid var(--app-pending-line)' })}Sales {swatch('#10b981', { marginLeft: 8 })}Paid so far {swatch('#1c7ed6', { width: 12, height: 3, marginLeft: 8, verticalAlign: 3 })}Collections
     </Text>
   );
-  // All time · Today · Last 7 days · Last 15 days; Clear goes back to this month.
-  const nowDate = new Date();
-  const todayStr = formatDateLocal(nowDate);
-  const weekAgoStr = formatDateLocal(new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate() - 6));
-  const insightChips = [
-    { id: 'all', label: 'All time', from: '', to: '', all: true },
-    { id: 'today', label: 'Today', from: todayStr, to: todayStr },
-    { id: 'last7', label: '7 days', from: weekAgoStr, to: todayStr },
-    { id: 'last15', label: '15 days', ...last15Range(nowDate) },
-  ];
   const periodPicker = (
     <PeriodPicker value={range} firstDate={result.data?.first_invoice_date} label={periodLabel} fullWidth={isMobile} onPick={pickRange}
-      isCustom={!allTime && isCustomRange(range)} chips={insightChips} onClear={picked ? () => setPicked(null) : undefined} />
+      isCustom={!allTime && isCustomRange(range)} onClear={picked ? () => setPicked(null) : undefined} />
   );
   const k = data?.kpis;
   const custRow = (c, right, sub) => (

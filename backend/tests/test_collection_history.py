@@ -293,14 +293,31 @@ class CollectionHistoryTests(unittest.TestCase):
         self.reverse(self.latest_payment_id(self.invoice), reason="=HYPERLINK(1)")
         rows = self._sheet(self.client.get("/admin/collections/export"))
         self.assertEqual(len(rows), 4)
-        self.assertEqual(sum(r[5] for r in rows[1:]), 400)
-        reversal = [r for r in rows[1:] if r[4] == "Reversal"][0]
-        self.assertEqual((reversal[5], reversal[9]), (-100, "Admin - Rahul Sharma"))
-        self.assertTrue(reversal[8].startswith("'="))  # formula-like text is neutralised
+        self.assertEqual(rows[0][2], "Bill date")
+        self.assertEqual(sum(r[6] for r in rows[1:]), 400)
+        reversal = [r for r in rows[1:] if r[5] == "Reversal"][0]
+        self.assertEqual((reversal[6], reversal[10]), (-100, "Admin - Rahul Sharma"))
+        self.assertTrue(reversal[9].startswith("'="))  # formula-like text is neutralised
         by_mr = self._sheet(self.client.get("/admin/collections/export", params={"recorded_by": "MR"}))
-        self.assertEqual([r[5] for r in by_mr[1:]], [400])
+        self.assertEqual([r[6] for r in by_mr[1:]], [400])
         self.current_user = self.mr
         self.assertEqual(self.client.get("/admin/collections/export").status_code, 403)
+
+    def test_collections_filter_by_bill_date(self):
+        old_bill = self._invoice("B900", self.customer, 800)
+        old_bill.invoice_date = date(2025, 6, 10)
+        self.db.commit()
+        self.pay(self.invoice, 400, self.mr)
+        self.pay(old_bill, 300, self.mr)
+        self.current_user = self.admin
+        rows = self.client.get("/admin/collections").json()["rows"]
+        self.assertEqual({r["invoice_number"]: r["invoice_date"] for r in rows}, {"A100": "2026-10-01", "B900": "2025-06-10"})
+        last_fy = self.client.get("/admin/collections", params={"invoice_date_from": "2025-04-01", "invoice_date_to": "2026-03-31"}).json()
+        self.assertEqual(([r["invoice_number"] for r in last_fy["rows"]], last_fy["total_amount"]), (["B900"], 300))
+        self.assertEqual(self.client.get("/admin/collections", params={"invoice_date_from": "2026-10-01"}).json()["total_amount"], 400)
+        self.assertEqual(self.client.get("/admin/collections", params={"invoice_date_from": "2026-10-02", "invoice_date_to": "2026-10-01"}).status_code, 422)
+        sheet = self._sheet(self.client.get("/admin/collections/export", params={"invoice_date_to": "2026-03-31"}))
+        self.assertEqual([r[1] for r in sheet[1:]], ["B900"])
 
     def test_admin_invoice_filters_are_validated(self):
         self.assertEqual(self.client.get("/invoices", params={"status": "nope"}).status_code, 422)

@@ -24,7 +24,7 @@ import ChangeDateModal from '../../components/collections/ChangeDateModal';
 import { PAYMENT_MODES } from '../../components/collections/collectionUtils';
 import { RecordedBy, StatusBadge } from '../../components/collections/CollectionBadges';
 import { recorderOf, useActorLabel } from '../../components/collections/collectionUtils';
-import { downloadErrorText, errorText, money, saveDownload, dayOf, timeOf } from '../../utils/formatters';
+import { downloadErrorText, errorText, money, saveDownload, dayOf, shortDate, timeOf } from '../../utils/formatters';
 import { useAppRefresh } from '../../hooks/useAppRefresh';
 import EmptyResults from '../../components/common/EmptyResults';
 import { useFirstInvoiceDate } from '../../hooks/useFirstInvoiceDate';
@@ -50,11 +50,12 @@ function CardMeta({ row }) {
   return <>
     <span style={{ whiteSpace: 'nowrap' }}>{dayOf(row.payment_date)}, {timeOf(row.payment_date)}</span>
     {' · '}{mr}{by && by !== mr && by !== '—' ? ` · by ${by}` : ''}
+    {row.invoice_date && <><br />Bill date: {shortDate(row.invoice_date)}</>}
     {row.transaction_reference && <><br />Ref: {row.transaction_reference}</>}
   </>;
 }
 
-const BLANK = { range: EMPTY_RANGE, mrId: '', mode: '', recordedBy: '', entryType: '', customerType: '', area: '' };
+const BLANK = { range: EMPTY_RANGE, billRange: EMPTY_RANGE, mrId: '', mode: '', recordedBy: '', entryType: '', customerType: '', area: '' };
 const NO_AREA = '__none__'; // Insights: customers without an area
 const RECORDED_BY = [{ value: 'MR', label: 'By MR' }, { value: 'ADMIN', label: 'By Admin' }];
 const ENTRY_TYPES = [{ value: 'collection', label: 'Collections only' }, { value: 'reversal', label: 'Reversals only' }];
@@ -78,6 +79,8 @@ export default function AdminCollections({ preset = null }) {
     return () => { active = false; };
   }, []);
 
+  // Bill date filter (older remembered filters have none).
+  const billRange = filters.billRange || EMPTY_RANGE;
   useEffect(() => {
     let active = true;
     const timer = setTimeout(async () => {
@@ -89,6 +92,8 @@ export default function AdminCollections({ preset = null }) {
           ...(debouncedSearch.trim() && { search: debouncedSearch.trim() }),
           ...(filters.range.from && { date_from: filters.range.from }),
           ...(filters.range.to && { date_to: filters.range.to }),
+          ...(filters.billRange?.from && { invoice_date_from: filters.billRange.from }),
+          ...(filters.billRange?.to && { invoice_date_to: filters.billRange.to }),
           ...(filters.mrId && { mr_id: filters.mrId }),
           ...(filters.mode && { mode: filters.mode }),
           ...(filters.recordedBy && { recorded_by: filters.recordedBy }),
@@ -113,6 +118,8 @@ export default function AdminCollections({ preset = null }) {
         ...(search.trim() && { search: search.trim() }),
         ...(filters.range.from && { date_from: filters.range.from }),
         ...(filters.range.to && { date_to: filters.range.to }),
+        ...(billRange.from && { invoice_date_from: billRange.from }),
+        ...(billRange.to && { invoice_date_to: billRange.to }),
         ...(filters.mrId && { mr_id: filters.mrId }),
         ...(filters.mode && { mode: filters.mode }),
         ...(filters.recordedBy && { recorded_by: filters.recordedBy }),
@@ -135,6 +142,7 @@ export default function AdminCollections({ preset = null }) {
   const panelSpace = useSidePanelSpace(Boolean(historyId));
   const mrOptions = useMemo(() => mrs.map((mr) => ({ value: String(mr.id), label: mr.name })), [mrs]);
   const rangeLabel = describeRange(filters.range);
+  const billLabel = describeRange(billRange);
   // Payment rows describe money already received, so they carry no Collect
   // button. When the row's invoice still has money due (part paid, or after
   // a reversal), the ⋯ menu offers "Collect balance".
@@ -162,7 +170,8 @@ export default function AdminCollections({ preset = null }) {
     : null);
 
   const chips = [
-    rangeLabel && { key: 'range', label: `Collected: ${rangeLabel}`, onRemove: () => update({ range: EMPTY_RANGE }) },
+    rangeLabel && { key: 'range', label: `Collection date: ${rangeLabel}`, onRemove: () => update({ range: EMPTY_RANGE }) },
+    billLabel && { key: 'bill', label: `Bill date: ${billLabel}`, onRemove: () => update({ billRange: EMPTY_RANGE }) },
     filters.mrId && { key: 'mr', label: `MR: ${filters.mrId === '0' ? 'No MR' : (mrOptions.find((o) => o.value === filters.mrId)?.label || '—')}`, onRemove: () => update({ mrId: '' }) },
     // Only set when opened from Insights (no picker for these here).
     filters.customerType && { key: 'ctype', label: `Customer type: ${listLabel(filters.customerType)}`, onRemove: () => update({ customerType: '' }) },
@@ -182,7 +191,8 @@ export default function AdminCollections({ preset = null }) {
         <FilterSelect placeholder="All entries" data={ENTRY_TYPES} value={filters.entryType} onChange={(entryType) => update({ entryType })} />
         <FilterChecks placeholder="All customer types" icon={<IconCategory size={16} />} data={TYPE_GROUPS} value={filters.customerType} onChange={(customerType) => update({ customerType })} />
       </>}>
-      <DateRangeFilter label="Collected" value={filters.range} onChange={(range) => update({ range })} months firstDate={firstDate} quick={['today', 'yesterday']} />
+      <DateRangeFilter label="Collection date" value={filters.range} onChange={(range) => update({ range })} months firstDate={firstDate} />
+      <DateRangeFilter label="Bill date" value={billRange} onChange={(range) => update({ billRange: range })} months firstDate={firstDate} />
       <FilterSelect placeholder="All MRs" icon={<IconUser size={16} />} data={mrOptions} value={filters.mrId} onChange={(mrId) => update({ mrId })} />
     </FilterBar>
   );
@@ -223,9 +233,10 @@ export default function AdminCollections({ preset = null }) {
         highlight={row.is_reversal ? 'orange.0' : undefined}
         badges={<><Badge variant="light" color={row.is_reversal ? 'orange' : 'gray'}>{row.mode || '—'}</Badge><StatusBadge status={row.invoice_status} />{notCounted(row) ? notCountedNote : leftNote(row)}<div style={{ marginLeft: 'auto' }}>{rowActions(row)}</div></>}
       />
-    ))}</CardList> : <TableScroll minWidth={historyId ? 720 : 940}><Table className="pin-last" striped highlightOnHover verticalSpacing="sm"><Table.Thead><Table.Tr><Table.Th>Date</Table.Th><Table.Th>Invoice</Table.Th><Table.Th>Customer</Table.Th><Table.Th>Assigned MR</Table.Th><Table.Th ta="right">Amount</Table.Th><Table.Th>Mode</Table.Th><Table.Th>Recorded by</Table.Th><Table.Th>Invoice status</Table.Th><Table.Th /></Table.Tr></Table.Thead><Table.Tbody>{rows.map((row) => <Table.Tr key={row.payment_id} style={notCounted(row) ? { opacity: 0.6 } : undefined} onClick={() => setHistoryId(row.invoice_id)} style={{ cursor: 'pointer' }}  data-selected={historyId === row.invoice_id || undefined}>
+    ))}</CardList> : <TableScroll minWidth={historyId ? 820 : 1040}><Table className="pin-last" striped highlightOnHover verticalSpacing="sm"><Table.Thead><Table.Tr><Table.Th>Collection date</Table.Th><Table.Th>Invoice</Table.Th><Table.Th>Bill date</Table.Th><Table.Th>Customer</Table.Th><Table.Th>Assigned MR</Table.Th><Table.Th ta="right">Amount</Table.Th><Table.Th>Mode</Table.Th><Table.Th>Recorded by</Table.Th><Table.Th>Invoice status</Table.Th><Table.Th /></Table.Tr></Table.Thead><Table.Tbody>{rows.map((row) => <Table.Tr key={row.payment_id} style={notCounted(row) ? { opacity: 0.6 } : undefined} onClick={() => setHistoryId(row.invoice_id)} style={{ cursor: 'pointer' }}  data-selected={historyId === row.invoice_id || undefined}>
       <Table.Td style={{ whiteSpace: 'nowrap' }}>{dayOf(row.payment_date)}<Text size="xs" c="dimmed">{timeOf(row.payment_date)}</Text></Table.Td>
       <Table.Td className="inv-no">{row.invoice_number}</Table.Td>
+      <Table.Td style={{ whiteSpace: 'nowrap' }}>{shortDate(row.invoice_date)}</Table.Td>
       <Table.Td><CustomerHoverCard id={row.customer_id} name={nice(row.customer_name) || '—'} /></Table.Td>
       <Table.Td>{row.mr_name || <Text span c="dimmed" size="sm">Unassigned</Text>}</Table.Td>
       <Table.Td ta="right" fw={700} c={row.is_reversal ? 'orange.8' : undefined} style={{ whiteSpace: 'nowrap' }}>{notCounted(row) ? <s>{row.is_reversal ? '−' : ''}{money(Math.abs(row.amount))}</s> : <>{row.is_reversal ? '−' : ''}{money(Math.abs(row.amount))}</>}{notCounted(row) && notCountedNote}</Table.Td>

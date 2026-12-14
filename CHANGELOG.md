@@ -7,6 +7,15 @@ Every version of the Portal, newest first. The version number shows in the app's
 
 Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
 
+## v2.20.0 — 2026-12-14
+
+Backend redeploy needed
+
+- Collections: new Bill date column (after Invoice) and a Bill date filter next to the date filter. Both filters work together; the Collected total, entry count and export follow them.
+- Collections: the date filter, chip and column now say "Collection date" instead of "Collected".
+- Phone cards show the bill date on their own line; Excel and PDF exports have a Bill date column.
+- Filter bars: the search box can shrink a little so all filters fit on one row.
+
 ## v2.19.0 — 2026-12-14
 
 Website only

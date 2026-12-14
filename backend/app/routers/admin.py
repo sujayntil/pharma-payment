@@ -26,7 +26,7 @@ from ..database import get_db
 from ..month_clear import months_cleared, reopen_months, trophy_summary
 from ..excel_export import EXPORT_MAX_ROWS, to_ist
 from ..type_export import build_report, collect_rows
-from ..reports import Col, Report, Sheet, check_format, describe, file_name, report_response
+from ..reports import Col, Report, Sheet, check_format, date_range, describe, file_name, report_response
 from ..ledger_pdf import money
 from ..deps import require_admin
 from ..push import send_office_payment_notification
@@ -320,6 +320,8 @@ def collections(
     offset: int = 0,
     customer_type: Optional[str] = None,
     area: Optional[str] = Query(default=None, max_length=80),
+    invoice_date_from: Optional[date] = None,
+    invoice_date_to: Optional[date] = None,
     sort: Optional[str] = None,
     summary: bool = False,
     db: Session = Depends(get_db),
@@ -331,7 +333,8 @@ def collections(
     split by MR (the invoice's MR, as Insights counts it)."""
     if sort not in (None, "", "date", "amount"):
         raise HTTPException(422, "sort must be date or amount")
-    query, search = _collections_query(db, date_from, date_to, mr_id, mode, recorded_by, entry_type, search, customer_type, area)
+    query, search = _collections_query(db, date_from, date_to, mr_id, mode, recorded_by, entry_type, search, customer_type, area,
+                                       invoice_date_from, invoice_date_to)
 
     total_count = query.with_entities(func.count(models.Payment.id)).scalar()
     # Collected under the one rule: reversed payments and their reversals count 0.
@@ -371,6 +374,7 @@ def collections(
                 **payment_row(payment, collector),
                 **reversal_fields(payment, reversed_totals),
                 "invoice_number": invoice.invoice_number,
+                "invoice_date": invoice.invoice_date.isoformat() if invoice.invoice_date else None,
                 "customer_id": customer.id if customer else None,
                 "customer_name": customer.name if customer else None,
                 "mr_name": assigned_mr.name if assigned_mr else None,
@@ -396,6 +400,8 @@ def export_collections(
     search: Optional[str] = None,
     customer_type: Optional[str] = None,
     area: Optional[str] = Query(default=None, max_length=80),
+    invoice_date_from: Optional[date] = None,
+    invoice_date_to: Optional[date] = None,
     fmt: str = Query("xlsx", alias="format"),
     db: Session = Depends(get_db),
     user: models.User = Depends(require_admin),
@@ -403,7 +409,8 @@ def export_collections(
     """Admin-only Excel or PDF download of the collections ledger with the same
     filters and search as GET /admin/collections (all matching rows)."""
     fmt = check_format(fmt)
-    query, _search = _collections_query(db, date_from, date_to, mr_id, mode, recorded_by, entry_type, search, customer_type, area)
+    query, _search = _collections_query(db, date_from, date_to, mr_id, mode, recorded_by, entry_type, search, customer_type, area,
+                                       invoice_date_from, invoice_date_to)
     total = query.with_entities(func.count(models.Payment.id)).scalar() or 0
     if total > EXPORT_MAX_ROWS:
         raise HTTPException(
@@ -429,6 +436,7 @@ def export_collections(
             yield [
                 to_ist(payment.payment_date),
                 invoice.invoice_number,
+                invoice.invoice_date,
                 customer.name if customer else None,
                 assigned_mr.name if assigned_mr else "Unassigned",
                 "Reversal" if is_reversal else "Collection",
@@ -447,21 +455,22 @@ def export_collections(
     entry_words = {"collection": "Collections only", "reversal": "Reversals only"}
     filters = describe(db, date_from=date_from, date_to=date_to, date_word="Paid on", mr_id=mr_id, customer_type=customer_type,
                        area=area, search=search,
-                       more=[f"Mode: {mode_label(mode)}" if mode and mode.strip() else "",
+                       more=[date_range(invoice_date_from, invoice_date_to, "Bill date") if (invoice_date_from or invoice_date_to) else "",
+                             f"Mode: {mode_label(mode)}" if mode and mode.strip() else "",
                              entry_words.get((entry_type or "").strip().lower(), ""),
                              f"Recorded by: {recorded_by}" if recorded_by else ""])
     data = list(sheet_rows())
-    collected = sum(r[11] for r in data)
-    reversed_entries = sum(1 for r in data if r[11] == 0 and r[5] != 0)
+    collected = sum(r[12] for r in data)
+    reversed_entries = sum(1 for r in data if r[12] == 0 and r[6] != 0)
     note = f"Collected {money(collected)}" + (
         f" · {reversed_entries} reversed {'entry' if reversed_entries == 1 else 'entries'} not counted" if reversed_entries else "")
     if fmt == "pdf":
-        columns = [Col("Date", "datetime", 19), Col("Invoice", width=11), Col("Customer", width=24), Col("MR", width=10), Col("Entry", width=9),
+        columns = [Col("Collection date", "datetime", 17), Col("Invoice", width=10), Col("Bill date", "date", 9), Col("Customer", width=22), Col("MR", width=10), Col("Entry", width=9),
                    Col("Amount", "money", 11), Col("Counted", "money", 11, True), Col("Mode", width=8), Col("Reference / reason", width=18),
                    Col("Recorded by", width=13)]
-        data = [[r[0], r[1], r[2], r[3], r[4], r[5], r[11], r[6], r[7] or r[8], r[9]] for r in data]
+        data = [[r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[12], r[7], r[8] or r[9], r[10]] for r in data]
     else:
-        columns = [Col("Date (IST)", "datetime", 20), Col("Invoice", width=16), Col("Customer", width=32), Col("Assigned MR", width=20),
+        columns = [Col("Collection date (IST)", "datetime", 22), Col("Invoice", width=16), Col("Bill date", "date", 12), Col("Customer", width=32), Col("Assigned MR", width=20),
                    Col("Entry", width=12), Col("Amount", "money", 15), Col("Mode", width=14), Col("Reference", width=26),
                    Col("Reversal reason", width=30), Col("Recorded by", width=24), Col("Invoice status", width=14),
                    Col("Counted in Collected", "money", 18, True)]
@@ -472,13 +481,16 @@ def export_collections(
 _STATUS_WORDS = {"PAID": "Paid", "PARTIAL": "Part paid", "UNPAID": "Unpaid"}
 
 
-def _collections_query(db, date_from, date_to, mr_id, mode, recorded_by, entry_type, search, customer_type=None, area=None):
+def _collections_query(db, date_from, date_to, mr_id, mode, recorded_by, entry_type, search, customer_type=None, area=None,
+                       invoice_date_from=None, invoice_date_to=None):
     """Validates the collections filters and returns (unordered query, cleaned
     search). One builder for the list and the Excel export, so the totals,
     the rows on screen and the exported rows always match."""
     if date_from and date_to and date_from > date_to:
         raise HTTPException(422, "date_from must be on or before date_to")
     search = clean_search(search)
+    if invoice_date_from and invoice_date_to and invoice_date_from > invoice_date_to:
+        raise HTTPException(422, "invoice_date_from must be on or before invoice_date_to")
 
     collector = aliased(models.User)
     assigned_mr = aliased(models.User)
@@ -494,6 +506,11 @@ def _collections_query(db, date_from, date_to, mr_id, mode, recorded_by, entry_t
     payment_conditions = _payment_date_range_filter(date_from, date_to)
     if payment_conditions:
         query = query.filter(and_(*payment_conditions))
+    # Bill date: the invoice's own date (a plain date, no time zone).
+    if invoice_date_from:
+        query = query.filter(models.Invoice.invoice_date >= invoice_date_from)
+    if invoice_date_to:
+        query = query.filter(models.Invoice.invoice_date <= invoice_date_to)
     if mr_id == 0:
         # From Insights: 0 = invoices with no MR.
         query = query.filter(models.Invoice.mr_id.is_(None))

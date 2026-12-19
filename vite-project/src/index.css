@@ -241,6 +241,10 @@ html, body { overscroll-behavior-y: contain; }
     border-top: 1px solid var(--app-line);
     box-shadow: 0 -6px 10px -8px rgba(15, 23, 42, 0.22);
   }
+  /* At the end of a list it must not jump up: no card padding under it… */
+  :has(> .list-pagination) { padding-bottom: 0 !important; }
+  /* …and no page gap under the list: it stays at the screen bottom. */
+  .mantine-AppShell-main:has(.list-pagination) { padding-bottom: 0; }
 }
 
 

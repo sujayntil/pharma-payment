@@ -7,6 +7,12 @@ Every version of the Portal, newest first. The version number shows in the app's
 
 Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
 
+## v2.20.1 — 2026-12-19
+
+Website only
+
+- Laptop lists: the "Showing 1–50 …" footer no longer jumps up at the end of the list; it stays at the bottom of the screen all the way down.
+
 ## v2.20.0 — 2026-12-14
 
 Backend redeploy needed

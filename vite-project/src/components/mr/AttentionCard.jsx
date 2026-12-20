@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Loader, Text, UnstyledButton } from '@mantine/core';
 import { IconCircleCheck, IconTrendingDown } from '@tabler/icons-react';
 import { mrApi } from '../../api/mrApi';
-import ContactActions from '../customers/ContactActions';
 import { useAppRefresh } from '../../hooks/useAppRefresh';
 import { money } from '../../utils/formatters';
 import css from './AttentionCard.module.css';
@@ -30,7 +29,7 @@ function Spark({ months }) {
   );
 }
 
-function Row({ name, tone, sub, amount, contact, aside, onOpen }) {
+function Row({ name, tone, sub, amount, aside, onOpen }) {
   return (
     <div className={css.row}>
       <UnstyledButton className={css.rowMain} onClick={onOpen} aria-label={`Open ${name}`}>
@@ -42,7 +41,6 @@ function Row({ name, tone, sub, amount, contact, aside, onOpen }) {
         {aside}
         {amount != null && <span className={css.amount}>{money(amount)}</span>}
       </UnstyledButton>
-      <ContactActions {...contact} name={name} size="md" />
     </div>
   );
 }
@@ -76,7 +74,6 @@ export default function AttentionCard({ onOpenCustomer }) {
   const shown = all ? rows : rows.slice(0, SHOW);
   const pick = (next) => { setTab(next); setAll(false); };
   const open = (r) => onOpenCustomer?.({ id: r.customer_id, name: r.customer });
-  const contact = (r) => ({ phone: r.phone, alternatePhone: r.alternate_phone, whatsappOn: r.whatsapp_on });
 
   return (
     <section className={css.card} aria-label="Needs your attention">
@@ -125,11 +122,11 @@ export default function AttentionCard({ onOpenCustomer }) {
         {loading ? <div className={css.empty}><Loader size="sm" /></div> : !rows.length ? (
           <Text className={css.empty}>{view === 'overdue' ? 'No overdue bills. Nice work.' : 'Everyone is buying as usual.'}</Text>
         ) : shown.map((r) => (view === 'overdue' ? (
-          <Row key={r.customer_id} name={nice(r.customer)} tone="red" onOpen={() => open(r)} contact={contact(r)}
+          <Row key={r.customer_id} name={nice(r.customer)} tone="red" onOpen={() => open(r)}
             sub={<><b data-tone="red">{plural(r.days_overdue, 'day')}</b> · {plural(r.invoice_count, 'bill')}</>}
             amount={r.overdue_amount} />
         ) : (
-          <Row key={r.customer_id} name={nice(r.customer)} tone="blue" onOpen={() => open(r)} contact={contact(r)}
+          <Row key={r.customer_id} name={nice(r.customer)} tone="blue" onOpen={() => open(r)}
             sub={r.reason} aside={<Spark months={r.months} />} />
         )))}
         {rows.length > SHOW && (

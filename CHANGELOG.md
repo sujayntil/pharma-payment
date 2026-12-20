@@ -7,6 +7,12 @@ Every version of the Portal, newest first. The version number shows in the app's
 
 Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
 
+## v2.21.1 — 2026-12-21
+
+Website only
+
+- MR Home, "Needs your attention": removed the call and WhatsApp buttons from the Overdue and Losing rows. Tapping a row still opens the customer, where they remain.
+
 ## v2.21.0 — 2026-12-20
 
 Website only

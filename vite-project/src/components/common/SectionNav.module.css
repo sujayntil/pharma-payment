@@ -41,7 +41,7 @@
 .endSpace { height: 0; }
 @media (max-width: 47.99em) { .endSpace { height: 56px; } }
 /* MR phone: above the bottom tab bar. */
-.top[data-above-nav] { bottom: calc(64px + 16px + env(safe-area-inset-bottom, 0px)); }
+.top[data-above-nav] { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
 /* Laptop: in the right margin (under the section rail, where there is one). */
 @media (min-width: 48em) { .top { right: 9px; bottom: 24px; } }
 

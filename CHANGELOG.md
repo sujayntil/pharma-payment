@@ -7,6 +7,13 @@ Every version of the Portal, newest first. The version number shows in the app's
 
 Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
 
+## v2.21.0 — 2026-12-20
+
+Website only
+
+- MR app on phone: the bottom tabs (Home · Customers · Invoices) are now a floating frosted-glass pill, with an emerald highlight that slides to the tab you tap and a small vibration on Android.
+- The back-to-top button and the Collect bar sit just above the new tab bar; pages leave room so the last card isn't hidden.
+
 ## v2.20.1 — 2026-12-19
 
 Website only

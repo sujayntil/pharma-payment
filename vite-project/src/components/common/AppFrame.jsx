@@ -42,6 +42,8 @@ import GlobalSearch from './GlobalSearch';
 import NotificationBell from './NotificationBell';
 import BackToTop from './BackToTop';
 import backToTopClasses from './SectionNav.module.css';
+import tabBar from './TabBar.module.css';
+import { haptic } from '../../utils/haptic';
 import MrNotificationBell from './MrNotificationBell';
 import { notificationsApi } from '../../api/notificationsApi';
 import { BELL_REFRESH_EVENT } from '../../utils/appEvents';
@@ -177,7 +179,7 @@ export default function AppFrame({ items, active, onChange, children, bottomNav 
       // Phones get a slimmer header so the lists below have more room.
       header={{ height: isMobile ? 52 : 64 }}
       navbar={{ width: compact ? 84 : 244, breakpoint: 'sm', collapsed: { mobile: useBottomNav || !opened } }}
-      footer={useBottomNav ? { height: 'calc(64px + env(safe-area-inset-bottom, 0px))' } : undefined}
+      footer={useBottomNav ? { height: 'calc(86px + env(safe-area-inset-bottom, 0px))' } : undefined}
       padding="md"
     >
       <AppShell.Header px="md" className="app-topbar">
@@ -318,28 +320,31 @@ export default function AppFrame({ items, active, onChange, children, bottomNav 
         </AppShell.Section>
       </AppShell.Navbar>
 
-      {useBottomNav && (
-        <AppShell.Footer style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
-          <nav aria-label="Main" style={{ display: 'grid', gridTemplateColumns: `repeat(${items.length}, 1fr)`, height: 64 }}>
+      {useBottomNav && (() => {
+        const index = Math.max(0, items.findIndex((item) => item.id === active));
+        return (
+          <nav aria-label="Main" className={tabBar.bar}>
+            <span className={tabBar.glow} aria-hidden
+              style={{ width: `calc((100% - 10px) / ${items.length})`, transform: `translateX(${index * 100}%)` }} />
             {items.map((item) => {
               const Icon = item.icon;
               const current = active === item.id;
               return (
                 <UnstyledButton
                   key={item.id}
+                  className={tabBar.tab}
                   // Tapping the tab you're already on glides that page back to the top.
-                  onClick={() => (current ? window.scrollTo({ top: 0, behavior: 'smooth' }) : choose(item.id))}
+                  onClick={() => { haptic(8); if (current) window.scrollTo({ top: 0, behavior: 'smooth' }); else choose(item.id); }}
                   aria-current={current ? 'page' : undefined}
-                  style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, color: current ? 'var(--mantine-color-green-7)' : 'var(--app-muted)' }}
                 >
                   <Icon size={22} stroke={current ? 2.2 : 1.8} />
-                  <Text size="xs" fw={current ? 700 : 500} c="inherit">{item.label}</Text>
+                  {item.label}
                 </UnstyledButton>
               );
             })}
           </nav>
-        </AppShell.Footer>
-      )}
+        );
+      })()}
 
       <BackToTop aboveBottomNav={useBottomNav} />
       <AppShell.Main>

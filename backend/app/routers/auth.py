@@ -67,6 +67,10 @@ def login(
         db.commit()
         raise HTTPException(status_code=401, detail="Invalid employee code or password")
     record_success(db, form_data.username)
+    if user.left_at is not None:
+        write_audit(db, "sign_in_failed", user, new={"employee_code": user.employee_code, "address": address, "account_closed": True})
+        db.commit()
+        raise HTTPException(status_code=403, detail="This account is closed. Ask your Admin.")
     # An easy-to-guess password (admin123, mr123...): a new one must be set
     # before anything else works.
     if is_weak_password(form_data.password, user.employee_code):

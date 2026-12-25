@@ -8,6 +8,7 @@ from .. import models, schemas
 from ..audit import write_audit
 from ..collection_info import apply_ledger_delta, as_utc, credited_mr_id, log_event
 from ..database import get_db
+from ..handover import reopened_to_current_mr
 from ..month_clear import finished_month_keys, months_cleared, reopen_months
 from ..deps import get_current_user
 from ..push import send_batch_notification, send_month_cleared_notification, send_office_payment_notification, send_payment_notification
@@ -272,6 +273,7 @@ def undo_payment(
         )
         invoice.payment_mode = latest[0] if latest else None
     reopen_months(db, touched)
+    reopened_to_current_mr(db, touched)
     write_audit(db, "payment_undone", user, old={"batch_id": payment.batch_id, "payments": undone})
     db.commit()
     return {"undone": len(undone), "items": [{k: v for k, v in item.items() if k in ("invoice_id", "invoice_number", "amount")} for item in undone]}

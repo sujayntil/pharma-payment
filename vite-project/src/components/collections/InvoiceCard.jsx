@@ -59,7 +59,7 @@ export default function InvoiceCard({ invoice, customerType, showCustomer = true
           </Text>
         )}
       </>}
-      subtitle={[showCustomer && (nice(customer) || '—'), showMr && (invoice.mr_name || 'Unassigned')].filter(Boolean).join(' · ') || null}
+      subtitle={[showCustomer && (nice(customer) || '—'), showMr && (invoice.mr_name || 'Office')].filter(Boolean).join(' · ') || null}
       amount={money(settled && bill != null ? bill : pending)}
       amountLabel={settled ? 'paid' : 'pending'}
       amountColor={settled ? 'dimmed' : 'red'}

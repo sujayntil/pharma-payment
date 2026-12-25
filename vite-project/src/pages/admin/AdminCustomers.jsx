@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Tooltip, Alert, Badge, Button, Group, Menu, Paper, SimpleGrid, Stack, Table, Text, Title } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
-import { IconArrowsSort, IconBook, IconBrandWhatsapp, IconCash, IconCategory, IconEdit, IconTrash, IconUser } from '@tabler/icons-react';
+import { IconArrowsSort, IconBook, IconBrandWhatsapp, IconCash, IconCategory, IconEdit, IconTrash, IconUser, IconUsersGroup } from '@tabler/icons-react';
 import { customersApi } from '../../api/customersApi';
 import { adminApi } from '../../api/adminApi';
 import StatCard from '../../components/common/StatCard';
@@ -47,6 +47,8 @@ import { useRememberedState } from '../../hooks/useRememberedState';
 import { offerUndo } from '../../utils/undo';
 import MoreButton from '../../components/common/MoreButton';
 import { nice } from '../../utils/displayName';
+import { mrFilterPicks, mrPicks, OFFICE } from '../../utils/mrs';
+import HandoverModal from '../../components/users/HandoverModal';
 import LoadingRows from '../../components/common/LoadingRows';
 const BLANK_LEDGER = { range: EMPTY_RANGE, status: '', due: '', overdueDays: '' };
 
@@ -59,16 +61,19 @@ const SORTS = [
   { value: 'name', label: 'Name A–Z' },
 ];
 
-// Only customers with no invoices can be deleted, so only they can be ticked.
+// Any customer can be ticked (to give to an MR); only ones with no invoices can be deleted.
 const NO_INVOICES = (customer) => Number(customer.invoice_count) === 0;
+const ANY = () => true;
 
 export default function AdminCustomers({ openCustomer = null }) {
   const firstDate = useFirstInvoiceDate(); // month picker fades months before it
   const appRefresh = useAppRefresh(); // top-bar ⟳ / pull-to-refresh reloads this page in place
   const [customers, setCustomers] = useState([]); const [total, setTotal] = useState(0); const [mrs, setMrs] = useState([]);
   const [linkSearch] = useState(() => window.history.state?.usr?.search || '');
-  const [search, setSearch] = useRememberedState('customers:search', linkSearch, { skip: Boolean(linkSearch) }); const [debouncedSearch] = useDebouncedValue(search, 300);
-  const [filters, setFilters] = useRememberedState('customers:filters', { mrId: '', type: '', sort: '' }, { skip: Boolean(linkSearch) }); const [page, setPage] = useState(1); const [refresh, setRefresh] = useState(0);
+  const [linkMr] = useState(() => window.history.state?.usr?.mrId || ''); // Dashboard: "no MR" note
+  const [handover, setHandover] = useState(null);
+  const [search, setSearch] = useRememberedState('customers:search', linkSearch, { skip: Boolean(linkSearch || linkMr) }); const [debouncedSearch] = useDebouncedValue(search, 300);
+  const [filters, setFilters] = useRememberedState('customers:filters', { mrId: linkMr, type: '', sort: '' }, { skip: Boolean(linkSearch || linkMr) }); const [page, setPage] = useState(1); const [refresh, setRefresh] = useState(0);
   const [selected, setSelected] = useState(openCustomer); const [collectingCustomer, setCollectingCustomer] = useState(null); const [ledger, setLedger] = useState(null); const [ledgerSearch, setLedgerSearch] = useState(''); const [debouncedLedgerSearch] = useDebouncedValue(ledgerSearch, 300); const [ledgerFilters, setLedgerFilters] = useState(BLANK_LEDGER); const [ledgerPage, setLedgerPage] = useState(1); const [ledgerRefresh, setLedgerRefresh] = useState(0);
   const isMobile = useIsMobile();
   const [ledgerSize, setLedgerSize] = usePageSize('customer-ledger');
@@ -80,14 +85,14 @@ export default function AdminCustomers({ openCustomer = null }) {
   const [editingDetails, setEditingDetails] = useState(null); // ledger's "Edit details"
   const closeDetails = useCallback(() => setEditingDetails(null), []);
   const ticks = useInvoiceTicks(selected?.id);
-  // Ticked customers on the list (to delete several at once).
-  const customerTicks = useInvoiceTicks('customers', { selectable: NO_INVOICES });
+  // Ticked customers on the list (to give to an MR, or delete several at once).
+  const customerTicks = useInvoiceTicks('customers', { selectable: ANY });
   const collectAll = (customer) => (event) => { event.stopPropagation(); setCollectingCustomer({ id: customer.id, name: customer.name }); };
   const [loading, setLoading] = useState(true); const [ledgerLoading, setLedgerLoading] = useState(false); const [error, setError] = useState(''); const [notice, setNotice] = useState('');
 
   useEffect(() => {
     let active = true;
-    adminApi.getUsers().then((users) => { if (active) setMrs(users.filter((user) => user.role === 'MR')); }).catch((err) => { if (active) setError(errorText(err)); });
+    adminApi.getUsers().then((users) => { if (active) setMrs(users); }).catch((err) => { if (active) setError(errorText(err)); });
     return () => { active = false; };
   }, []);
 
@@ -118,9 +123,9 @@ export default function AdminCustomers({ openCustomer = null }) {
     return () => { active = false; clearTimeout(timer); };
   }, [ledgerFilters, ledgerPage, ledgerSize, ledgerRefresh, debouncedLedgerSearch, selected, appRefresh]);
 
-  const mrOptions = useMemo(() => mrs.map((mr) => ({ value: String(mr.id), label: mr.name })), [mrs]);
-  // The MR filter also offers "Unassigned" (sent as mr_id 0: no MR).
-  const mrFilterOptions = useMemo(() => [...mrOptions, { value: '0', label: 'Unassigned' }], [mrOptions]);
+  const mrOptions = useMemo(() => mrPicks(mrs), [mrs]);
+  // The MR filter also offers "Office" (sent as mr_id 0: no MR) and those who left.
+  const mrFilterOptions = useMemo(() => mrFilterPicks(mrs), [mrs]);
   const update = (patch) => { setFilters((current) => ({ ...current, ...patch })); setPage(1); };
   const onSearch = (value) => { setSearch(value); setPage(1); };
   const reset = () => {
@@ -227,24 +232,29 @@ export default function AdminCustomers({ openCustomer = null }) {
     });
   };
 
+  // Showing customers with no MR: hand them all over in one step.
+  const giveAll = filters.mrId === OFFICE && total > 0 && mrOptions.length > 0
+    && <Button leftSection={<IconUsersGroup size={16} />} fullWidth={isMobile} onClick={() => setHandover({ from: { id: 0 } })}>Give all to an MR</Button>;
+
   const shownCustomers = customers.filter((customer) => !hiddenIds.has(customer.id));
   return <Stack gap="md">
     {isMobile && <><Group justify="space-between" align="center" wrap="nowrap"><Group gap="sm" align="center" wrap="nowrap"><Title order={1}>Customers</Title><Badge variant="light" size="lg">{total}</Badge></Group>{/* Add customer is hidden: new customers are added from Import & mapping (Add invoice). The form still supports it: onClick={() => setEditing({})} */}</Group></>}
     {error && <Alert color="red" withCloseButton onClose={() => setError('')}>{error}</Alert>}{notice && <Alert color="green" withCloseButton onClose={() => setNotice('')}>{notice}</Alert>}
     {/* Laptop: title, count, search and filters stay pinned while the rows scroll. */}
     <StickyFilters atTop enabled={!isMobile}><Stack gap="sm">
-    {!isMobile && <TitleBar title="Customers"><MiniStat label="Customers" value={total} /></TitleBar>}
+    {!isMobile && <TitleBar title="Customers"><MiniStat label="Customers" value={total} />{giveAll}</TitleBar>}
     <FilterBar search={search} onSearch={onSearch} searchPlaceholder="Customer, phone" chips={chips} onReset={reset}>
       <FilterSelect placeholder="All MRs" icon={<IconUser size={16} />} data={mrFilterOptions} value={filters.mrId} onChange={(mrId) => update({ mrId })} />
       <FilterChecks placeholder="All types" icon={<IconCategory size={16} />} data={TYPE_GROUPS} value={filters.type} onChange={(type) => update({ type })} />
       <FilterSelect placeholder="Sort" icon={<IconArrowsSort size={16} />} data={SORTS} value={filters.sort || 'pending'} clearable={false} allowDeselect={false} onChange={(next) => update({ sort: next === 'pending' ? '' : next })} />
     </FilterBar>
+    {isMobile && giveAll}
     </Stack></StickyFilters>
     <Paper {...listPaperProps(isMobile)} {...reloadingStyle(loading && customers.length > 0)}>{loading && !customers.length ? <LoadingRows /> : !shownCustomers.length ? (chips.some(Boolean) ? <EmptyResults search={search} noun="customers" onClear={reset} /> : <Text ta="center" c="dimmed" py="xl">No customers yet.</Text>) : isMobile ? <CardList>{shownCustomers.map((customer) => (
       <SelectableRowCard
         key={customer.id}
         onOpen={() => openLedger(customer)}
-        canSelect={NO_INVOICES(customer)}
+        canSelect
         selecting={customerTicks.count > 0}
         selected={customerTicks.isTicked(customer)}
         onToggle={() => customerTicks.toggle(customer)}
@@ -258,7 +268,7 @@ export default function AdminCustomers({ openCustomer = null }) {
           // "Rahul · 2 invoices" with Edit / Delete in a ⋯ menu on the right.
           <Group justify="space-between" align="center" wrap="nowrap" gap="xs" w="100%">
             <Text size="sm" c="dimmed">
-              {customer.mr_name ? <Text span size="sm" fw={600} c="var(--mantine-color-text)">{customer.mr_name}</Text> : 'Unassigned'}
+              {customer.mr_name ? <Text span size="sm" fw={600} c="var(--mantine-color-text)">{customer.mr_name}</Text> : 'Office'}
               {' · '}{customer.invoice_count} {Number(customer.invoice_count) === 1 ? 'invoice' : 'invoices'}
             </Text>
             <Group gap={4} wrap="nowrap" style={{ flexShrink: 0 }}>
@@ -268,15 +278,18 @@ export default function AdminCustomers({ openCustomer = null }) {
           </Group>
         )}
       />
-    ))}</CardList> : <TableScroll minWidth={900}><Table miw={900} highlightOnHover verticalSpacing="sm"><Table.Thead><Table.Tr><Table.Th w={36}><TickAllCell ticks={customerTicks} invoices={shownCustomers} /></Table.Th><Table.Th>Customer</Table.Th><Table.Th>Type</Table.Th><Table.Th>Phone</Table.Th><Table.Th>MR</Table.Th><Table.Th>Invoices</Table.Th><Table.Th ta="right">Pending</Table.Th><Table.Th>Last invoice</Table.Th><Table.Th /></Table.Tr></Table.Thead><Table.Tbody>{shownCustomers.map((customer) => <Table.Tr key={customer.id} onClick={() => openLedger(customer)} style={{ cursor: 'pointer' }}><Table.Td onClick={(event) => event.stopPropagation()}><TickCell ticks={customerTicks} invoice={customer} label={nice(customer.name)} /></Table.Td><Table.Td fw={600}>{nice(customer.name)}</Table.Td><Table.Td>{customer.type || '—'}</Table.Td><Table.Td style={{ whiteSpace: 'nowrap' }}>{displayPhone(customer.phone) || '—'}{customer.whatsapp_on === 'main' && <IconBrandWhatsapp size={14} color="#25D366" style={{ marginLeft: 4, verticalAlign: -2 }} aria-label="WhatsApp" />}{customer.alternate_phone && <Text size="xs" c="dimmed">Alt {displayPhone(customer.alternate_phone)}{customer.whatsapp_on === 'alternate' && <IconBrandWhatsapp size={13} color="#25D366" style={{ marginLeft: 4, verticalAlign: -2 }} aria-label="WhatsApp" />}</Text>}</Table.Td><Table.Td>{customer.mr_name || <Badge color="gray" variant="light">Unassigned</Badge>}</Table.Td><Table.Td>{customer.invoice_count}</Table.Td><Table.Td ta="right" fw={700} c={Number(customer.pending_amount) > 0 ? 'red' : 'dimmed'} style={{ whiteSpace: 'nowrap' }}>{money(customer.pending_amount)}</Table.Td><Table.Td style={{ whiteSpace: 'nowrap' }}>{customer.latest_invoice_date ? shortDate(customer.latest_invoice_date) : '—'}</Table.Td><Table.Td>{customerActions(customer)}</Table.Td></Table.Tr>)}</Table.Tbody></Table></TableScroll>}
+    ))}</CardList> : <TableScroll minWidth={900}><Table miw={900} highlightOnHover verticalSpacing="sm"><Table.Thead><Table.Tr><Table.Th w={36}><TickAllCell ticks={customerTicks} invoices={shownCustomers} /></Table.Th><Table.Th>Customer</Table.Th><Table.Th>Type</Table.Th><Table.Th>Phone</Table.Th><Table.Th>MR</Table.Th><Table.Th>Invoices</Table.Th><Table.Th ta="right">Pending</Table.Th><Table.Th>Last invoice</Table.Th><Table.Th /></Table.Tr></Table.Thead><Table.Tbody>{shownCustomers.map((customer) => <Table.Tr key={customer.id} onClick={() => openLedger(customer)} style={{ cursor: 'pointer' }}><Table.Td onClick={(event) => event.stopPropagation()}><TickCell ticks={customerTicks} invoice={customer} label={nice(customer.name)} /></Table.Td><Table.Td fw={600}>{nice(customer.name)}</Table.Td><Table.Td>{customer.type || '—'}</Table.Td><Table.Td style={{ whiteSpace: 'nowrap' }}>{displayPhone(customer.phone) || '—'}{customer.whatsapp_on === 'main' && <IconBrandWhatsapp size={14} color="#25D366" style={{ marginLeft: 4, verticalAlign: -2 }} aria-label="WhatsApp" />}{customer.alternate_phone && <Text size="xs" c="dimmed">Alt {displayPhone(customer.alternate_phone)}{customer.whatsapp_on === 'alternate' && <IconBrandWhatsapp size={13} color="#25D366" style={{ marginLeft: 4, verticalAlign: -2 }} aria-label="WhatsApp" />}</Text>}</Table.Td><Table.Td>{customer.mr_name || <Badge color="gray" variant="light">Office</Badge>}</Table.Td><Table.Td>{customer.invoice_count}</Table.Td><Table.Td ta="right" fw={700} c={Number(customer.pending_amount) > 0 ? 'red' : 'dimmed'} style={{ whiteSpace: 'nowrap' }}>{money(customer.pending_amount)}</Table.Td><Table.Td style={{ whiteSpace: 'nowrap' }}>{customer.latest_invoice_date ? shortDate(customer.latest_invoice_date) : '—'}</Table.Td><Table.Td>{customerActions(customer)}</Table.Td></Table.Tr>)}</Table.Tbody></Table></TableScroll>}
       <ListPagination total={total} page={page} onChange={setPage} searchActive={Boolean(debouncedSearch.trim())} label="customers" pageSize={pageSize} onPageSizeChange={setPageSize} />
     </Paper>
-    <TickedBar ticks={customerTicks} invoices={shownCustomers} showTotal={false} onDelete={deleteManyCustomers} deleteLabel="Delete customers" />
+    <TickedBar ticks={customerTicks} invoices={shownCustomers} showTotal={false} onDelete={customerTicks.invoices().every(NO_INVOICES) ? deleteManyCustomers : undefined} deleteLabel="Delete customers">
+      <Button leftSection={<IconUsersGroup size={16} />} onClick={() => setHandover({ customers: customerTicks.invoices() })}>Give to MR</Button>
+    </TickedBar>
+    <HandoverModal job={handover} onClose={() => setHandover(null)} onDone={(text) => { setNotice(text); customerTicks.clearSoon(); setRefresh((value) => value + 1); }} />
     <SidePanel opened={!!selected} onClose={() => setSelected(null)} width={840} mobileProps={{ position: 'right', size: '100%', radius: 0 }} styles={{ title: { flex: 1, minWidth: 0, marginRight: 8 } }} title={<Group gap="xs" wrap="nowrap" align="center" style={{ flex: 1 }}>
       <div style={{ minWidth: 0 }}>
         <Text fw={700} style={{ overflowWrap: 'anywhere' }}>{nice(ledger?.customer?.name || selected?.name || '')}</Text>
         {/* "Chemist · Andheri West · MR: Neha": what to fix shows at a glance. */}
-        <Text size="sm" c="dimmed">{[ledger?.customer?.type || selected?.type, ledger?.customer?.area, `MR: ${ledger?.customer?.mr_name || selected?.mr_name || 'Unassigned'}`].filter(Boolean).join(' · ')}</Text>
+        <Text size="sm" c="dimmed">{[ledger?.customer?.type || selected?.type, ledger?.customer?.area, `MR: ${ledger?.customer?.mr_name || selected?.mr_name || 'Office'}`].filter(Boolean).join(' · ')}</Text>
       </div>
       {/* Ledger as a PDF: Share on phones, Download on laptops. */}
       <div style={{ marginLeft: 'auto' }}>{selected && <LedgerShareButton customerId={selected.id} customerName={ledger?.customer?.name || selected.name} params={ledgerPdfParams} disabled={!ledger || !ledger.invoice_count} excel />}</div>

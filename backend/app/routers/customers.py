@@ -16,6 +16,7 @@ from ..ledger_xlsx import build_ledger_xlsx
 from ..customer_profile import build_profile
 from ..quick_search import quick_search_results
 from ..deps import get_current_user, require_admin
+from ..handover import check_mr, move_customers
 from ..utils import clean_search, normalize_phone, page_result, query_page, resolve_whatsapp_on, same_phone, set_customer_numbers
 
 router = APIRouter(prefix="/customers", tags=["customers"])
@@ -116,10 +117,7 @@ def create_customer(
     duplicate = db.query(models.Customer).filter(func.lower(func.trim(models.Customer.name)) == name.lower()).first()
     if duplicate:
         raise HTTPException(409, f"Customer name '{name}' already exists")
-    if payload.mr_id is not None:
-        mr = db.get(models.User, payload.mr_id)
-        if not mr or mr.role != models.RoleEnum.MR.value:
-            raise HTTPException(422, "mr_id must refer to an MR")
+    check_mr(db, payload.mr_id)
     customer = models.Customer(
         name=name,
         type=(payload.type or "").strip() or None,
@@ -194,15 +192,10 @@ def update_customer(
             )
         except ValueError as exc:
             raise HTTPException(422, f"WhatsApp: {exc}")
-    if "mr_id" in data:
-        if data["mr_id"] is not None:
-            mr = db.get(models.User, data["mr_id"])
-            if not mr or mr.role != models.RoleEnum.MR.value:
-                raise HTTPException(422, "mr_id must refer to an MR")
-        customer.mr_id = data["mr_id"]
-        db.query(models.Invoice).filter(models.Invoice.customer_id == customer.id).update(
-            {models.Invoice.mr_id: customer.mr_id}, synchronize_session=False
-        )
+    # Only when it really changes: saving a phone number must not touch bills.
+    if "mr_id" in data and data["mr_id"] != customer.mr_id:
+        check_mr(db, data["mr_id"])
+        move_customers(db, [customer.id], data["mr_id"])
     write_audit(db, "customer_updated", user, old=before, new=customer_snapshot(customer))
     db.commit()
     db.refresh(customer)

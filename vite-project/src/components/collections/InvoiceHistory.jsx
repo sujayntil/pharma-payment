@@ -241,7 +241,7 @@ function HistoryBody({ invoiceId, onChanged, onRecord, refreshKey, actions }) {
             whatsappOn={invoice.customer_whatsapp_on}
           />
         </Group>
-        {isAdmin && <Text size="sm" c="dimmed">MR: {invoice.mr_name || 'Unassigned'}</Text>}
+        {isAdmin && <Text size="sm" c="dimmed">MR: {invoice.mr_name || 'Office'}</Text>}
         <Group gap={6} wrap="wrap" mt={6}><StatusBadge status={invoice.status} />{invoice.is_reversed && <ReversedBadge />}</Group>
         <SimpleGrid cols={3} spacing="xs" mt="xs">
           <div><Text size="xs" c="dimmed">Bill</Text><Text size="sm" fw={700}>{money(invoice.total_amount)}</Text></div>

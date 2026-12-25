@@ -19,6 +19,7 @@ from ..database import get_db
 from ..excel_export import EXPORT_MAX_ROWS, to_ist
 from ..reports import Col, Report, Sheet, check_format, describe, file_name, report_response
 from ..deps import get_current_user, require_admin
+from ..handover import reopened_to_current_mr
 from ..utils import INVOICE_STATUSES, clean_search, clean_status, compute_status, page_result, query_page
 
 router = APIRouter(prefix="/invoices", tags=["invoices"])
@@ -392,6 +393,12 @@ def _due_cells(invoice, today):
     return [due_on, late if (invoice.pending_amount or 0) > 0.009 and late is not None and late >= 0 else None]
 
 
+def _is_theirs(invoice: models.Invoice, user: models.User) -> bool:
+    """Their own bill, or an older one of a customer they look after now
+    (the ledger lists it, so it opens too; read-only)."""
+    return invoice.mr_id == user.id or (invoice.customer is not None and invoice.customer.mr_id == user.id)
+
+
 @router.get("/{invoice_id}", response_model=schemas.InvoiceOut)
 def get_invoice(
     invoice_id: int,
@@ -401,7 +408,7 @@ def get_invoice(
     invoice = db.query(models.Invoice).filter(models.Invoice.id == invoice_id).first()
     if not invoice:
         raise HTTPException(404, "Invoice not found")
-    if user.role == models.RoleEnum.MR.value and invoice.mr_id != user.id:
+    if user.role == models.RoleEnum.MR.value and not _is_theirs(invoice, user):
         raise HTTPException(403, "You can only view your own invoices")
     return _to_out(invoice)
 
@@ -417,7 +424,7 @@ def invoice_payments(
     invoice = db.query(models.Invoice).filter(models.Invoice.id == invoice_id).first()
     if not invoice:
         raise HTTPException(404, "Invoice not found")
-    if user.role == models.RoleEnum.MR.value and invoice.mr_id != user.id:
+    if user.role == models.RoleEnum.MR.value and not _is_theirs(invoice, user):
         raise HTTPException(403, "You can only view your own invoices")
     rows = (
         db.query(models.Payment, models.User)
@@ -445,7 +452,7 @@ def invoice_history(
     invoice = db.query(models.Invoice).filter(models.Invoice.id == invoice_id).first()
     if not invoice:
         raise HTTPException(404, "Invoice not found")
-    if user.role == models.RoleEnum.MR.value and invoice.mr_id != user.id:
+    if user.role == models.RoleEnum.MR.value and not _is_theirs(invoice, user):
         raise HTTPException(403, "You can only view your own invoices")
     return build_invoice_history(db, invoice)
 
@@ -513,6 +520,12 @@ def update_invoice(
         invoice.status = status_
         invoice.pending_amount = pending
 
+    # Another customer, or money to collect again: the bill follows the MR.
+    customer = db.get(models.Customer, invoice.customer_id) if invoice.customer_id else None
+    if invoice.customer_id != before["customer_id"]:
+        invoice.mr_id = customer.mr_id if customer else None
+    elif "total_amount" in data:
+        reopened_to_current_mr(db, [invoice])
     db.flush()
     write_audit(db, "invoice_updated", user, old=before, new=invoice_snapshot(invoice))
     db.commit()

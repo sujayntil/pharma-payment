@@ -3,6 +3,7 @@ import { notifications } from '@mantine/notifications';
 import { customersApi } from '../../api/customersApi';
 import { adminApi } from '../../api/adminApi';
 import { errorText } from '../../utils/formatters';
+import { mrPicks } from '../../utils/mrs';
 import CustomerFormModal from './CustomerFormModal';
 
 /**
@@ -21,7 +22,7 @@ export default function EditCustomerModal({ customerId, onClose, onSaved }) {
     let active = true;
     Promise.all([customersApi.getCustomerLedger(customerId, { limit: 1 }), adminApi.getUsers()])
       .then(([ledger, users]) => {
-        if (active) setLoaded({ id: customerId, customer: ledger.customer, mrs: users.filter((user) => user.role === 'MR') });
+        if (active) setLoaded({ id: customerId, customer: ledger.customer, mrs: mrPicks(users) });
       })
       .catch((err) => {
         if (!active) return;
@@ -32,7 +33,7 @@ export default function EditCustomerModal({ customerId, onClose, onSaved }) {
   }, [customerId, onClose]);
 
   const ready = loaded && loaded.id === customerId ? loaded : null;
-  const mrOptions = useMemo(() => (ready ? ready.mrs.map((mr) => ({ value: String(mr.id), label: mr.name })) : []), [ready]);
+  const mrOptions = useMemo(() => (ready ? ready.mrs : []), [ready]);
   return (
     <CustomerFormModal
       customer={customerId && ready ? ready.customer : null}

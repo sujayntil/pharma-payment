@@ -34,6 +34,7 @@ _ADDITIVE_COLUMNS = {
         "must_change_password": "BOOLEAN",
         "notifications_cleared_audit_id": "INTEGER",
         "title": "VARCHAR(8)",
+        "left_at": "TIMESTAMP",
     },
     "customers": {
         "area": "VARCHAR(80)",

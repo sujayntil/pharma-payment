@@ -30,7 +30,7 @@ def get_current_user(
         raise credentials_exception
 
     user = db.query(models.User).filter(models.User.id == user_id).first()
-    if user is None:
+    if user is None or user.left_at is not None:  # left the company: signed out everywhere
         raise credentials_exception
 
     # Session ended by a password reset: tokens issued before it are refused.

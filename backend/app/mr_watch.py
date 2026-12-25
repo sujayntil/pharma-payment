@@ -2,7 +2,8 @@
 stopped ordering ("Losing"), with a 6-month sales sparkline each.
 
 Same buying-habit rules as Insights > Customers to watch (customer_health.profile),
-limited to the invoices assigned to this MR (as Insights' MR filter does).
+for the customers this MR looks after now, on their full order history (after
+a handover the earlier orders are under the previous MR).
 Read-only.
 """
 from collections import defaultdict
@@ -35,7 +36,8 @@ def losing_customers(db: Session, mr_id: int, today: date | None = None) -> list
     book = Book(db)
     mine = defaultdict(list)
     for inv in book.invoices.values():
-        if inv.mr_id == mr_id and inv.customer_id:
+        cust = book.customers.get(inv.customer_id)
+        if cust is not None and cust.mr_id == mr_id:
             mine[inv.customer_id].append(inv)
     if not mine:
         return []

@@ -12,7 +12,7 @@ from . import models  # noqa: F401  (ensures models are registered before create
 from .database import Base, SessionLocal, engine
 from .overdue import process_due_overdue_reminders
 from .schema_upgrade import ensure_additive_columns
-from .routers import activity, admin, auth, backups, customers, deletions, imports, insights, invoices, margin, mr, notifications, payments, report_tables, uploads
+from .routers import activity, admin, auth, backups, customers, deletions, handover, imports, insights, invoices, margin, mr, notifications, payments, report_tables, uploads
 
 log = logging.getLogger(__name__)
 
@@ -126,6 +126,7 @@ app.include_router(insights.router)
 app.include_router(notifications.router)
 app.include_router(customers.router)
 app.include_router(admin.router)
+app.include_router(handover.router)
 app.include_router(imports.router)
 app.include_router(mr.router)
 app.include_router(activity.router)

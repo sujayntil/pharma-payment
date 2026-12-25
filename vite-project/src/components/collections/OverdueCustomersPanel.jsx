@@ -77,7 +77,7 @@ export default function OverdueCustomersPanel({ load, showMr = false, descriptio
                 <div style={{ minWidth: 0 }}>
                   <Text size="sm" fw={600} style={{ overflowWrap: 'anywhere' }}>{nice(item.customer)}</Text>
                   <Text size="xs" c="dimmed">Oldest {item.oldest_invoice_number} · {shortDate(item.oldest_invoice_date)}</Text>
-                  <Text size="xs" c="dimmed">{item.invoice_count} {item.invoice_count === 1 ? 'invoice' : 'invoices'}{showMr ? ` · ${item.mr || 'Unassigned'}` : ''}</Text>
+                  <Text size="xs" c="dimmed">{item.invoice_count} {item.invoice_count === 1 ? 'invoice' : 'invoices'}{showMr ? ` · ${item.mr || 'Office'}` : ''}</Text>
                 </div>
                 <div style={{ textAlign: 'right', flexShrink: 0 }}>
                   <Text fw={700} c="red.7" style={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{money(item.overdue_amount)}</Text>
@@ -97,7 +97,7 @@ export default function OverdueCustomersPanel({ load, showMr = false, descriptio
               <Table.Tr key={item.customer_id} onClick={onSelect ? () => onSelect(item) : undefined} style={onSelect ? { cursor: 'pointer' } : undefined}>
                 <Table.Td>
                   <Text size="sm" fw={600} truncate title={nice(item.customer)}>{nice(item.customer)}</Text>
-                  <Text size="xs" c="dimmed" truncate>{showMr ? `${item.mr || 'Unassigned'} · ` : ''}{item.invoice_count} {item.invoice_count === 1 ? 'invoice' : 'invoices'}</Text>
+                  <Text size="xs" c="dimmed" truncate>{showMr ? `${item.mr || 'Office'} · ` : ''}{item.invoice_count} {item.invoice_count === 1 ? 'invoice' : 'invoices'}</Text>
                 </Table.Td>
                 <Table.Td>
                   <Text size="sm">{item.oldest_invoice_number}</Text>
@@ -133,7 +133,7 @@ export default function OverdueCustomersPanel({ load, showMr = false, descriptio
               <div style={{ minWidth: 0 }}>
                 <Text size="sm" fw={600} style={{ overflowWrap: 'anywhere' }}>{nice(item.customer)}</Text>
                 <Text size="xs" c="dimmed">Oldest {item.oldest_invoice_number} · {shortDate(item.oldest_invoice_date)}</Text>
-                <Text size="xs" c="dimmed">{item.invoice_count} {item.invoice_count === 1 ? 'invoice' : 'invoices'}{showMr ? ` · ${item.mr || 'Unassigned'}` : ''}</Text>
+                <Text size="xs" c="dimmed">{item.invoice_count} {item.invoice_count === 1 ? 'invoice' : 'invoices'}{showMr ? ` · ${item.mr || 'Office'}` : ''}</Text>
               </div>
               <div style={{ textAlign: 'right', flexShrink: 0 }}>
                 <Text fw={700} c="red" style={{ whiteSpace: 'nowrap' }}>{money(item.overdue_amount)}</Text>

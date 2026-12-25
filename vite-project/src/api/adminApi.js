@@ -146,6 +146,24 @@ export const adminApi = {
     const response = await axiosClient.post('/admin/users/clear-bells', null, { params: userId ? { user_id: userId } : {} });
     return response.data;
   },
+  /** Customers and bills under one MR (0 = office), before a handover. */
+  async getHandover(fromMrId) {
+    const response = await axiosClient.get('/admin/handover', { params: { from_mr_id: fromMrId } });
+    return response.data;
+  },
+  /** { from_mr_id | customer_ids, to_mr_id (null = office), bills: 'open' | 'all' } */
+  async handOver(payload) {
+    const response = await axiosClient.post('/admin/handover', payload);
+    return response.data;
+  },
+  async markUserLeft(userId, payload) {
+    const response = await axiosClient.post(`/admin/users/${userId}/leave`, payload);
+    return response.data;
+  },
+  async bringUserBack(userId, password) {
+    const response = await axiosClient.post(`/admin/users/${userId}/bring-back`, { password });
+    return response.data;
+  },
   async deleteUser(userId) {
     const response = await axiosClient.delete(`/admin/users/${userId}`);
     return response.data;

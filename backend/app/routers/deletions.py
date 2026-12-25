@@ -16,6 +16,7 @@ from ..audit import write_audit
 from ..collection_info import mode_label
 from ..database import get_db
 from ..deps import require_admin
+from ..handover import reopened_to_current_mr
 from ..excel_export import EXPORT_MAX_ROWS, to_ist
 from ..reports import Col, Report, Sheet, check_format, describe, file_name, report_response
 from ..utils import compute_status
@@ -276,6 +277,11 @@ def _user_or_none(db, user_id):
     return user_id if user_id and db.get(models.User, user_id) else None
 
 
+def _working_or_none(db, user_id):
+    user = db.get(models.User, user_id) if user_id else None
+    return user.id if user and user.left_at is None else None
+
+
 @router.post("/{audit_id}/restore")
 def restore_deletion(audit_id: int, db: Session = Depends(get_db), user: models.User = Depends(require_admin)):
     """Puts a deleted invoice (with all its collections and history) or a
@@ -296,7 +302,7 @@ def restore_deletion(audit_id: int, db: Session = Depends(get_db), user: models.
             id=old.get("customer_id") if old.get("customer_id") and not db.get(models.Customer, old["customer_id"]) else None,
             name=old["name"].strip(), type=old.get("type"), phone=old.get("phone"),
             alternate_phone=old.get("alternate_phone"), whatsapp_on=old.get("whatsapp_on"), address=old.get("address"),
-            area=old.get("area"), gstin=old.get("gstin"), mr_id=_user_or_none(db, old.get("mr_id")),
+            area=old.get("area"), gstin=old.get("gstin"), mr_id=_working_or_none(db, old.get("mr_id")),
         )
         if _parse_dt(old.get("created_at")):
             customer.created_at = _parse_dt(old.get("created_at"))
@@ -340,6 +346,7 @@ def restore_deletion(audit_id: int, db: Session = Depends(get_db), user: models.
     paid = round(sum(p.get("amount") or 0 for p in payments), 2)
     invoice.paid_amount = paid
     invoice.status, invoice.pending_amount = compute_status(invoice.total_amount, paid)
+    reopened_to_current_mr(db, [invoice])  # the MR may have changed since it was deleted
 
     events = old.get("events")
     if events:

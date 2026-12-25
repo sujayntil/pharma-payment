@@ -37,6 +37,7 @@ import { offerUndo } from '../../utils/undo';
 import MoreButton from '../../components/common/MoreButton';
 import CustomerHoverCard from '../../components/customers/CustomerHoverCard';
 import { nice } from '../../utils/displayName';
+import { mrFilterPicks } from '../../utils/mrs';
 import LoadingRows from '../../components/common/LoadingRows';
 
 /**
@@ -46,7 +47,7 @@ import LoadingRows from '../../components/common/LoadingRows';
  */
 function CardMeta({ row }) {
   const by = useActorLabel()(recorderOf(row));
-  const mr = row.mr_name || 'Unassigned';
+  const mr = row.mr_name || 'Office';
   return <>
     <span style={{ whiteSpace: 'nowrap' }}>{dayOf(row.payment_date)}, {timeOf(row.payment_date)}</span>
     {' · '}{mr}{by && by !== mr && by !== '—' ? ` · by ${by}` : ''}
@@ -75,7 +76,7 @@ export default function AdminCollections({ preset = null }) {
 
   useEffect(() => {
     let active = true;
-    adminApi.getUsers().then((users) => { if (active) setMrs(users.filter((user) => user.role === 'MR')); }).catch(() => {});
+    adminApi.getUsers().then((users) => { if (active) setMrs(users); }).catch(() => {});
     return () => { active = false; };
   }, []);
 
@@ -140,7 +141,7 @@ export default function AdminCollections({ preset = null }) {
   };
   const reload = () => setRefresh((value) => value + 1);
   const panelSpace = useSidePanelSpace(Boolean(historyId));
-  const mrOptions = useMemo(() => mrs.map((mr) => ({ value: String(mr.id), label: mr.name })), [mrs]);
+  const mrOptions = useMemo(() => mrFilterPicks(mrs), [mrs]);
   const rangeLabel = describeRange(filters.range);
   const billLabel = describeRange(billRange);
   // Payment rows describe money already received, so they carry no Collect
@@ -172,7 +173,7 @@ export default function AdminCollections({ preset = null }) {
   const chips = [
     rangeLabel && { key: 'range', label: `Collection date: ${rangeLabel}`, onRemove: () => update({ range: EMPTY_RANGE }) },
     billLabel && { key: 'bill', label: `Bill date: ${billLabel}`, onRemove: () => update({ billRange: EMPTY_RANGE }) },
-    filters.mrId && { key: 'mr', label: `MR: ${filters.mrId === '0' ? 'No MR' : (mrOptions.find((o) => o.value === filters.mrId)?.label || '—')}`, onRemove: () => update({ mrId: '' }) },
+    filters.mrId && { key: 'mr', label: `MR: ${mrOptions.find((o) => o.value === filters.mrId)?.label || '—'}`, onRemove: () => update({ mrId: '' }) },
     // Only set when opened from Insights (no picker for these here).
     filters.customerType && { key: 'ctype', label: `Customer type: ${listLabel(filters.customerType)}`, onRemove: () => update({ customerType: '' }) },
     filters.area && { key: 'area', label: `Area: ${filters.area === NO_AREA ? 'Not set' : filters.area}`, onRemove: () => update({ area: '' }) },
@@ -238,7 +239,7 @@ export default function AdminCollections({ preset = null }) {
       <Table.Td className="inv-no">{row.invoice_number}</Table.Td>
       <Table.Td style={{ whiteSpace: 'nowrap' }}>{shortDate(row.invoice_date)}</Table.Td>
       <Table.Td><CustomerHoverCard id={row.customer_id} name={nice(row.customer_name) || '—'} /></Table.Td>
-      <Table.Td>{row.mr_name || <Text span c="dimmed" size="sm">Unassigned</Text>}</Table.Td>
+      <Table.Td>{row.mr_name || <Text span c="dimmed" size="sm">Office</Text>}</Table.Td>
       <Table.Td ta="right" fw={700} c={row.is_reversal ? 'orange.8' : undefined} style={{ whiteSpace: 'nowrap' }}>{notCounted(row) ? <s>{row.is_reversal ? '−' : ''}{money(Math.abs(row.amount))}</s> : <>{row.is_reversal ? '−' : ''}{money(Math.abs(row.amount))}</>}{notCounted(row) && notCountedNote}</Table.Td>
       <Table.Td><Badge variant="light" color={row.is_reversal ? 'orange' : 'gray'}>{row.mode || '—'}</Badge>{row.transaction_reference && <Text size="xs" c="dimmed" lineClamp={1} maw={180} title={row.transaction_reference}>{row.transaction_reference}</Text>}</Table.Td>
       <Table.Td><RecordedBy row={row} /></Table.Td>

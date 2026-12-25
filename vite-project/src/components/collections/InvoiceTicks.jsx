@@ -21,10 +21,10 @@ export const DELETE_LIMIT = 20;
 /**
  * Bottom bar while something is ticked: ✕  ₹ total · N   Select all  🗑  Collect.
  * onDelete (Admin): red bin left of Collect, up to 20 at a time.
- * showTotal false: just "N selected" (customers).
+ * showTotal false: just "N selected" (customers). children: extra buttons.
  */
 // Default: just above the list footer, which stays at the bottom on laptops (index.css).
-export function TickedBar({ ticks, invoices, onCollect, onDelete, deleteLabel = 'Delete', showTotal = true, bottom = 'var(--ticked-bottom, 8px)' }) {
+export function TickedBar({ ticks, invoices, onCollect, onDelete, deleteLabel = 'Delete', showTotal = true, bottom = 'var(--ticked-bottom, 8px)', children }) {
   if (!ticks.count) return null;
   const all = ticks.allTicked(invoices || []);
   return (
@@ -55,6 +55,7 @@ export function TickedBar({ ticks, invoices, onCollect, onDelete, deleteLabel = 
             </Tooltip>
           )}
           {onCollect && <Button leftSection={<IconCash size={16} />} onClick={onCollect}>Collect</Button>}
+          {children}
         </Group>
       </Group>
     </Paper>

@@ -57,6 +57,8 @@ class User(Base):
     # "KING" (👑) or "QUEEN" (👸) on Home, the morning welcome and the MR
     # celebration. NULL means King.
     title = Column(String(8), nullable=True)
+    # When they left the company: can't sign in; the name stays on old records.
+    left_at = Column(DateTime, nullable=True)
 
     invoices = relationship("Invoice", back_populates="mr")
 

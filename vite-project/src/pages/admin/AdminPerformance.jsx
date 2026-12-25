@@ -17,7 +17,8 @@ import { nice } from '../../utils/displayName';
 import LoadingRows from '../../components/common/LoadingRows';
 
 // No sales yet means there is no rate to judge, so show a dash, not a red 0%.
-const rateOf = (row) => (Number(row.sales) > 0 ? Math.round(Number(row.collected) / Number(row.sales) * 100) : null);
+// Someone who left keeps only paid bills, so 100% would mean nothing either.
+const rateOf = (row) => (!row.left && Number(row.sales) > 0 ? Math.round(Number(row.collected) / Number(row.sales) * 100) : null);
 const RateBadge = ({ rate }) => (rate == null
   ? <Text span c="dimmed" size="sm">—</Text>
   : <Badge color={rate >= 80 ? 'green' : rate >= 50 ? 'yellow' : 'red'}>{rate}%</Badge>);
@@ -51,13 +52,13 @@ export default function AdminPerformance() {
     <Paper {...listPaperProps(isMobile)}>{loading && !rows.length ? <LoadingRows /> : !rows.length ? <Text c="dimmed" ta="center" py="xl">No performance records for this range.</Text> : isMobile ? <CardList>{rows.map((row) => (
       <RowCard
         key={row.mr_id}
-        title={<>{nice(row.name)} <span title="Months fully cleared" style={{ fontSize: 13, fontWeight: 600, color: 'var(--app-sales-label)' }}>🏆 {row.trophies ?? 0}</span></>}
+        title={<>{nice(row.name)}{row.left && ' (left)'} <span title="Months fully cleared" style={{ fontSize: 13, fontWeight: 600, color: 'var(--app-sales-label)' }}>🏆 {row.trophies ?? 0}</span></>}
         amount={money(row.collected)}
         amountLabel="collected"
         amountColor="green"
         badges={<RateBadge rate={rateOf(row)} />}
         details={[{ label: 'Sales', value: money(row.sales) }, { label: 'Pending', value: <Text span c="red" size="sm">{money(row.pending)}</Text> }]}
       />
-    ))}</CardList> : <TableScroll minWidth={640}><Table miw={640} striped verticalSpacing="sm"><Table.Thead><Table.Tr><Table.Th>Medical representative</Table.Th><Table.Th ta="right">Sales</Table.Th><Table.Th ta="right">Collected</Table.Th><Table.Th ta="right">Pending</Table.Th><Table.Th>Collection rate</Table.Th></Table.Tr></Table.Thead><Table.Tbody>{rows.map((row) => <Table.Tr key={row.mr_id}><Table.Td fw={600}>{nice(row.name)} <span title="Months fully cleared" style={{ fontSize: 13, color: 'var(--app-sales-label)' }}>🏆 {row.trophies ?? 0}</span></Table.Td><Table.Td ta="right">{money(row.sales)}</Table.Td><Table.Td ta="right" c="green" fw={700}>{money(row.collected)}</Table.Td><Table.Td ta="right" c="red">{money(row.pending)}</Table.Td><Table.Td><RateBadge rate={rateOf(row)} /></Table.Td></Table.Tr>)}</Table.Tbody></Table></TableScroll>}</Paper>
+    ))}</CardList> : <TableScroll minWidth={640}><Table miw={640} striped verticalSpacing="sm"><Table.Thead><Table.Tr><Table.Th>Medical representative</Table.Th><Table.Th ta="right">Sales</Table.Th><Table.Th ta="right">Collected</Table.Th><Table.Th ta="right">Pending</Table.Th><Table.Th>Collection rate</Table.Th></Table.Tr></Table.Thead><Table.Tbody>{rows.map((row) => <Table.Tr key={row.mr_id}><Table.Td fw={600}>{nice(row.name)}{row.left && <Text span size="sm" c="dimmed"> (left)</Text>} <span title="Months fully cleared" style={{ fontSize: 13, color: 'var(--app-sales-label)' }}>🏆 {row.trophies ?? 0}</span></Table.Td><Table.Td ta="right">{money(row.sales)}</Table.Td><Table.Td ta="right" c="green" fw={700}>{money(row.collected)}</Table.Td><Table.Td ta="right" c="red">{money(row.pending)}</Table.Td><Table.Td><RateBadge rate={rateOf(row)} /></Table.Td></Table.Tr>)}</Table.Tbody></Table></TableScroll>}</Paper>
   </Stack>;
 }

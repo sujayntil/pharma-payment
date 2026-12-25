@@ -233,6 +233,8 @@ function AuditRow({ item, isMobile, onInvoice, onCustomer }) {
   );
 }
 
+const handedOver = (info) => <>{info.customers} {info.customers === 1 ? 'customer' : 'customers'} to <b>{info.to}</b>{info.open_bills > 0 && ` (${money(info.open_amount)} pending)`}</>;
+
 /** "collected ₹8,400 · Dr. Mehta Clinic · INV-1081 · UPI" and friends. */
 function Sentence({ item, invoiceLink, customerLink }) {
   const sep = ' · ';
@@ -261,6 +263,9 @@ function Sentence({ item, invoiceLink, customerLink }) {
     case 'user_created': return <>added user <b>{subject?.name}</b>{subject?.role && ` (${subject.role === 'ADMIN' ? 'Admin' : 'MR'}${subject.employee_code ? ` · ${subject.employee_code}` : ''})`}</>;
     case 'user_updated': return <>edited user <b>{subject?.name}</b></>;
     case 'user_deleted': return <>deleted user <b>{subject?.name}</b></>;
+    case 'user_left': return <>marked <b>{subject?.name}</b> as left{item.info.customers > 0 && <>{sep}{handedOver(item.info)}</>}</>;
+    case 'user_returned': return <>brought <b>{subject?.name}</b> back</>;
+    case 'customers_handed_over': return <>moved {handedOver(item.info)}, from {item.info.from}</>;
     case 'mr_bells_cleared': return <>cleared the "Updates from office" bell{(item.new_value?.mrs || []).length === 1 ? <> of <b>{item.new_value.mrs[0]}</b></> : ' of all MRs'}</>;
     case 'signed_in': return <>signed in</>;
     case 'signed_out': return <>signed out</>;
@@ -328,6 +333,9 @@ const LOOK = {
   user_created: { icon: IconUserCog, color: 'grape' },
   user_updated: { icon: IconUserCog, color: 'grape' },
   user_deleted: { icon: IconUserCog, color: 'red' },
+  user_left: { icon: IconUserCog, color: 'red' },
+  user_returned: { icon: IconUserCog, color: 'green' },
+  customers_handed_over: { icon: IconUsers, color: 'blue' },
   mr_bells_cleared: { icon: IconUserCog, color: 'gray' },
   signed_in: { icon: IconLogin, color: 'gray' },
   signed_out: { icon: IconLogout, color: 'gray' },

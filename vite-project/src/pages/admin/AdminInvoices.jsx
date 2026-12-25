@@ -48,6 +48,7 @@ import { offerUndo } from '../../utils/undo';
 import MoreButton from '../../components/common/MoreButton';
 import CustomerHoverCard from '../../components/customers/CustomerHoverCard';
 import { nice } from '../../utils/displayName';
+import { mrFilterPicks, mrPicks } from '../../utils/mrs';
 import LoadingRows from '../../components/common/LoadingRows';
 
 /*
@@ -117,7 +118,7 @@ export default function AdminInvoices() {
 
   useEffect(() => {
     let active = true;
-    adminApi.getUsers().then((users) => { if (active) setMrs(users.filter((user) => user.role === 'MR')); }).catch((err) => { if (active) setError(errorText(err)); });
+    adminApi.getUsers().then((users) => { if (active) setMrs(users); }).catch((err) => { if (active) setError(errorText(err)); });
     return () => { active = false; };
   }, []);
 
@@ -205,9 +206,9 @@ export default function AdminInvoices() {
     if (list.length === 1) setCollectingOne({ id: list[0].customerId, name: list[0].customer, invoiceIds: list[0].invoices.map((item) => item.invoice_id) });
     else setCollectingMany(list);
   };
-  const mrOptions = useMemo(() => mrs.map((mr) => ({ value: String(mr.id), label: mr.name })), [mrs]);
-  // The MR filter also offers "Unassigned" (sent as mr_id 0: no MR).
-  const mrFilterOptions = useMemo(() => [...mrOptions, { value: '0', label: 'Unassigned' }], [mrOptions]);
+  const mrOptions = useMemo(() => mrPicks(mrs), [mrs]);
+  // The MR filter also offers "Office" (sent as mr_id 0: no MR) and those who left.
+  const mrFilterOptions = useMemo(() => mrFilterPicks(mrs), [mrs]);
   const rangeLabel = describeRange(filters.range);
   const onlyOptions = ONLY_OPTIONS[tab];
   const tabData = TABS.map((t) => ({ value: t.value, label: counts[t.value] == null ? t.label : `${t.label} ${counts[t.value]}` }));
@@ -357,7 +358,7 @@ export default function AdminInvoices() {
       />
     ))}</CardList> : <TableScroll minWidth={panelOpen ? 640 : 960}><Table className="pin-last" striped highlightOnHover verticalSpacing="sm"><Table.Thead><Table.Tr><Table.Th w={36}><TickAllCell ticks={ticks} invoices={invoices} /></Table.Th><Table.Th>Invoice</Table.Th><Table.Th>Date</Table.Th><Table.Th>Customer</Table.Th><Table.Th>MR</Table.Th>{!panelOpen && <><Table.Th ta="right">Bill</Table.Th><Table.Th ta="right">Collected</Table.Th></>}<Table.Th ta="right">Pending</Table.Th><Table.Th>Status</Table.Th>{!panelOpen && <Table.Th>Recorded by</Table.Th>}<Table.Th /></Table.Tr></Table.Thead><Table.Tbody>{shownInvoices.map((invoice) => <Table.Tr key={invoice.id} onClick={() => setHistoryId(invoice.id)} style={{ cursor: 'pointer' }}  data-selected={historyId === invoice.id || undefined}>
       <Table.Td onClick={(event) => event.stopPropagation()}><TickCell ticks={ticks} invoice={invoice} /></Table.Td>
-      <Table.Td className="inv-no" style={{ whiteSpace: 'nowrap' }}>{invoice.invoice_number}</Table.Td><Table.Td style={{ whiteSpace: 'nowrap' }}>{shortDate(invoice.invoice_date)}</Table.Td><Table.Td><CustomerHoverCard id={invoice.customer_id} name={nice(invoice.customer_name) || '—'} /></Table.Td><Table.Td>{invoice.mr_name || <Text span c="dimmed" size="sm">Unassigned</Text>}</Table.Td>
+      <Table.Td className="inv-no" style={{ whiteSpace: 'nowrap' }}>{invoice.invoice_number}</Table.Td><Table.Td style={{ whiteSpace: 'nowrap' }}>{shortDate(invoice.invoice_date)}</Table.Td><Table.Td><CustomerHoverCard id={invoice.customer_id} name={nice(invoice.customer_name) || '—'} /></Table.Td><Table.Td>{invoice.mr_name || <Text span c="dimmed" size="sm">Office</Text>}</Table.Td>
       {!panelOpen && <><Table.Td ta="right">{money(invoice.total_amount)}</Table.Td><Table.Td ta="right">{money(invoice.paid_amount)}</Table.Td></>}<Table.Td ta="right" fw={600} c={invoice.pending_amount ? 'red' : 'dimmed'}>{money(invoice.pending_amount)}</Table.Td>
       <Table.Td><StatusCell row={invoice} /></Table.Td>
       {!panelOpen && <Table.Td maw={170}><RecordedBy row={invoice} /></Table.Td>}

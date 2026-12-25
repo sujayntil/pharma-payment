@@ -28,8 +28,8 @@ AUDIT_TYPES = {
     "collections": ["payment_mode_changed", "payment_date_changed"],
     "reversals": ["payment_undone"],
     "invoices": ["invoice_created", "invoice_updated", "invoice_deleted", "invoice_restored"],
-    "customers": ["customer_created", "customer_updated", "customer_deleted", "customer_restored", "customer_mr_changed", "customer_contact_updated"],
-    "users": ["user_created", "user_updated", "user_deleted"],
+    "customers": ["customer_created", "customer_updated", "customer_deleted", "customer_restored", "customer_mr_changed", "customer_contact_updated", "customers_handed_over"],
+    "users": ["user_created", "user_updated", "user_deleted", "user_left", "user_returned"],
     "sign_ins": ["signed_in", "sign_in_failed", "signed_out"],
     "files": ["invoices_imported", "invoices_exported", "collections_exported", "customers_exported", "ledger_exported", "deletions_exported", "backup_downloaded"],
 }
@@ -38,6 +38,7 @@ EVENT_TYPES = {
     "collections": [models.InvoiceEventType.COLLECTED.value],
     "reversals": [models.InvoiceEventType.REVERSED.value],
 }
+_HANDOVER_INFO = ("from", "to", "customers", "open_bills", "open_amount", "all_bills")
 # Never shown as a change (ids and figures that follow from other fields).
 _HIDDEN_FIELDS = {"customer_id", "invoice_id", "user_id", "paid_amount", "pending_amount", "status", "payments"}
 
@@ -161,6 +162,10 @@ def _audit_item(row: models.AuditLog, actor, names: dict) -> dict:
             item["reason"] = (row.new_value or {}).get("reason")
     elif row.action.startswith("user_"):
         item["subject"] = {"name": both.get("name"), "role": both.get("role"), "employee_code": both.get("employee_code")}
+        if row.action == "user_left":
+            item["info"] = {key: new.get(key) for key in _HANDOVER_INFO}
+    elif row.action == "customers_handed_over":
+        item["info"] = {key: new.get(key) for key in _HANDOVER_INFO}
     elif row.action == "payment_undone":
         parts = old.get("payments") or []
         item["amount"] = round(sum(part.get("amount") or 0 for part in parts), 2)

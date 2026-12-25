@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from typing import Dict, List, Optional
 
 from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field, field_validator
@@ -45,11 +45,18 @@ class UserOut(BaseModel):
     phone: Optional[str] = None
     title: str = "KING"
     must_change_password: bool = False
+    left_at: Optional[datetime] = None  # left the company: can't sign in
 
     @field_validator("title", mode="before")
     @classmethod
     def _default_title(cls, value):
         return value or "KING"
+
+    @field_validator("left_at")
+    @classmethod
+    def _utc(cls, value):
+        """Stored without a zone (UTC): say so, or the app shows the wrong day."""
+        return value.replace(tzinfo=timezone.utc) if value is not None and value.tzinfo is None else value
 
     @field_validator("must_change_password", mode="before")
     @classmethod

@@ -7,6 +7,17 @@ Every version of the Portal, newest first. The version number shows in the app's
 
 Releases are numbered `MAJOR.MINOR.PATCH`: a new feature raises the middle number (2.6 → 2.7), a fix or small change raises the last (2.7.1 → 2.7.2).
 
+## v2.22.0 — 2026-12-26
+
+Backend redeploy needed
+
+- Users: "Mark as left" closes an account (signed out on every device, no more phone alerts) and hands the customers to another MR or to the office. History keeps the name. "Bring back" reopens it with a new password.
+- Hand over customers in one step: everyone under one MR, everyone held by the office, or just the ticked ones. The new MR gets one alert. The Dashboard shows customers that have no MR.
+- Changing a customer's MR now moves only pending bills; paid bills stay with the earlier MR (choose "All bills" to move them too). Uploading an old Tally month again no longer changes that.
+- A paid bill that reopens (undo, reversal) goes to the customer's current MR. The new MR can open the customer's older bills (view only), and "Losing" uses the full order history.
+- A handover can't create a month trophy for either MR.
+- "Unassigned" now reads "Office". Delete user moved into the ⋯ menu.
+
 ## v2.21.1 — 2026-12-21
 
 Website only

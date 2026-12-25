@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ActionIcon, Alert, Avatar, Badge, Group, Paper, Popover, SimpleGrid, Skeleton, Stack, Table, Text, UnstyledButton } from '@mantine/core';
-import { IconAlertTriangle, IconCategory, IconChartBar, IconInfoCircle, IconChevronRight, IconReceipt, IconTrash } from '@tabler/icons-react';
+import { IconAlertTriangle, IconCategory, IconChartBar, IconInfoCircle, IconChevronRight, IconReceipt, IconTrash, IconUserQuestion } from '@tabler/icons-react';
 import { adminApi } from '../../api/adminApi';
 import { useAppDispatch, useAppSelector } from '../../hooks/useAppStore';
 import GreetingBanner from '../../components/common/GreetingBanner';
@@ -48,6 +48,7 @@ import ExportMenu from '../../components/common/ExportMenu';
 import { useRememberedState } from '../../hooks/useRememberedState';
 import { offerUndo } from '../../utils/undo';
 import { nice } from '../../utils/displayName';
+import { OFFICE } from '../../utils/mrs';
 import LoadingRows from '../../components/common/LoadingRows';
 
 /** ₹ smaller and lighter than the digits; counts up when the figure arrives. */
@@ -155,6 +156,28 @@ function DeletionsNote({ onOpen }) {
         {summary.collections_removed > 0 && <> · <b>{money(summary.collections_removed)}</b> collections removed</>}
       </Text>
       <Text size="sm" fw={600} c="green.8" style={{ whiteSpace: 'nowrap' }}>View →</Text>
+    </UnstyledButton>
+  );
+}
+
+/** Customers nobody looks after (their MR left, or a new import). */
+function NoMrNote({ onOpen }) {
+  const appRefresh = useAppRefresh();
+  const [office, setOffice] = useState(null);
+  useEffect(() => {
+    let live = true;
+    adminApi.getHandover(0).then((data) => live && setOffice(data)).catch(() => {});
+    return () => { live = false; };
+  }, [appRefresh]);
+  if (!office?.customers) return null;
+  return (
+    <UnstyledButton onClick={onOpen} className={css.deletedNote} aria-label="See customers with no MR">
+      <IconUserQuestion size={16} style={{ flexShrink: 0 }} />
+      <Text size="sm" style={{ flex: 1, minWidth: 0 }}>
+        {office.customers} {office.customers === 1 ? 'customer has' : 'customers have'} no MR
+        {office.open_amount > 0 && <> · <b>{money(office.open_amount)}</b> pending</>}
+      </Text>
+      <Text size="sm" fw={600} c="green.8" style={{ whiteSpace: 'nowrap' }}>Assign →</Text>
     </UnstyledButton>
   );
 }
@@ -351,6 +374,7 @@ export default function AdminDashboard({ onOpenCustomer, onOpenDeleted }) {
       {/* Needs attention: red only here, where action is needed. */}
       <Stack gap={12} id="dash-attention" data-section>
         <ZoneHeading icon={IconAlertTriangle} tone="red" title="Needs attention" />
+        <NoMrNote onOpen={() => navigate('/admin/customers', { state: { mrId: OFFICE } })} />
         {onOpenDeleted && <DeletionsNote onOpen={onOpenDeleted} />}
         {/* One below the other at full width: two side by side left a big
             empty space under the shorter list. */}
@@ -366,7 +390,7 @@ export default function AdminDashboard({ onOpenCustomer, onOpenDeleted }) {
               {/* Spinner only on the first load; the 20 s quiet refresh swaps rows in place. */}{alertsLoading && !alerts.length ? <LoadingRows /> : (
                 isMobile ? <Stack gap={0}>{alertsMore.visible.map((item, index) => (
                   <Group key={`${item.invoice_number}-${index}`} justify="space-between" wrap="nowrap" gap="sm" py="xs" style={{ borderTop: '1px solid var(--app-line)', cursor: item.invoice_id ? 'pointer' : undefined }} onClick={item.invoice_id ? () => setOpenId(item.invoice_id) : undefined}>
-                    <div style={{ minWidth: 0 }}><Text size="sm" fw={600} style={{ overflowWrap: 'anywhere' }}>{nice(item.customer) || '—'}</Text><Text size="xs" c="dimmed">{item.invoice_number} · {item.mr || 'Unassigned'}</Text></div>
+                    <div style={{ minWidth: 0 }}><Text size="sm" fw={600} style={{ overflowWrap: 'anywhere' }}>{nice(item.customer) || '—'}</Text><Text size="xs" c="dimmed">{item.invoice_number} · {item.mr || 'Office'}</Text></div>
                     <Text fw={700} c="red.7" className={css.num} style={{ whiteSpace: 'nowrap' }}>{money(item.pending_amount)}</Text>
                   </Group>
                 ))}</Stack> : <TableScroll minWidth={480}>

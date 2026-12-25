@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 from .. import models, schemas
 from ..database import get_db
 from ..deps import require_admin
+from ..handover import check_mr, move_customers, owner_of
 from ..audit import write_audit
 from ..collection_info import log_event
 from ..utils import compute_status
@@ -255,20 +256,25 @@ async def import_invoices(
                 external_key = "tally:" + hashlib.sha256(bill_key.encode("utf-8")).hexdigest()
                 if same_number:
                     invoice = same_number[0]
-                    changed = not _same_invoice(
+                    same = _same_invoice(
                         invoice, customer_name, invoice_date, total_amount,
                         taxable_amount, tax_amount,
-                    ) or invoice.mr_id != customer.mr_id or not invoice.external_key
+                    )
+                    other_customer = invoice.customer_id != customer.id
+                    previous_mr_id = invoice.mr_id
                     invoice.invoice_number = bill_no
                     invoice.invoice_date = invoice_date
                     invoice.customer_id = customer.id
-                    invoice.mr_id = customer.mr_id
                     invoice.total_amount = total_amount
                     invoice.taxable_amount = taxable_amount
                     invoice.tax_amount = tax_amount
                     invoice.status, invoice.pending_amount = compute_status(
                         total_amount, invoice.paid_amount
                     )
+                    # Paid bills stay with the MR they were under (an old month
+                    # uploaded again must not rewrite who sold it).
+                    invoice.mr_id = customer.mr_id if other_customer else owner_of(invoice, customer)
+                    changed = not same or invoice.mr_id != previous_mr_id or not invoice.external_key
                     invoice.external_key = external_key
                     if changed:
                         result["updated"] += 1
@@ -328,22 +334,13 @@ def map_customer_to_mr(
     customer = db.query(models.Customer).filter(models.Customer.id == customer_id).first()
     if not customer:
         raise HTTPException(404, "Customer not found")
-    mr_id = payload.mr_id
-    mr = None
-    if mr_id is not None:
-        mr = db.query(models.User).filter(models.User.id == mr_id).first()
-        if mr is None or mr.role != models.RoleEnum.MR.value:
-            raise HTTPException(400, "Select a valid MR")
+    mr = check_mr(db, payload.mr_id, 400, "Select a valid MR")
     previous_mr_id = customer.mr_id
-    customer.mr_id = mr.id if mr else None
+    # Bills to collect go along; paid ones stay (see app/handover.py).
+    move_customers(db, [customer.id], mr.id if mr else None)
     if previous_mr_id != customer.mr_id:
         write_audit(db, "customer_mr_changed", user,
                     old={"customer_id": customer.id, "name": customer.name, "mr_id": previous_mr_id},
                     new={"customer_id": customer.id, "name": customer.name, "mr_id": customer.mr_id})
-    # A customer has one current MR. Keep every invoice for that customer in
-    # sync so a later reassignment is reflected in the MR portal.
-    db.query(models.Invoice).filter(
-        models.Invoice.customer_id == customer.id,
-    ).update({models.Invoice.mr_id: customer.mr_id}, synchronize_session=False)
     db.commit()
     return {"customer_id": customer.id, "mr_id": customer.mr_id, "mr_name": mr.name if mr else None}

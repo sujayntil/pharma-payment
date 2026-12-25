@@ -29,6 +29,7 @@ from ..type_export import build_report, collect_rows
 from ..reports import Col, Report, Sheet, check_format, date_range, describe, file_name, report_response
 from ..ledger_pdf import money
 from ..deps import require_admin
+from ..handover import check_mr, other_working_admins, reopened_to_current_mr
 from ..push import send_office_payment_notification
 from ..credit import is_overdue
 from ..collected import kept_sum
@@ -212,6 +213,7 @@ def mr_performance(
     query = db.query(
         models.User.id,
         models.User.name,
+        models.User.left_at,
         func.coalesce(func.sum(models.Invoice.total_amount), 0).label("sales"),
         func.coalesce(func.sum(models.Invoice.paid_amount), 0).label("collected"),
         func.coalesce(func.sum(models.Invoice.pending_amount), 0).label("pending"),
@@ -228,14 +230,17 @@ def mr_performance(
 
     rows = (
         query.filter(models.User.role == models.RoleEnum.MR.value)
-        .group_by(models.User.id, models.User.name)
-        .order_by(models.User.name)
+        .group_by(models.User.id, models.User.name, models.User.left_at)
+        .order_by(models.User.left_at.isnot(None), models.User.name)
         .all()
     )
+    # Someone who left is listed only for periods they have figures in.
+    rows = [r for r in rows if r.left_at is None or r.sales or r.collected or r.pending]
     return [
         {
             "mr_id": r.id,
             "name": r.name,
+            "left": r.left_at is not None,
             "sales": r.sales,
             "collected": r.collected,
             "pending": r.pending,
@@ -632,6 +637,7 @@ def override_collection_status(
         months_cleared(db, user, [invoice])
     else:
         reopen_months(db, [invoice])
+        reopened_to_current_mr(db, [invoice])
     db.add(models.AuditLog(
         action="admin_collection_status_override",
         user_id=user.id,
@@ -822,6 +828,7 @@ def reverse_payment(
     apply_ledger_delta(invoice, -amount)
     log_event(db, invoice.id, models.InvoiceEventType.REVERSED.value, user, payment=reversal)
     reopen_months(db, [invoice])
+    reopened_to_current_mr(db, [invoice])
     db.add(models.AuditLog(
         action="admin_payment_reversal",
         user_id=user.id,
@@ -882,10 +889,7 @@ def create_manual_invoice(
     if len(matching_customers) > 1:
         raise HTTPException(409, f"Multiple customer records match '{customer_name}'. Resolve the duplicate customer records before adding this invoice.")
     customer = customer or (matching_customers[0] if matching_customers else None)
-    if payload.mr_id is not None:
-        mr = db.get(models.User, payload.mr_id)
-        if not mr or mr.role != models.RoleEnum.MR.value:
-            raise HTTPException(422, "mr_id must refer to an MR")
+    check_mr(db, payload.mr_id)
     numbers_given = bool((payload.phone or "").strip() or (payload.alternate_phone or "").strip())
     whatsapp_given = "whatsapp_on" in payload.model_fields_set
     if customer is None:
@@ -1007,13 +1011,15 @@ def update_user(
         if new_role not in (models.RoleEnum.MR.value, models.RoleEnum.ADMIN.value):
             raise HTTPException(400, "role must be MR or ADMIN")
         if target.role == models.RoleEnum.ADMIN.value and new_role != models.RoleEnum.ADMIN.value:
-            other_admins = (
-                db.query(models.User)
-                .filter(models.User.role == models.RoleEnum.ADMIN.value, models.User.id != target.id)
-                .count()
-            )
-            if other_admins == 0:
+            if other_working_admins(db, target.id) == 0:
                 raise HTTPException(400, "Can't demote the only remaining Admin")
+        if target.role != new_role:
+            if target.left_at is not None:
+                raise HTTPException(400, f"{target.name} has left. Bring them back first.")
+            # An Admin can't hold customers: they would drop out of every MR list.
+            held = db.query(models.Customer).filter(models.Customer.mr_id == target.id).count()
+            if held:
+                raise HTTPException(400, f"{target.name} still has {held} customer(s). Give them to another MR first.")
         target.role = new_role
 
     if "name" in data and data["name"]:
@@ -1071,12 +1077,7 @@ def delete_user(
     if target.id == admin_user.id:
         raise HTTPException(400, "You can't delete your own account while logged in as it")
     if target.role == models.RoleEnum.ADMIN.value:
-        other_admins = (
-            db.query(models.User)
-            .filter(models.User.role == models.RoleEnum.ADMIN.value, models.User.id != target.id)
-            .count()
-        )
-        if other_admins == 0:
+        if target.left_at is None and other_working_admins(db, target.id) == 0:
             raise HTTPException(400, "Can't delete the only remaining Admin")
 
     invoice_count = db.query(models.Invoice).filter(models.Invoice.mr_id == target.id).count()
@@ -1084,7 +1085,7 @@ def delete_user(
         raise HTTPException(
             400,
             f"Can't delete {target.name} -- they have {invoice_count} invoice(s) on record. "
-            "Deleting them would break that history. Consider leaving the account in place instead.",
+            "Deleting them would break that history. Use \"Mark as left\" instead.",
         )
 
     write_audit(db, "user_deleted", admin_user, old=user_snapshot(target))
@@ -1098,7 +1099,7 @@ def delete_user(
         raise HTTPException(
             400,
             f"Can't delete {target.name} -- they have activity on record (collections or changes they made). "
-            "Leave the account in place and reset its password instead.",
+            "Use \"Mark as left\" instead.",
         )
     return None
 

@@ -15,6 +15,7 @@ import TableScroll from '../../components/common/TableScroll';
 import TitleBar from '../../components/common/TitleBar';
 import StickyFilters from '../../components/common/StickyFilters';
 import { nice } from '../../utils/displayName';
+import { mrFilterPicks, mrPicks } from '../../utils/mrs';
 import LoadingRows from '../../components/common/LoadingRows';
 
 
@@ -30,7 +31,7 @@ export default function AdminImport() {
 
   useEffect(() => {
     let active = true;
-    adminApi.getUsers().then((users) => { if (active) setMrs(users.filter((user) => user.role === 'MR')); }).catch((err) => { if (active) setError(err.detail || err.message); });
+    adminApi.getUsers().then((users) => { if (active) setMrs(users); }).catch((err) => { if (active) setError(err.detail || err.message); });
     return () => { active = false; };
   }, []);
 
@@ -49,7 +50,7 @@ export default function AdminImport() {
 
 
   const upload = async () => { if (!file) return; setBusy(true); setMessage(''); setError(''); try { const data = await adminApi.importInvoices(file); setResult(data); setMessage(`Import complete: ${data.created} added, ${data.updated || 0} updated.`); setFile(null); setRefresh((value) => value + 1); } catch (err) { setError(err.detail || err.message); } finally { setBusy(false); } };
-  // Changing the MR moves every invoice of that customer, so it is confirmed
+  // Changing the MR moves the customer's pending bills, so it is confirmed
   // first (the dropdown used to save the moment it changed, including the "x").
   const [pendingMap, setPendingMap] = useState(null);
   const mrName = (id) => mrs.find((mr) => String(mr.id) === String(id))?.name;
@@ -59,7 +60,7 @@ export default function AdminImport() {
 
   const issues = result ? (result.conflicts || []).length + (result.row_errors || []).length : 0;
   // The mapping list's heading and filters: the top strip of its card (pinned on laptop).
-  const mappingHead = <Group justify="space-between"><div><Title order={3}>Customer to MR assignment</Title><Text size="sm" c="dimmed">Changing an MR updates all invoices for that customer.</Text></div><Group gap="xs" wrap="wrap">{/* Same MR filter as Customers (with "Unassigned" = no MR). */}<FilterSelect placeholder="All MRs" icon={<IconUser size={16} />} data={[...mrs.map((mr) => ({ value: String(mr.id), label: mr.name })), { value: '0', label: 'Unassigned' }]} value={mrFilter} onChange={(value) => { setMrFilter(value || ''); setPage(1); }} /><TextInput placeholder="Search customers" leftSection={<IconSearch size={16} />} value={search} onChange={(event) => { setSearch(event.currentTarget.value); setPage(1); }} /></Group></Group>;
+  const mappingHead = <Group justify="space-between"><div><Title order={3}>Customer to MR assignment</Title><Text size="sm" c="dimmed">Pending bills move with the customer. Paid ones stay with the earlier MR.</Text></div><Group gap="xs" wrap="wrap">{/* Same MR filter as Customers (with "Unassigned" = no MR). */}<FilterSelect placeholder="All MRs" icon={<IconUser size={16} />} data={mrFilterPicks(mrs)} value={mrFilter} onChange={(value) => { setMrFilter(value || ''); setPage(1); }} /><TextInput placeholder="Search customers" leftSection={<IconSearch size={16} />} value={search} onChange={(event) => { setSearch(event.currentTarget.value); setPage(1); }} /></Group></Group>;
   // Laptop: title, upload box, the mapping heading with its filters and the
   // column names stay pinned; only the customer rows scroll.
   return <Stack gap="md"><StickyFilters atTop enabled={!isMobile}><Stack gap="sm"><TitleBar title="Import & mapping"><Button leftSection={<IconPlus size={16} />} onClick={() => setManualOpen(true)}>Add invoice</Button></TitleBar>
@@ -78,12 +79,12 @@ export default function AdminImport() {
         key={customer.id}
         title={nice(customer.name)}
         subtitle={`${customer.type || 'No type'} · ${customer.invoice_count || 0} invoices`}
-        details={[{ label: 'Assigned MR', full: true, value: <Select size="sm" clearable placeholder="Unassigned" aria-label={`Assign MR for ${nice(customer.name)}`} data={mrs.map((mr) => ({ value: String(mr.id), label: mr.name }))} value={customer.mr_id ? String(customer.mr_id) : null} onChange={(value) => askMap(customer, value)} /> }]}
+        details={[{ label: 'Assigned MR', full: true, value: <Select size="sm" clearable placeholder="Office (no MR)" aria-label={`Assign MR for ${nice(customer.name)}`} data={mrPicks(mrs)} value={customer.mr_id ? String(customer.mr_id) : null} onChange={(value) => askMap(customer, value)} /> }]}
       />
-    ))}</CardList> : <TableScroll minWidth={680}><Table striped highlightOnHover><Table.Thead><Table.Tr><Table.Th>Customer</Table.Th><Table.Th>Type</Table.Th><Table.Th>Invoices</Table.Th><Table.Th>Assigned MR</Table.Th></Table.Tr></Table.Thead><Table.Tbody>{customers.map((customer) => <Table.Tr key={customer.id}><Table.Td fw={600}>{nice(customer.name)}</Table.Td><Table.Td>{customer.type || '—'}</Table.Td><Table.Td>{customer.invoice_count || 0}</Table.Td><Table.Td><Select size="xs" clearable placeholder="Unassigned" data={mrs.map((mr) => ({ value: String(mr.id), label: mr.name }))} value={customer.mr_id ? String(customer.mr_id) : null} onChange={(value) => askMap(customer, value)} /></Table.Td></Table.Tr>)}</Table.Tbody></Table></TableScroll>}
+    ))}</CardList> : <TableScroll minWidth={680}><Table striped highlightOnHover><Table.Thead><Table.Tr><Table.Th>Customer</Table.Th><Table.Th>Type</Table.Th><Table.Th>Invoices</Table.Th><Table.Th>Assigned MR</Table.Th></Table.Tr></Table.Thead><Table.Tbody>{customers.map((customer) => <Table.Tr key={customer.id}><Table.Td fw={600}>{nice(customer.name)}</Table.Td><Table.Td>{customer.type || '—'}</Table.Td><Table.Td>{customer.invoice_count || 0}</Table.Td><Table.Td><Select size="xs" clearable placeholder="Office (no MR)" data={mrPicks(mrs)} value={customer.mr_id ? String(customer.mr_id) : null} onChange={(value) => askMap(customer, value)} /></Table.Td></Table.Tr>)}</Table.Tbody></Table></TableScroll>}
       <ListPagination total={customerTotal} page={page} onChange={setPage} searchActive={Boolean(search.trim())} label="customers" pageSize={pageSize} onPageSizeChange={setPageSize} />
     </Paper>
-    <ManualInvoiceModal opened={manualOpen} onClose={() => setManualOpen(false)} mrOptions={mrs.map((mr) => ({ value: String(mr.id), label: mr.name }))} onSaved={(text) => { setMessage(text); setRefresh((value) => value + 1); }} />
+    <ManualInvoiceModal opened={manualOpen} onClose={() => setManualOpen(false)} mrOptions={mrPicks(mrs)} onSaved={(text) => { setMessage(text); setRefresh((value) => value + 1); }} />
     <Modal opened={!!pendingMap} onClose={() => setPendingMap(null)} title="Change assigned MR" centered>
       {pendingMap && <Stack>
         <Text size="sm">
@@ -91,7 +92,7 @@ export default function AdminImport() {
             ? <>Assign <b>{pendingMap.customer.name}</b> to <b>{mrName(pendingMap.value) || 'this MR'}</b>{pendingMap.customer.mr_id ? <> (currently {mrName(pendingMap.customer.mr_id) || 'another MR'})</> : null}?</>
             : <>Remove <b>{mrName(pendingMap.customer.mr_id) || 'the MR'}</b> from <b>{pendingMap.customer.name}</b>? The customer will be unassigned.</>}
         </Text>
-        <Alert color="yellow" variant="light">This updates all {pendingMap.customer.invoice_count || 0} invoices of this customer.</Alert>
+        <Alert color="yellow" variant="light">Pending bills move with the customer. Paid ones stay as they are.</Alert>
         <Group justify="end"><Button variant="default" onClick={() => setPendingMap(null)}>Cancel</Button><Button onClick={confirmMap}>{pendingMap.value ? 'Assign' : 'Unassign'}</Button></Group>
       </Stack>}
     </Modal>

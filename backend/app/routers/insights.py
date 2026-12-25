@@ -107,7 +107,7 @@ def get_targets(
 ):
     month = month or today_ist().strftime("%Y-%m")
     targets = targets_for(db, month)
-    mrs = (db.query(models.User).filter(models.User.role == models.RoleEnum.MR.value)
+    mrs = (db.query(models.User).filter(models.User.role == models.RoleEnum.MR.value, models.User.left_at.is_(None))
            .order_by(models.User.name).all())
     return {"month": month, "mrs": [{"mr_id": m.id, "name": m.name, **targets.get(m.id, {})} for m in mrs]}
 

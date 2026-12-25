@@ -178,6 +178,8 @@ class Book:
                 inv.payments.append((ist_date(p.payment_date), kept[p.id], mode_label(p.mode),
                                      p.reversal_of_id is not None))
                 inv.raw_amounts.append(float(p.amount or 0))
+        self.mr_left = {u.id: ist_date(u.left_at) for u in db.query(models.User.id, models.User.left_at)
+                        .filter(models.User.left_at.isnot(None)).all()}
         self.mr_names = {u.id: u.name for u in db.query(models.User.id, models.User.name)
                          .filter(models.User.role == models.RoleEnum.MR.value).all()}
 
@@ -370,7 +372,9 @@ def summary(db: Session, start: date | None, end: date, filters: Filters, trend:
         mine = [i for i in all_invs if (i.mr_id or 0) == mr_id and filters.match(book, i, ignore="mr")]
         t = _totals(book, mine, start, end)
         month = _totals(book, mine, m_start, m_end)
-        target = targets.get(mr_id, {})
+        left = book.mr_left.get(mr_id)
+        # No target for months after someone left.
+        target = {} if left and month_start(left) < m_start else targets.get(mr_id, {})
         if not (t["sales"] or t["collected"] or month["sales"] or target.get("sales_target")):
             continue
         owed_m, overdue_m = _owed(book, mine, today)
